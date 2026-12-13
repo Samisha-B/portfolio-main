@@ -1,8 +1,8 @@
 # SANG FROID
 
-Build. Brand. Automate.
+You Grow. We Handle.
 
-Creative digital studio website (temporary name). Next.js + Tailwind + GSAP + Lenis + Framer Motion.
+Creative-technology studio website. Next.js + Tailwind + GSAP + Lenis + Framer Motion.
 
 ## Run
 
@@ -12,4 +12,4 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Rename the brand in `src/brand.config.ts`.
+Rename the brand in `src/brand.config.ts`. Section copy lives in `src/components/Sections.tsx`; concept projects in `src/components/Work.tsx`. See `public/video/README.md` for the scroll-scrubbed hero video.

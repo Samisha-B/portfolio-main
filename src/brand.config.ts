@@ -1,10 +1,10 @@
 // Single source of truth for the temporary brand. Rename here later.
 export const brand = {
   name: 'SANG FROID',
-  tagline: 'Build. Brand. Automate.',
-  positioning: 'A creative digital studio for brands that refuse to blend in.',
+  tagline: 'You Grow. We Handle.',
+  positioning: 'Thoughtful brands, purposeful websites and practical technology for businesses ready to grow.',
   description:
-    'A creative digital studio for women-owned businesses, small businesses, startups and growing brands. Branding, websites and AI automation.',
+    'Sangfroid is a creative-technology studio helping businesses build a stronger digital presence through thoughtful branding, purposeful websites and practical technology.',
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '',
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? '',
   linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL ?? '',
