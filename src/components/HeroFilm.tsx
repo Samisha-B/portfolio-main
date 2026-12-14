@@ -61,6 +61,8 @@ export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMo
           <source src={mp4} type='video/mp4' onError={() => setMode('poster')} />
         </video>
       )}
+      {/* Soft specular streak: drifts with the media layer for a glossy parallax sheen */}
+      <div className='gloss-streak' />
     </div>
   );
 }

@@ -11,11 +11,8 @@ export default function Page() {
       <HeroScrollTransition />
       <Problem />
       <ServicesOverview />
-      {/* Protected: keeps its original colours via .legacy-palette */}
-      <div className='legacy-palette'>
-        <DepthGallery />
-        <Work />
-      </div>
+      <DepthGallery />
+      <Work />
       <Approach />
       <Why />
       <AboutPreview />

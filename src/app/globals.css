@@ -23,7 +23,7 @@
   --c-hot: 234 69 153;
   --c-violet: 129 46 163;
 
-  /* Older class names mapped onto the palette */
+  /* Older class names mapped onto the palette (used by the gallery, carousel, inner pages and footer) */
   --c-plum: 22 9 19;
   --c-aubergine: 51 18 49;
   --c-blush: 252 234 227;
@@ -34,18 +34,6 @@
 
   --lav: #E7BBC9;
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
-}
-
-/* The protected gallery and carousel keep their original colours. */
-.legacy-palette {
-  --c-plum: 42 18 51;
-  --c-aubergine: 30 11 39;
-  --c-blush: 244 239 232;
-  --c-blossom: 191 178 211;
-  --c-peony: 169 138 160;
-  --c-charcoal: 45 40 48;
-  --c-mist: 232 226 236;
-  --lav: #BFB2D3;
 }
 
 html { background: var(--color-ink); }
@@ -74,6 +62,34 @@ html.lenis, html.lenis body { height: auto; }
 .grad-plum { background-image: linear-gradient(135deg, var(--color-ink) 0%, var(--color-deep) 55%, var(--color-royal) 130%); }
 .grad-royal { background-image: linear-gradient(135deg, var(--color-deep) 0%, var(--color-royal) 62%, var(--color-violet) 145%); }
 .grad-pink { background-image: linear-gradient(135deg, var(--color-bloom), var(--color-hot)); }
+
+/* Gloss: glossy beads (parallax decoration) and a soft specular streak for the hero */
+.orb {
+  background-image:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.8) 0, rgba(255, 255, 255, 0) 26%),
+    radial-gradient(circle at 72% 82%, rgba(129, 46, 163, 0.6), transparent 58%),
+    linear-gradient(135deg, var(--color-bloom), var(--color-hot) 62%, var(--color-violet));
+  box-shadow:
+    inset 0 -14px 32px rgba(22, 9, 19, 0.35),
+    inset 0 6px 16px rgba(255, 255, 255, 0.35),
+    0 34px 70px -26px rgba(234, 69, 153, 0.6);
+}
+.orb-violet {
+  background-image:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.7) 0, rgba(255, 255, 255, 0) 26%),
+    radial-gradient(circle at 70% 85%, rgba(22, 9, 19, 0.55), transparent 60%),
+    linear-gradient(135deg, var(--color-violet), var(--color-royal));
+  box-shadow:
+    inset 0 -14px 32px rgba(22, 9, 19, 0.45),
+    inset 0 6px 16px rgba(255, 255, 255, 0.28),
+    0 34px 70px -26px rgba(129, 46, 163, 0.65);
+}
+.gloss-streak {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.05) 44%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.04) 56%, transparent 64%);
+}
 
 .atmos {
   background-image:
@@ -115,7 +131,18 @@ html.lenis, html.lenis body { height: auto; }
   transform: translateY(101%);
   transition: transform 0.6s var(--ease);
 }
+/* Glossy sheen that sweeps across on hover */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.4) 50%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 0.9s var(--ease);
+}
 .btn:hover::before, .btn:focus-visible::before { transform: translateY(0); }
+.btn:hover::after, .btn:focus-visible::after { transform: translateX(130%); }
 .btn:hover, .btn:focus-visible { color: var(--on); border-color: var(--fill); }
 .btn:disabled { opacity: 0.6; }
 .btn .arr { transition: transform 0.6s var(--ease); }
@@ -124,8 +151,16 @@ html.lenis, html.lenis body { height: auto; }
 .btn-dark { --fill: var(--color-hot); --on: var(--color-ink); color: var(--color-peach); }
 /* Secondary on light: ink outline, hot pink fill on hover */
 .btn-light, .btn-ink { --fill: var(--color-hot); --on: var(--color-ink); color: var(--color-ink); }
-/* Primary: hot pink with ink text, electric violet on hover */
-.btn-accent { --fill: var(--color-violet); --on: var(--color-peach); color: var(--color-ink); background: var(--color-hot); border-color: var(--color-hot); }
+/* Primary: glossy hot pink with ink text, electric violet on hover */
+.btn-accent {
+  --fill: var(--color-violet);
+  --on: var(--color-peach);
+  color: var(--color-ink);
+  background-color: var(--color-hot);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 55%);
+  border-color: var(--color-hot);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 30px -12px rgba(234, 69, 153, 0.7);
+}
 
 @keyframes scrollhint {
   0% { transform: scaleY(0); transform-origin: top; }
