@@ -33,7 +33,7 @@ function Dial({ active }: { active: number }) {
           />
         ))}
         <g style={{ transform: `rotate(${deg + 90}deg)`, transformOrigin: '70px 70px', transition: 'transform 0.8s cubic-bezier(0.76,0,0.24,1)' }}>
-          <circle cx='70' cy='8' r='5' className='fill-[#D6FF62] stroke-ink' strokeWidth='1.5' />
+          <circle cx='70' cy='8' r='5' className='fill-orchid stroke-ink' strokeWidth='1.5' />
         </g>
       </svg>
       <div className='absolute inset-0 flex flex-col items-center justify-center'>
@@ -90,8 +90,8 @@ export function Problem() {
 
   return (
     <section ref={sec} data-seen={seen} data-theme='light' className='paper relative overflow-hidden bg-peach px-6 pb-24 pt-14 text-ink md:px-16 md:pb-28 md:pt-20'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(42% 48% at 100% 0%, rgba(214,255,98,0.4), transparent 70%), radial-gradient(36% 40% at 0% 100%, rgba(205,187,230,0.35), transparent 70%)' }} />
-      <Orb className='-right-[2vw] top-[16%]' size='7vw' amount={14} tone='pink' />
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(42% 48% at 100% 0%, rgba(185,138,213,0.32), transparent 70%), radial-gradient(36% 40% at 0% 100%, rgba(213,139,170,0.2), transparent 70%)' }} />
+      <Orb className='-right-[2vw] top-[16%]' size='7vw' amount={14} tone='violet' />
       <Orb className='left-[2vw] bottom-[20%]' size='2.6vw' amount={-20} tone='glass' depth={1.8} float={7} />
       <div className='relative mx-auto grid max-w-[1280px] gap-10 md:grid-cols-12 md:gap-x-12'>
         <div className='md:sticky md:top-28 md:col-span-5 md:self-start'>
@@ -112,7 +112,7 @@ export function Problem() {
             const on = i === active;
             return (
               <li key={it.t} data-row={i} onMouseEnter={() => setActive(i)} className='group relative border-t border-ink/15'>
-                <span aria-hidden className={`pointer-events-none absolute inset-0 bg-[#D6FF62]/40 transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-0'}`} />
+                <span aria-hidden className={`pointer-events-none absolute inset-0 bg-orchid/25 transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-0'}`} />
                 <div className='relative grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 py-4 md:grid-cols-12 md:gap-x-6 md:py-5'>
                   <span className={`font-serif text-lg italic transition-colors duration-500 md:col-span-1 ${on ? 'text-hot' : 'text-ink/40'}`}>{String(i + 1).padStart(2, '0')}</span>
                   <h3 className={`font-display text-xl font-light leading-tight tracking-tight transition-[transform,color] duration-500 md:col-span-6 md:text-[1.65rem] ${on ? 'translate-x-2 text-ink' : 'text-ink/75'}`}>{it.t}</h3>
@@ -127,7 +127,7 @@ export function Problem() {
 
       <svg aria-hidden viewBox='0 0 1440 64' preserveAspectRatio='none' className='pointer-events-none absolute inset-x-0 bottom-0 h-12 w-full md:h-16'>
         <path d='M0 64V40Q720 -12 1440 40V64Z' className='fill-ink' />
-        <path data-edge d='M0 40Q720 -12 1440 40' pathLength={1} fill='none' className='stroke-[#D6FF62]' strokeWidth='2' strokeDasharray='1' strokeDashoffset='1' />
+        <path data-edge d='M0 40Q720 -12 1440 40' pathLength={1} fill='none' className='stroke-orchid' strokeWidth='2' strokeDasharray='1' strokeDashoffset='1' />
       </svg>
     </section>
   );

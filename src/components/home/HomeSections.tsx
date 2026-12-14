@@ -6,13 +6,13 @@ import Orb from '../Orb';
 import { INSIGHT_TOPICS, SERVICES, type Service } from '@/lib/siteContent';
 import { aboutPreview, finalCta, insightsPreview, servicesIntro, why } from '@/lib/homeContent';
 
-// Italic serif words inside headings use the accent (acid chartreuse on dark; deep plum on a chartreuse
+// Italic serif words inside headings use the accent (Soft Orchid on dark; Royal Violet on an orchid
 // highlighter swipe inside light sections, see globals.css).
 const h2 = 'font-display font-light leading-[0.98] tracking-tightest text-[11vw] md:text-[5.6vw] [&_.italic]:text-hot';
 
-// Light / dark rhythm after the hero:
-// Problem (cream, see ProblemSection) > Services (aubergine to plum) > gallery (plum) > carousel (cream)
-// > Approach (plum) > Why (cream) > About (aubergine) > Insights (cream) > Final CTA (plum) > Footer (plum).
+// Dark / light rhythm after the hero:
+// Problem (Lavender White, see ProblemSection) > Services (Deep Plum) > gallery (Royal Violet) > carousel (Champagne)
+// > Approach (Deep Plum) > Why (Champagne) > About (Deep Plum) > Insights (Lavender White) > Final CTA (Plum) > Footer (Plum).
 // Dark sections carry film grain, light sections carry paper grain. Glossy orbs are sparse: at most two per section.
 
 function Art({ i }: { i: number }) {
@@ -20,7 +20,7 @@ function Art({ i }: { i: number }) {
     return (
       <div aria-hidden className='relative mx-auto aspect-[4/3] w-full max-w-[18rem]'>
         <div className='absolute left-0 top-[8%] aspect-square w-[58%] rounded-full border border-peach/35' />
-        <div className='orb orb-lime absolute right-0 top-[22%] aspect-square w-[58%]' />
+        <div className='orb orb-violet absolute right-0 top-[22%] aspect-square w-[58%]' />
       </div>
     );
   }
@@ -34,7 +34,7 @@ function Art({ i }: { i: number }) {
           <div className='h-16 border border-peach/20' />
           <div className='h-1.5 w-2/3 bg-peach/25' />
           <div className='h-1.5 w-1/2 bg-peach/12' />
-          <div className='mt-3 h-6 w-24 rounded-[3px] bg-hot shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]' />
+          <div className='mt-3 h-6 w-24 rounded-[3px] bg-royal shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]' />
         </div>
       </div>
     );
@@ -42,7 +42,7 @@ function Art({ i }: { i: number }) {
   return (
     <div aria-hidden className='relative mx-auto aspect-[4/3] w-full max-w-[18rem] border border-dashed border-peach/30'>
       <span className='absolute left-[14%] top-[22%] h-2.5 w-2.5 rounded-full border border-peach/60' />
-      <span className='orb orb-lime absolute right-[18%] top-[40%] h-4 w-4' />
+      <span className='orb orb-violet absolute right-[18%] top-[40%] h-4 w-4' />
       <span className='orb orb-glass absolute bottom-[18%] left-[34%] h-4 w-4' />
       <span className='absolute left-[18%] top-[28%] w-[60%] rotate-[14deg] border-t border-dashed border-peach/30' />
       <span className='absolute left-[36%] top-[62%] w-[40%] -rotate-[30deg] border-t border-dashed border-peach/30' />
@@ -76,11 +76,11 @@ function ServiceRow({ s, i }: { s: Service; i: number }) {
   );
 }
 
-// 3. Services: aubergine to plum gradient with lit corners, glossy objects and film grain.
+// 3. Services: Deep Plum gradient with lit corners, glossy objects and film grain.
 export function ServicesOverview() {
   return (
     <section id='services' data-theme='dark' className='grain grad-plum relative overflow-hidden bg-deep px-6 py-24 text-peach md:px-16 md:py-32'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(40% 45% at 92% 8%, rgba(214,255,98,0.1), transparent 70%), radial-gradient(45% 50% at 0% 100%, rgba(61,23,70,0.8), transparent 70%), radial-gradient(22% 25% at 70% 60%, rgba(205,187,230,0.07), transparent 70%)' }} />
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(40% 45% at 92% 8%, rgba(185,138,213,0.14), transparent 70%), radial-gradient(45% 50% at 0% 100%, rgba(113,53,163,0.45), transparent 70%), radial-gradient(22% 25% at 70% 60%, rgba(217,190,232,0.05), transparent 70%)' }} />
       <Orb className='right-[5vw] top-[5vw]' size='7vw' amount={18} tone='glass' />
       <Orb className='left-[3vw] bottom-[8%]' size='2.6vw' amount={-20} tone='chrome' depth={1.8} float={7} />
       <div className='relative grid gap-6 md:grid-cols-12 md:gap-10'>
@@ -94,12 +94,12 @@ export function ServicesOverview() {
   );
 }
 
-// 6. Why Sang Froid, on cream with paper grain.
+// 6. Why Sang Froid, on Champagne with paper grain.
 export function Why() {
   return (
-    <section data-theme='light' className='paper relative overflow-hidden bg-peach px-6 py-24 text-ink md:px-16 md:py-32'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(38% 45% at 0% 100%, rgba(214,255,98,0.3), transparent 70%)' }} />
-      <Orb className='-left-[2vw] bottom-[8%]' size='8vw' amount={14} tone='lime' />
+    <section data-theme='light' className='paper relative overflow-hidden bg-blush px-6 py-24 text-ink md:px-16 md:py-32'>
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(38% 45% at 0% 100%, rgba(185,138,213,0.25), transparent 70%)' }} />
+      <Orb className='-left-[2vw] bottom-[8%]' size='8vw' amount={14} tone='violet' />
       <div className='relative grid gap-10 md:grid-cols-12 md:gap-16'>
         <div className='md:sticky md:top-32 md:col-span-5 md:self-start'>
           <p className='eyebrow !text-royal'>{why.eyebrow}</p>
@@ -122,11 +122,11 @@ export function Why() {
   );
 }
 
-// 7. About, on deep aubergine. No invented people: placeholders until introductions are supplied.
+// 7. About, on Deep Plum. No invented people: placeholders until introductions are supplied.
 export function AboutPreview() {
   return (
     <section data-theme='dark' className='grain relative overflow-hidden bg-ink px-6 py-24 text-peach md:px-16 md:py-32'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 55% at 90% 100%, rgba(61,23,70,0.9), transparent 70%), radial-gradient(30% 35% at 8% 0%, rgba(214,255,98,0.07), transparent 70%)' }} />
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 55% at 90% 100%, rgba(113,53,163,0.5), transparent 70%), radial-gradient(30% 35% at 8% 0%, rgba(185,138,213,0.08), transparent 70%)' }} />
       <Orb className='right-[5vw] top-[6vw]' size='8vw' amount={18} tone='plum' />
       <Orb className='left-[42vw] bottom-[4vw]' size='2.6vw' amount={-20} tone='glass' depth={1.8} float={7} />
       <div className='relative'>
@@ -153,10 +153,11 @@ export function AboutPreview() {
   );
 }
 
-// 8. Insights preview on cream: placeholders until real articles exist.
+// 8. Insights preview on Lavender White: placeholders until real articles exist.
 export function InsightsPreview() {
   return (
     <section data-theme='light' className='paper relative overflow-hidden bg-peach px-6 py-24 text-ink md:px-16 md:py-32'>
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(34% 40% at 100% 0%, rgba(213,139,170,0.18), transparent 70%)' }} />
       <Orb className='-right-[1vw] top-[8%]' size='5vw' amount={16} tone='plum' />
       <div className='relative grid gap-10 md:grid-cols-12'>
         <div className='md:col-span-5'>
@@ -182,13 +183,13 @@ export function InsightsPreview() {
   );
 }
 
-// 9. Final CTA on plum with a lit chartreuse corner. id=contact keeps the carousel's #contact link working.
+// 9. Final CTA on plum with a violet-lit corner. id=contact keeps the carousel's #contact link working.
 export function FinalCta() {
   const hello = brand.email ? `mailto:${brand.email}` : '/contact';
   return (
     <section id='contact' data-theme='dark' className='grain grad-plum relative overflow-hidden bg-deep px-6 py-28 text-peach md:px-16 md:py-40'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 55% at 88% 100%, rgba(214,255,98,0.15), transparent 70%), radial-gradient(40% 50% at 0% 0%, rgba(61,23,70,0.85), transparent 70%)' }} />
-      <Orb className='right-[7vw] top-[22%]' size='13vw' amount={14} tone='lime' />
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 55% at 88% 100%, rgba(113,53,163,0.5), transparent 70%), radial-gradient(40% 50% at 0% 0%, rgba(61,29,78,0.85), transparent 70%)' }} />
+      <Orb className='right-[7vw] top-[22%]' size='13vw' amount={14} tone='violet' />
       <Orb className='left-[6vw] bottom-[10%]' size='3.4vw' amount={-20} tone='glass' depth={1.8} float={7} />
       <div className='relative'>
         <Parallax amount={3}><Words as='h2' text={finalCta.heading} className='max-w-[14ch] font-display text-[13vw] font-light leading-[0.95] tracking-tightest md:text-[7.4vw] [&_.italic]:text-hot' /></Parallax>
