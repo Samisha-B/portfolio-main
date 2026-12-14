@@ -189,7 +189,7 @@ export default function HeroScrollTransition() {
           scrollTrigger: {
             trigger: el,
             start: 'top top',
-            end: desktop ? '+=480%' : '+=340%',
+            end: desktop ? '+=400%' : '+=300%',
             pin: true,
             scrub: 0.8,
             anticipatePin: 1,
@@ -217,15 +217,14 @@ export default function HeroScrollTransition() {
         // Phase 2 -> 3: studio text leaves, frame opens to full bleed and dims, statement appears over it.
         tl.to(q('[data-b]'), { opacity: 0, y: -28, duration: 0.08, stagger: 0.015, ease: 'power2.in' }, 0.58)
           .to(frame, { clipPath: inset(0, 0, 0, 0, 0), ease: 'power2.inOut', duration: 0.18 }, 0.62)
-          .to(veil, { opacity: 0.74, duration: 0.18 }, 0.62)
+          .to(veil, { opacity: 0.66, duration: 0.18 }, 0.62)
           .fromTo(q('[data-c-layer]'), { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.68)
           .fromTo(q('[data-cw]'), { opacity: 0.14 }, { opacity: 1, duration: 0.05, stagger: 0.015 }, 0.7)
-          .fromTo(q('[data-cw]'), { color: '#FFF0E8' }, { color: '#FFF0E8', duration: 0.001 }, 0.7)
           .fromTo(q('[data-c]'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.08, stagger: 0.04, ease: 'power3.out' }, 0.8);
 
-        // Hand-off: video fades into the page colour the next section uses.
-        tl.to(el, { backgroundColor: '#1E0B27', duration: 0.2 }, 0.8)
-          .to(frame, { opacity: 0, duration: 0.1 }, 0.9)
+        // Hand-off: only in the last few percent does the video fade into the next section's colour.
+        tl.to(el, { backgroundColor: '#1E0B27', duration: 0.12 }, 0.88)
+          .to(frame, { opacity: 0, duration: 0.06 }, 0.94)
           .to({}, { duration: 0 }, 1);
       });
     } catch (err) {
@@ -233,8 +232,18 @@ export default function HeroScrollTransition() {
       setCin(false);
     }
 
+    // The hero changed height when it switched from the static to the pinned layout, so every
+    // other section's scroll positions (gallery, services, etc.) must be recalculated.
+    const refresh = () => ScrollTrigger.refresh();
+    const raf = requestAnimationFrame(() => requestAnimationFrame(refresh));
+    const t1 = window.setTimeout(refresh, 800);
+    const offRefresh = whenReady(() => window.setTimeout(refresh, 150));
+
     return () => {
       off();
+      offRefresh();
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t1);
       intro.forEach((t) => t.kill());
       if (move) window.removeEventListener('mousemove', move);
       mm.revert();
