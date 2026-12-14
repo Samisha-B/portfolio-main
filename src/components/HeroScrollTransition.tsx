@@ -11,7 +11,7 @@ import { heroContent as c } from '@/lib/homeContent';
 // (so no letter is ever clipped by it). Scrolling opens the same single video element to full
 // bleed, the corners square off, the wordmark lifts away, and the studio story is revealed over
 // the footage in order. Footage time follows scroll. At the end the video settles into the
-// page ink colour used by the next section. Reduced-motion visitors get a static layout.
+// ink plum used behind the next section. Reduced-motion visitors get a static layout.
 
 const inset = (t: number, r: number, b: number, l: number, rad: number) => `inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)`;
 const s = c.story;
@@ -188,7 +188,7 @@ export default function HeroScrollTransition() {
           .fromTo(cw[3], { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.84)
           .fromTo(par(cc), { yPercent: 5 }, { yPercent: -5, duration: 0.3 }, 0.68);
 
-        // Hand-off: the footage settles into the ink colour of the next section.
+        // Hand-off: the footage settles into ink plum.
         tl.to(veil, { opacity: 1, duration: 0.1 }, 0.9)
           .to({}, { duration: 0 }, 1);
       });
@@ -209,18 +209,18 @@ export default function HeroScrollTransition() {
   if (!cin) {
     return (
       <>
-        <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='grain relative bg-ink px-6 pb-10 pt-24 text-ivory md:px-16 md:pt-28'>
+        <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='grain relative bg-ink px-6 pb-10 pt-24 text-peach md:px-16 md:pt-28'>
           <p className='eyebrow'>{c.eyebrow}</p>
           <div aria-hidden className='relative z-20 mt-3 select-none'><Wordmark /></div>
           <div className='relative z-10 -mt-[5vw] h-[60vh] min-h-[360px] overflow-hidden rounded-[20px] md:rounded-[28px]'>
             <HeroFilm {...c.video} />
             <div aria-hidden className='absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/40' />
-            <div className='absolute inset-x-0 bottom-0 p-5 md:p-10'><Line text={s.a} className={A} accent='text-butter' /></div>
+            <div className='absolute inset-x-0 bottom-0 p-5 md:p-10'><Line text={s.a} className={A} accent='text-hot' /></div>
           </div>
         </section>
-        <section data-theme='dark' className='bg-ink px-6 pb-20 text-ivory md:px-16 md:pb-28'>
-          <Line text={s.b} className={B} accent='text-butter' />
-          <div className='mt-8 max-w-md space-y-5 text-lg text-ivory/80'><p>{s.p1}</p><p>{s.p2}</p></div>
+        <section data-theme='dark' className='bg-ink px-6 pb-20 text-peach md:px-16 md:pb-28'>
+          <Line text={s.b} className={B} accent='text-hot' />
+          <div className='mt-8 max-w-md space-y-5 text-lg text-peach/80'><p>{s.p1}</p><p>{s.p2}</p></div>
           <div className='mt-12 font-display text-3xl font-light tracking-tightest md:text-5xl'>{s.lines.map((l) => <p key={l}>{l}</p>)}</div>
           <div className='mt-10'><BtnLink tone='accent' href={s.cta.href}>{s.cta.label}</BtnLink></div>
         </section>
@@ -229,9 +229,9 @@ export default function HeroScrollTransition() {
   }
 
   return (
-    <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='grain relative h-[100svh] min-h-[560px] overflow-hidden bg-ink text-ivory'>
-      <div aria-hidden className='pointer-events-none absolute inset-0 z-0' style={{ backgroundImage: 'radial-gradient(55% 50% at 88% 100%, rgba(67,36,71,0.8), transparent 70%), radial-gradient(35% 35% at 6% 0%, rgba(233,204,112,0.08), transparent 70%)' }} />
-      <div aria-hidden data-deco='a' className='pointer-events-none absolute right-[5vw] top-[16vh] z-[5] aspect-square w-[24vw] rounded-full border border-butter/25' />
+    <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='grain relative h-[100svh] min-h-[560px] overflow-hidden bg-ink text-peach'>
+      <div aria-hidden className='pointer-events-none absolute inset-0 z-0' style={{ backgroundImage: 'radial-gradient(55% 50% at 88% 100%, rgba(86,33,86,0.75), transparent 70%), radial-gradient(35% 35% at 6% 0%, rgba(129,46,163,0.22), transparent 70%)' }} />
+      <div aria-hidden data-deco='a' className='pointer-events-none absolute right-[5vw] top-[16vh] z-[5] aspect-square w-[24vw] rounded-full border border-bloom/30' />
 
       <div className='relative z-20 px-6 pt-24 md:px-16 md:pt-28'>
         <div data-hero-eyebrow><p data-hero-fade className='eyebrow'>{c.eyebrow}</p></div>
@@ -248,26 +248,26 @@ export default function HeroScrollTransition() {
         </div>
       </div>
 
-      <div aria-hidden data-deco='b' className='pointer-events-none absolute bottom-[8vh] left-[4vw] z-[25] aspect-square w-[14vw] rounded-full border border-butter/30 opacity-0' />
+      <div aria-hidden data-deco='b' className='pointer-events-none absolute bottom-[8vh] left-[4vw] z-[25] aspect-square w-[14vw] rounded-full border border-hot/40 opacity-0' />
 
       <div data-hero-cue className='absolute bottom-6 left-6 z-30 md:bottom-8 md:left-16'>
-        <span data-hero-fade className='flex w-fit items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-ivory/70'>
+        <span data-hero-fade className='flex w-fit items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-peach/70'>
           Scroll
-          <span aria-hidden className='block h-10 w-px overflow-hidden bg-ivory/25'>
-            <span className='scrollhint block h-full w-full bg-butter' />
+          <span aria-hidden className='block h-10 w-px overflow-hidden bg-peach/25'>
+            <span className='scrollhint block h-full w-full bg-hot' />
           </span>
         </span>
       </div>
 
       <div className='pointer-events-none absolute inset-0 z-30 px-6 md:px-16'>
         <div data-scene='a' className='absolute inset-0 flex items-end px-6 pb-[16vh] md:items-center md:px-16 md:pb-0'>
-          <div data-par><Line text={s.a} className={A} accent='text-butter' /></div>
+          <div data-par><Line text={s.a} className={A} accent='text-hot' /></div>
         </div>
 
         <div data-scene='b' className='absolute inset-0 px-6 md:px-16'>
           <div data-par className='flex h-full flex-col justify-between pb-24 pt-28 md:flex-row md:items-end md:justify-between md:gap-16 md:pb-[14vh] md:pt-0'>
-            <Line text={s.b} className={B} accent='text-butter' />
-            <div className='max-w-sm space-y-4 text-sm text-ivory/90 md:max-w-md md:space-y-6 md:text-lg'>
+            <Line text={s.b} className={B} accent='text-hot' />
+            <div className='max-w-sm space-y-4 text-sm text-peach/90 md:max-w-md md:space-y-6 md:text-lg'>
               <p data-b3>{s.p1}</p>
               <p data-b4>{s.p2}</p>
             </div>

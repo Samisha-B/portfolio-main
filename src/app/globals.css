@@ -3,30 +3,36 @@
 @tailwind utilities;
 
 :root {
-  /* Brand palette: deep plum + butter yellow + warm ivory */
-  --color-primary: #241027;
-  --color-plum: #432447;
-  --color-accent: #E9CC70;
-  --color-ivory: #F3EBDD;
-  --color-muted: #B8A4B7;
+  /* Sang Froid palette */
+  --color-ink: #160913;
+  --color-deep: #331231;
+  --color-royal: #562156;
+  --color-peach: #FCEAE3;
+  --color-dusty: #E7BBC9;
+  --color-bloom: #EC88AD;
+  --color-hot: #EA4599;
+  --color-violet: #812EA3;
 
   /* Same colours as RGB channels, for Tailwind opacity modifiers */
-  --c-primary: 36 16 39;
-  --c-rich: 67 36 71;
-  --c-accent: 233 204 112;
-  --c-ivory: 243 235 221;
-  --c-muted: 184 164 183;
+  --c-ink: 22 9 19;
+  --c-deep: 51 18 49;
+  --c-royal: 86 33 86;
+  --c-peach: 252 234 227;
+  --c-dusty: 231 187 201;
+  --c-bloom: 236 136 173;
+  --c-hot: 234 69 153;
+  --c-violet: 129 46 163;
 
-  /* Older token names mapped onto the palette */
-  --c-plum: 36 16 39;
-  --c-aubergine: 67 36 71;
-  --c-blush: 243 235 221;
-  --c-blossom: 233 204 112;
-  --c-peony: 184 164 183;
-  --c-charcoal: 45 40 48;
-  --c-mist: 243 235 221;
+  /* Older class names mapped onto the palette */
+  --c-plum: 22 9 19;
+  --c-aubergine: 51 18 49;
+  --c-blush: 252 234 227;
+  --c-blossom: 234 69 153;
+  --c-peony: 231 187 201;
+  --c-charcoal: 51 18 49;
+  --c-mist: 252 234 227;
 
-  --lav: #B8A4B7;
+  --lav: #E7BBC9;
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
@@ -42,10 +48,10 @@
   --lav: #BFB2D3;
 }
 
-html { background: var(--color-primary); }
+html { background: var(--color-ink); }
 body { @apply bg-plum font-body text-blush antialiased; }
 h1, h2, h3 { font-weight: 300; letter-spacing: -0.035em; }
-::selection { background: var(--color-accent); color: var(--color-primary); }
+::selection { background: var(--color-hot); color: var(--color-ink); }
 
 html.is-loading, html.is-loading body { overflow: hidden; }
 html.lenis, html.lenis body { height: auto; }
@@ -64,10 +70,15 @@ html.lenis, html.lenis body { height: auto; }
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
+/* Gradients (use on selected surfaces only) */
+.grad-plum { background-image: linear-gradient(135deg, var(--color-ink) 0%, var(--color-deep) 55%, var(--color-royal) 130%); }
+.grad-royal { background-image: linear-gradient(135deg, var(--color-deep) 0%, var(--color-royal) 62%, var(--color-violet) 145%); }
+.grad-pink { background-image: linear-gradient(135deg, var(--color-bloom), var(--color-hot)); }
+
 .atmos {
   background-image:
-    radial-gradient(60% 50% at 85% 100%, rgba(67, 36, 71, 0.7), transparent 70%),
-    radial-gradient(40% 40% at 8% 0%, rgba(233, 204, 112, 0.1), transparent 70%);
+    radial-gradient(60% 50% at 85% 100%, rgba(86, 33, 86, 0.7), transparent 70%),
+    radial-gradient(40% 40% at 8% 0%, rgba(234, 69, 153, 0.12), transparent 70%);
 }
 
 .link-u {
@@ -80,7 +91,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 .link-u:hover, .link-u:focus-visible { background-size: 100% 1px; }
 
-/* Buttons: outlined by default, butter yellow fill with aubergine text on hover. */
+/* Buttons */
 .btn {
   position: relative;
   overflow: hidden;
@@ -109,11 +120,12 @@ html.lenis, html.lenis body { height: auto; }
 .btn:disabled { opacity: 0.6; }
 .btn .arr { transition: transform 0.6s var(--ease); }
 .btn:hover .arr { transform: translateX(0.4rem); }
-.btn-dark { --fill: var(--color-accent); --on: var(--color-primary); color: var(--color-ivory); }
-.btn-light { --fill: var(--color-accent); --on: var(--color-primary); color: var(--color-primary); }
-.btn-ink { --fill: var(--color-accent); --on: var(--color-primary); color: var(--color-primary); }
-/* Primary call to action: solid butter yellow, ivory on hover */
-.btn-accent { --fill: var(--color-ivory); --on: var(--color-primary); color: var(--color-primary); background: var(--color-accent); border-color: var(--color-accent); }
+/* Secondary on dark: peach outline, hot pink fill on hover */
+.btn-dark { --fill: var(--color-hot); --on: var(--color-ink); color: var(--color-peach); }
+/* Secondary on light: ink outline, hot pink fill on hover */
+.btn-light, .btn-ink { --fill: var(--color-hot); --on: var(--color-ink); color: var(--color-ink); }
+/* Primary: hot pink with ink text, electric violet on hover */
+.btn-accent { --fill: var(--color-violet); --on: var(--color-peach); color: var(--color-ink); background: var(--color-hot); border-color: var(--color-hot); }
 
 @keyframes scrollhint {
   0% { transform: scaleY(0); transform-origin: top; }
@@ -123,7 +135,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 .scrollhint { animation: scrollhint 2.6s var(--ease) infinite; }
 
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-hot); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

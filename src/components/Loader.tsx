@@ -93,8 +93,8 @@ export default function Loader() {
       data-loader
       role='status'
       aria-busy={!exit}
-      className='fixed inset-0 z-[100] flex flex-col bg-aubergine px-6 py-7 text-blush md:px-16 md:py-10'
-      style={{ backgroundImage: 'radial-gradient(60% 50% at 92% 100%, rgba(191,178,211,0.16), transparent 70%)' }}
+      className='fixed inset-0 z-[100] flex flex-col bg-ink px-6 py-7 text-peach md:px-16 md:py-10'
+      style={{ backgroundImage: 'radial-gradient(60% 50% at 92% 100%, rgba(86,33,86,0.7), transparent 70%)' }}
       initial={false}
       animate={{ y: exit ? '-100%' : '0%' }}
       transition={{ duration: rm ? 0.01 : 1.2, ease: [0.76, 0, 0.24, 1] }}
@@ -103,18 +103,18 @@ export default function Loader() {
       }}
     >
       <span className='sr-only'>Loading</span>
-      <div aria-hidden className='absolute left-0 right-0 top-full h-[9vw] rounded-b-[50%] bg-aubergine' />
+      <div aria-hidden className='absolute left-0 right-0 top-full h-[9vw] rounded-b-[50%] bg-ink' />
       <motion.div aria-hidden animate={{ opacity: exit ? 0 : 1, scale: exit ? 0.97 : 1 }} transition={{ duration: 0.6 }} className='flex flex-1 flex-col justify-between'>
         <div className='flex items-start justify-between gap-6 text-[11px] uppercase tracking-[0.32em]'>
           <span>{brand.name}</span>
-          <span className='text-blush/50'>Loading</span>
+          <span className='text-peach/50'>Loading</span>
         </div>
         <div>
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25, duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className='mb-6 max-w-md font-serif text-3xl italic leading-tight text-blush/85 md:mb-8 md:text-5xl'
+            className='mb-6 max-w-md font-serif text-3xl italic leading-tight text-peach/85 md:mb-8 md:text-5xl'
           >
             A different perspective on digital.
           </motion.p>
@@ -122,11 +122,11 @@ export default function Loader() {
             <span className='inline-block h-[0.84em] overflow-hidden text-center leading-[0.84] transition-[width] duration-300' style={{ width: n >= 100 ? '0.4em' : '0em' }}>1</span>
             <Roll d={Math.floor(n / 10) % 10} />
             <Roll d={n % 10} />
-            <span className='ml-[0.05em] mt-[0.04em] text-[0.16em] leading-none text-blossom'>%</span>
+            <span className='ml-[0.05em] mt-[0.04em] text-[0.16em] leading-none text-hot'>%</span>
           </div>
           <div className='relative mt-8 h-4 w-full'>
-            <div className='absolute inset-0' style={{ backgroundImage: ticks('rgba(244,239,232,0.22)') }} />
-            <div ref={bar} className='absolute inset-0' style={{ backgroundImage: ticks('#BFB2D3'), clipPath: 'inset(0 100% 0 0)' }} />
+            <div className='absolute inset-0' style={{ backgroundImage: ticks('rgba(252,234,227,0.22)') }} />
+            <div ref={bar} className='absolute inset-0' style={{ backgroundImage: ticks('#EA4599'), clipPath: 'inset(0 100% 0 0)' }} />
           </div>
         </div>
       </motion.div>

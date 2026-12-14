@@ -48,25 +48,25 @@ export default function Approach() {
   }, []);
 
   return (
-    <section id='approach' ref={sec} data-theme='dark' className='relative bg-rich px-6 py-16 text-ivory md:h-screen md:overflow-hidden md:px-0 md:py-0'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(50% 60% at 0% 100%, rgba(36,16,39,0.6), transparent 70%), radial-gradient(35% 40% at 100% 0%, rgba(233,204,112,0.07), transparent 70%)' }} />
+    <section id='approach' ref={sec} data-theme='dark' className='grad-royal relative bg-royal px-6 py-16 text-peach md:h-screen md:overflow-hidden md:px-0 md:py-0'>
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 55% at 0% 100%, rgba(22,9,19,0.6), transparent 70%), radial-gradient(35% 45% at 100% 0%, rgba(236,136,173,0.16), transparent 70%)' }} />
       <div className='relative md:absolute md:inset-x-16 md:top-28 md:z-10'>
         <div className='flex items-baseline justify-between'>
           <p className='eyebrow'>{approach.eyebrow}</p>
-          <p aria-hidden className='hidden text-xs tracking-[0.3em] text-mauve md:block'>{String(active + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}</p>
+          <p aria-hidden className='hidden text-xs tracking-[0.3em] text-dusty md:block'>{String(active + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}</p>
         </div>
-        <h2 className='mt-3 font-serif text-2xl italic text-butter md:text-3xl'>{approach.heading}</h2>
+        <h2 className='mt-3 font-serif text-2xl italic text-bloom md:text-3xl'>{approach.heading}</h2>
       </div>
 
       <div className='relative mt-8 md:static md:mt-0'>
         {steps.map((s) => (
-          <article key={s.n} data-step className='border-t border-ivory/20 py-8 md:absolute md:inset-0 md:flex md:items-center md:border-0 md:px-16 md:py-0'>
+          <article key={s.n} data-step className='border-t border-peach/20 py-8 md:absolute md:inset-0 md:flex md:items-center md:border-0 md:px-16 md:py-0'>
             <div className='grid w-full gap-6 md:grid-cols-12 md:items-end md:gap-8'>
               <div className='md:col-span-8'>
-                <span className='font-serif text-3xl italic text-butter md:text-4xl'>{s.n}</span>
+                <span className='font-serif text-3xl italic text-bloom md:text-4xl'>{s.n}</span>
                 <h3 className='mt-2 font-display text-[16vw] font-light leading-[0.9] tracking-tightest md:text-[10vw]'>{s.t}</h3>
               </div>
-              <p className='text-lg text-ivory/85 md:col-span-3 md:col-start-10 md:pb-4'>{s.d}</p>
+              <p className='text-lg text-peach/85 md:col-span-3 md:col-start-10 md:pb-4'>{s.d}</p>
             </div>
           </article>
         ))}
@@ -74,11 +74,11 @@ export default function Approach() {
 
       <ol aria-hidden className='relative hidden md:absolute md:inset-x-16 md:bottom-10 md:grid md:grid-cols-5 md:gap-4'>
         {steps.map((s, i) => (
-          <li key={s.n} className={`transition-opacity duration-500 ${i <= active ? 'opacity-100' : 'opacity-40'}`}>
-            <div className='h-px w-full bg-ivory/25'>
-              <div data-fill className='h-px origin-left scale-x-0 bg-butter' />
+          <li key={s.n} className={`transition-opacity duration-500 ${i <= active ? 'opacity-100' : 'opacity-50'}`}>
+            <div className='h-px w-full bg-peach/25'>
+              <div data-fill className='h-px origin-left scale-x-0 bg-hot' />
             </div>
-            <p className={`mt-3 text-[10px] uppercase tracking-[0.22em] transition-colors duration-500 ${i === active ? 'text-butter' : 'text-ivory'}`}>{s.n} {s.t}</p>
+            <p className={`mt-3 text-[10px] uppercase tracking-[0.22em] transition-colors duration-500 ${i === active ? 'text-peach' : 'text-dusty'}`}>{s.n} {s.t}</p>
           </li>
         ))}
       </ol>

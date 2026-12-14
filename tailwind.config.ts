@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 
-// Colours come from CSS variables in globals.css (RGB channels), so one edit there re-themes the site.
+// Every colour comes from a CSS variable in globals.css (as RGB channels), so one edit there
+// re-themes the whole site and opacity modifiers like text-peach/70 keep working.
 const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
 
 const config: Config = {
@@ -8,16 +9,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Brand palette
-        ink: v('primary'), // Deep Aubergine #241027: primary background
-        rich: v('rich'), // Rich Plum #432447: secondary surfaces and gradients
-        butter: v('accent'), // Butter Yellow #E9CC70: signature accent
-        ivory: v('ivory'), // Warm Ivory #F3EBDD: text and light sections
-        mauve: v('muted'), // Muted Mauve #B8A4B7: secondary text and details
-        // Older token names used across the site. They resolve to the new palette. The protected
-        // gallery and carousel are wrapped in .legacy-palette, which restores their original values.
+        // Sang Froid palette
+        ink: v('ink'), // #160913 Ink Plum: dark backgrounds and dark text
+        deep: v('deep'), // #331231 Deep Plum: secondary dark surfaces
+        royal: v('royal'), // #562156 Royal Plum: gradients and variation
+        peach: v('peach'), // #FCEAE3 Peach Cream: light backgrounds and text on dark
+        dusty: v('dusty'), // #E7BBC9 Dusty Pink: soft secondary accents and secondary text
+        bloom: v('bloom'), // #EC88AD Soft Pink: decorative accents
+        hot: v('hot'), // #EA4599 Hot Pink: signature accent and CTAs
+        violet: v('violet'), // #812EA3 Electric Violet: interactive details and gradients
+        // Older class names used by inner pages, footer and forms. They resolve to the palette above.
+        // The protected gallery and carousel are wrapped in .legacy-palette, which restores their originals.
         plum: v('plum'), aubergine: v('aubergine'), blush: v('blush'), blossom: v('blossom'), peony: v('peony'), charcoal: v('charcoal'), mist: v('mist'),
-        sf: { plum: '#35104F', midnight: '#170B1D', cream: '#FFF0E8', pink: '#F02D91', violet: '#8D4BE8' },
       },
       fontFamily: { display: ['var(--font-display)', 'sans-serif'], body: ['var(--font-body)', 'sans-serif'], serif: ['var(--font-serif)', 'serif'] },
       letterSpacing: { tightest: '-0.045em' },
