@@ -12,7 +12,9 @@ export default function Footer() {
   const top = words[0];
   const bottom = words.slice(1).join(' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
   return (
-    <footer data-theme='dark' className='overflow-hidden bg-aubergine px-6 pt-28 text-blush md:px-16 md:pt-40'>
+    <footer data-theme='dark' className='grain grad-royal relative isolate overflow-hidden bg-aubergine px-6 pt-28 text-blush md:px-16 md:pt-40'>
+      <div aria-hidden className='pointer-events-none absolute inset-0 -z-10' style={{ backgroundImage: 'radial-gradient(50% 60% at 85% 100%, rgba(232,62,156,0.16), transparent 70%), radial-gradient(45% 55% at 0% 0%, rgba(24,10,21,0.7), transparent 70%)' }} />
+      <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-hot/60 to-transparent' />
       <Fade>
         <p className='eyebrow'>Let&apos;s talk</p>
         <a href={hello} className='link-u mt-6 inline-block font-display text-[10vw] font-light leading-[1] tracking-tightest md:text-[6vw]'>
