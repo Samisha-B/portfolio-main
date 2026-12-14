@@ -8,7 +8,7 @@ type Props = { mp4: string; webm?: string; poster: string; focal?: string; focal
 // scrub=false: autoplay, muted, looping, paused when off screen.
 // scrub=true: the parent timeline drives video.currentTime from scroll, so the video stays paused here.
 // Falls back to the poster / brand gradient when the video is missing, fails, or the visitor
-// prefers reduced motion or data saving. No controls are ever shown.
+// prefers reduced motion or data saving. No controls, overlays or filters are ever drawn on top.
 export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMobile = '50% 50%', scrub = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [mode, setMode] = useState<'video' | 'poster'>('video');
@@ -61,8 +61,6 @@ export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMo
           <source src={mp4} type='video/mp4' onError={() => setMode('poster')} />
         </video>
       )}
-      {/* Soft specular streak: drifts with the media layer for a glossy parallax sheen */}
-      <div className='gloss-streak' />
     </div>
   );
 }
