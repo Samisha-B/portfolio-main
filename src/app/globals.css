@@ -46,6 +46,14 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .seen [data-loader] { display: none; }
 
+/* The navigation is the first thing to appear once the intro loader finishes */
+@keyframes navin {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: none; }
+}
+html.is-loading header > nav { opacity: 0; }
+html.is-ready header > nav { animation: navin 1s var(--ease) both; }
+
 .eyebrow { font-size: 0.6875rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--lav); }
 
 .grain::after {
@@ -63,7 +71,7 @@ html.lenis, html.lenis body { height: auto; }
 .grad-royal { background-image: linear-gradient(135deg, var(--color-deep) 0%, var(--color-royal) 62%, var(--color-violet) 145%); }
 .grad-pink { background-image: linear-gradient(135deg, var(--color-bloom), var(--color-hot)); }
 
-/* Gloss: glossy beads (parallax decoration) and a soft specular streak for the hero */
+/* Gloss: glossy beads (parallax decoration) */
 .orb {
   background-image:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.8) 0, rgba(255, 255, 255, 0) 26%),
@@ -83,12 +91,6 @@ html.lenis, html.lenis body { height: auto; }
     inset 0 -14px 32px rgba(22, 9, 19, 0.45),
     inset 0 6px 16px rgba(255, 255, 255, 0.28),
     0 34px 70px -26px rgba(129, 46, 163, 0.65);
-}
-.gloss-streak {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.05) 44%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.04) 56%, transparent 64%);
 }
 
 .atmos {

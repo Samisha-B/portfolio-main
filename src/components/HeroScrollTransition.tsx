@@ -7,48 +7,25 @@ import { BtnLink } from './ui';
 import { reduced, whenReady } from './Reveal';
 import { heroContent as c } from '@/lib/homeContent';
 
-// One unified scroll film. The oversized SANG FROID sits IN FRONT of a rounded video window
-// (so no letter is ever clipped by it). Scrolling opens the same single video element to full
-// bleed, the corners square off, the wordmark lifts away, and the studio story is revealed over
-// the footage in order. Footage time follows scroll. The video is shown clean: no overlay,
-// tint or veil. Copy stays readable through a soft text shadow instead.
-// Reduced-motion visitors get a static layout.
+// Art-directed scroll film. Typography and footage never share pixels.
+//
+//  1. Nav, then the label row + hairline, then the oversized wordmark, then the video window
+//     (its own block beneath the type) reveal in that order.
+//  2. Scrolling opens the SAME video element from its window to a near full-screen frame. It grows
+//     over the wordmark area, so no text ever sits on top of footage. Footage time follows scroll.
+//  3. An opaque plum panel then rises from the bottom and carries the positioning statement,
+//     the tagline and the CTA line by line. The video above it stays clean.
+// Reduced-motion visitors get a static stacked layout.
 
 const inset = (t: number, r: number, b: number, l: number, rad: number) => `inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)`;
-const s = c.story;
-const legible = '[text-shadow:0_2px_28px_rgba(22,9,19,0.55)]';
-
-function tok(text: string) {
-  let it = false;
-  return text.split(' ').map((raw) => {
-    let w = raw;
-    if (w.startsWith('*')) {
-      it = true;
-      w = w.slice(1);
-    }
-    const end = w.endsWith('*');
-    if (end) w = w.slice(0, -1);
-    const t = { w, it };
-    if (end) it = false;
-    return t;
-  });
-}
-
-function Line({ text, className, accent }: { text: string; className: string; accent: string }) {
-  return (
-    <h2 aria-label={text.replace(/\*/g, '')} className={className}>
-      {tok(text).map((t, i) => (
-        <span key={i} aria-hidden data-w className={`mr-[0.25em] inline-block ${t.it ? `font-serif font-normal italic tracking-normal ${accent}` : ''}`}>{t.w}</span>
-      ))}
-    </h2>
-  );
-}
+const cta = c.story.cta;
+const LABEL = 'Creative Digital Studio';
 
 function Wordmark() {
   return (
-    <p className='whitespace-nowrap font-display text-[14.5vw] font-light uppercase leading-[1] tracking-tightest md:text-[13.5vw]'>
+    <p className='flex w-full justify-between whitespace-nowrap font-display text-[14.5vw] font-light uppercase leading-[1] tracking-tightest md:text-[13.5vw]'>
       {c.wordmark.split(' ').map((w, wi) => (
-        <span key={wi} className='mr-[0.22em] inline-block'>
+        <span key={wi} className='inline-block'>
           {w.split('').map((ch, i) => (
             <span key={i} className='inline-block overflow-hidden pb-[0.05em] align-bottom'>
               <span data-hero-letter className='inline-block'>{ch}</span>
@@ -60,13 +37,51 @@ function Wordmark() {
   );
 }
 
-const A = 'font-display text-[12vw] font-light leading-[1] tracking-tightest md:text-[6.6vw] max-w-[13ch]';
-const B = 'font-display text-[10.5vw] font-light leading-[1] tracking-tightest md:text-[4.8vw] max-w-[14ch]';
-const C = 'font-display text-[10.5vw] font-light leading-[1.02] tracking-tightest md:text-[5.6vw]';
+function Mask({ children, attr }: { children: React.ReactNode; attr: 'data-st' | 'data-tg' }) {
+  const p = { [attr]: '' } as Record<string, string>;
+  return (
+    <span className='block overflow-hidden pb-[0.08em]'>
+      <span {...p} className='block'>{children}</span>
+    </span>
+  );
+}
+
+function Statement() {
+  return (
+    <h2 aria-label='We build brands, digital experiences and smarter systems.' className='font-display text-[8.6vw] font-light uppercase leading-[1.02] tracking-tightest md:text-[4.3vw]'>
+      <Mask attr='data-st'>We build brands,</Mask>
+      <Mask attr='data-st'>digital experiences</Mask>
+      <Mask attr='data-st'><span aria-hidden className='font-serif font-normal normal-case italic tracking-normal text-hot'>&amp;</span> smarter systems.</Mask>
+    </h2>
+  );
+}
+
+function Tagline() {
+  return (
+    <p aria-label='You Grow. We Handle.' className='font-serif text-[9.5vw] italic leading-[1.05] md:text-[3.2vw]'>
+      <Mask attr='data-tg'>You Grow.</Mask>
+      <Mask attr='data-tg'><span className='text-hot'>We Handle.</span></Mask>
+    </p>
+  );
+}
+
+function LabelRow() {
+  return (
+    <div className='flex items-center justify-between gap-6'>
+      <p data-hero-fade className='eyebrow'>{LABEL}</p>
+      <span data-hero-fade className='flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-peach/70'>
+        Scroll
+        <span aria-hidden className='block h-6 w-px overflow-hidden bg-peach/25'>
+          <span className='scrollhint block h-full w-full bg-hot' />
+        </span>
+      </span>
+    </div>
+  );
+}
 
 export default function HeroScrollTransition() {
   const root = useRef<HTMLElement>(null);
-  const wordRef = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
   const [cin, setCin] = useState(false);
 
   useEffect(() => {
@@ -77,22 +92,25 @@ export default function HeroScrollTransition() {
     if (!cin) return;
     gsap.registerPlugin(ScrollTrigger);
     const el = root.current;
-    const wordEl = wordRef.current;
-    if (!el || !wordEl) return;
+    const slotEl = slot.current;
+    if (!el || !slotEl) return;
     const q = gsap.utils.selector(el);
 
-    // ---- Entrance (after the intro loader) ----
+    // ---- Entrance, after the intro loader: nav (handled in CSS) > label > wordmark > video ----
     const letters = q('[data-hero-letter]');
     const fades = q('[data-hero-fade]');
+    const rule = q('[data-hero-rule]');
     const frameIn = q('[data-hero-frame-in]');
     gsap.set(letters, { yPercent: 115 });
-    gsap.set(fades, { opacity: 0, y: 22 });
-    gsap.set(frameIn, { scale: 1.08, opacity: 0 });
+    gsap.set(fades, { opacity: 0, y: 18 });
+    gsap.set(rule, { scaleX: 0, transformOrigin: 'left center' });
+    gsap.set(frameIn, { y: 48, scale: 1.05, opacity: 0 });
     const intro: gsap.core.Animation[] = [];
     const off = whenReady(() => {
-      intro.push(gsap.to(frameIn, { scale: 1, opacity: 1, duration: 1.6, ease: 'power3.out' }));
-      intro.push(gsap.to(letters, { yPercent: 0, duration: 1.3, ease: 'power4.out', stagger: 0.05, delay: 0.25 }));
-      intro.push(gsap.to(fades, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, delay: 0.8 }));
+      intro.push(gsap.to(fades, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12, delay: 0.35 }));
+      intro.push(gsap.to(rule, { scaleX: 1, duration: 1.4, ease: 'power3.inOut', delay: 0.4 }));
+      intro.push(gsap.to(letters, { yPercent: 0, duration: 1.3, ease: 'power4.out', stagger: 0.05, delay: 0.6 }));
+      intro.push(gsap.to(frameIn, { y: 0, scale: 1, opacity: 1, duration: 1.5, ease: 'power3.out', delay: 1.0 }));
     });
 
     // ---- Subtle pointer depth on the footage (desktop with a mouse) ----
@@ -102,8 +120,8 @@ export default function HeroScrollTransition() {
       const mx = gsap.quickTo(mouse, 'x', { duration: 1.6, ease: 'power3.out' });
       const my = gsap.quickTo(mouse, 'y', { duration: 1.6, ease: 'power3.out' });
       move = (e: MouseEvent) => {
-        mx((e.clientX / window.innerWidth - 0.5) * -16);
-        my((e.clientY / window.innerHeight - 0.5) * -16);
+        mx((e.clientX / window.innerWidth - 0.5) * -14);
+        my((e.clientY / window.innerHeight - 0.5) * -14);
       };
       window.addEventListener('mousemove', move);
     }
@@ -120,24 +138,21 @@ export default function HeroScrollTransition() {
           const t = state.p * (video.duration - 0.05);
           if (Math.abs(video.currentTime - t) > 0.016) video.currentTime = t;
         };
-        // The window starts about 55% of the way down the wordmark, so the letters overlap the
-        // video's top edge but are drawn in front of it.
+        // The window starts exactly where the layout reserves its slot, beneath the wordmark.
         const startClip = () => {
           const sr = el.getBoundingClientRect();
-          const wr = wordEl.getBoundingClientRect();
-          const padX = desktop ? 64 : 24;
-          return inset(wr.top - sr.top + wr.height * 0.55, padX, desktop ? 28 : 20, padX, desktop ? 28 : 20);
+          const lr = slotEl.getBoundingClientRect();
+          return inset(lr.top - sr.top, sr.right - lr.right, sr.bottom - lr.bottom, lr.left - sr.left, desktop ? 28 : 20);
         };
-        const scn = (k: string) => el.querySelector(`[data-scene="${k}"]`) as HTMLElement;
-        const words = (n: HTMLElement) => n.querySelectorAll('[data-w]');
-        const par = (n: HTMLElement) => n.querySelector('[data-par]') as HTMLElement;
+        const m = desktop ? 16 : 10;
+        const endClip = inset(m, m, m, m, desktop ? 24 : 18);
 
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: el,
             start: 'top top',
-            end: desktop ? '+=360%' : '+=280%',
+            end: desktop ? '+=320%' : '+=260%',
             pin: true,
             scrub: 0.7,
             anticipatePin: 1,
@@ -145,44 +160,21 @@ export default function HeroScrollTransition() {
           },
         });
 
-        // Footage follows scroll; the media drifts slower than the foreground copy.
+        // Footage follows scroll; the media drifts slower than the foreground.
         tl.to(state, { p: 1, duration: 1, onUpdate: seek }, 0)
-          .fromTo(q('[data-hero-media]'), { scale: 1, yPercent: -4 }, { scale: 1.1, yPercent: 5, duration: 1 }, 0);
+          .fromTo(q('[data-hero-media]'), { scale: 1, yPercent: -3 }, { scale: 1.08, yPercent: 4, duration: 1 }, 0);
 
-        // The single video window opens to full bleed; corners square off; wordmark lifts away.
-        tl.fromTo(q('[data-hero-frame]'), { clipPath: startClip }, { clipPath: inset(0, 0, 0, 0, 0), ease: 'power2.inOut', duration: 0.18 }, 0.02)
-          .to(wordEl, { yPercent: -45, opacity: 0, duration: 0.18, ease: 'power2.in' }, 0)
-          .to(q('[data-hero-meta]'), { opacity: 0, duration: 0.08 }, 0);
+        // The window grows over the type area (it sits above it, so type is covered, never overlaid).
+        tl.fromTo(q('[data-hero-frame]'), { clipPath: startClip }, { clipPath: endClip, ease: 'power2.inOut', duration: 0.22 }, 0.02)
+          .to(q('[data-hero-top]'), { yPercent: -18, opacity: 0, duration: 0.2, ease: 'power2.in' }, 0.02);
 
-        // Scene A: first headline, rising in word by word.
-        const a = scn('a');
-        tl.fromTo(a, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.14)
-          .fromTo(words(a), { y: 55, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, stagger: 0.014, ease: 'power3.out' }, 0.14)
-          .fromTo(par(a), { yPercent: 6 }, { yPercent: -6, duration: 0.22 }, 0.14)
-          .to(words(a), { y: -30, opacity: 0, duration: 0.05, stagger: 0.006, ease: 'power2.in' }, 0.27)
-          .to(a, { autoAlpha: 0, duration: 0.01 }, 0.33);
-
-        // Scene B: second headline from the side, then the two supporting paragraphs one by one.
-        const b = scn('b');
-        const b3 = q('[data-b3]');
-        const b4 = q('[data-b4]');
-        tl.fromTo(b, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.35)
-          .fromTo(words(b), { x: -90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, stagger: 0.014, ease: 'power3.out' }, 0.35)
-          .fromTo(b3, { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.41)
-          .fromTo(b4, { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.48)
-          .fromTo(par(b), { yPercent: 5 }, { yPercent: -5, duration: 0.3 }, 0.35)
-          .to([...words(b), ...b3, ...b4], { opacity: 0, y: -26, duration: 0.05, stagger: 0.004, ease: 'power2.in' }, 0.6)
-          .to(b, { autoAlpha: 0, duration: 0.01 }, 0.66);
-
-        // Scene C: three lines from alternating sides, then the CTA. It holds as the pin releases.
-        const cc = scn('c');
-        const cw = words(cc);
-        tl.fromTo(cc, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.68)
-          .fromTo(cw[0], { x: -110, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.68)
-          .fromTo(cw[1], { x: 110, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.73)
-          .fromTo(cw[2], { x: -110, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.78)
-          .fromTo(cw[3], { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.84)
-          .fromTo(par(cc), { yPercent: 5 }, { yPercent: -5, duration: 0.3 }, 0.68)
+        // Beat: a clean, unobstructed view of the footage, then the plum panel rises.
+        const sheet = q('[data-hero-sheet]');
+        tl.fromTo(sheet, { yPercent: 100 }, { yPercent: 0, ease: 'power3.out', duration: 0.2 }, 0.42)
+          .fromTo(q('[data-hero-sheet-in]'), { yPercent: 8 }, { yPercent: -3, duration: 0.5 }, 0.42)
+          .fromTo(q('[data-st]'), { yPercent: 115 }, { yPercent: 0, duration: 0.09, stagger: 0.035, ease: 'power3.out' }, 0.54)
+          .fromTo(q('[data-tg]'), { yPercent: 115 }, { yPercent: 0, duration: 0.09, stagger: 0.04, ease: 'power3.out' }, 0.68)
+          .fromTo(q('[data-hero-cta]'), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.08, ease: 'power3.out' }, 0.8)
           .to({}, { duration: 0 }, 1);
       });
     } catch (err) {
@@ -195,47 +187,47 @@ export default function HeroScrollTransition() {
       intro.forEach((t) => t.kill());
       if (move) window.removeEventListener('mousemove', move);
       mm.revert();
-      gsap.set([...letters, ...fades, ...frameIn], { clearProps: 'all' });
+      gsap.set([...letters, ...fades, ...rule, ...frameIn], { clearProps: 'all' });
     };
   }, [cin]);
 
   if (!cin) {
     return (
       <>
-        <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='relative bg-ink px-6 pb-10 pt-24 text-peach md:px-16 md:pt-28'>
-          <p className='eyebrow'>{c.eyebrow}</p>
-          <div aria-hidden className='relative z-20 mt-3 select-none'><Wordmark /></div>
-          <div className='relative z-10 -mt-[5vw] h-[60vh] min-h-[360px] overflow-hidden rounded-[20px] md:rounded-[28px]'>
-            <HeroFilm {...c.video} />
-            <div className={`absolute inset-x-0 bottom-0 p-5 md:p-10 ${legible}`}><Line text={s.a} className={A} accent='text-hot' /></div>
+        <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='relative bg-ink px-6 pb-8 pt-24 text-peach md:px-16 md:pt-28'>
+          <h1 className='sr-only'>Sang Froid: creative digital studio</h1>
+          <LabelRow />
+          <div className='mt-3 h-px w-full bg-peach/20' />
+          <div aria-hidden className='mt-5 select-none md:mt-6'><Wordmark /></div>
+          <div className='mt-5 h-[56vh] min-h-[320px] overflow-hidden rounded-[20px] md:rounded-[28px]'>
+            <div className='relative h-full w-full'><HeroFilm {...c.video} /></div>
           </div>
         </section>
-        <section data-theme='dark' className='bg-ink px-6 pb-20 text-peach md:px-16 md:pb-28'>
-          <Line text={s.b} className={B} accent='text-hot' />
-          <div className='mt-8 max-w-md space-y-5 text-lg text-peach/80'><p>{s.p1}</p><p>{s.p2}</p></div>
-          <div className='mt-12 font-display text-3xl font-light tracking-tightest md:text-5xl'>{s.lines.map((l) => <p key={l}>{l}</p>)}</div>
-          <div className='mt-10'><BtnLink tone='accent' href={s.cta.href}>{s.cta.label}</BtnLink></div>
+        <section data-theme='dark' className='bg-ink px-6 pb-20 pt-6 text-peach md:px-16 md:pb-28'>
+          <div className='grid gap-8 md:grid-cols-12 md:gap-10'>
+            <div className='md:col-span-8'><Statement /></div>
+            <div className='flex flex-col gap-8 md:col-span-4 md:border-l md:border-peach/15 md:pl-10'>
+              <Tagline />
+              <div><BtnLink tone='accent' href={cta.href}>{cta.label}</BtnLink></div>
+            </div>
+          </div>
         </section>
       </>
     );
   }
 
   return (
-    <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='relative h-[100svh] min-h-[560px] overflow-hidden bg-ink text-peach'>
-      <div aria-hidden className='pointer-events-none absolute inset-0 z-0' style={{ backgroundImage: 'radial-gradient(55% 50% at 88% 100%, rgba(86,33,86,0.75), transparent 70%), radial-gradient(35% 35% at 6% 0%, rgba(129,46,163,0.2), transparent 70%)' }} />
+    <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='relative flex h-[100svh] min-h-[600px] flex-col overflow-hidden bg-ink text-peach'>
+      <h1 className='sr-only'>Sang Froid: creative digital studio</h1>
+      <div aria-hidden className='pointer-events-none absolute inset-0 z-0' style={{ backgroundImage: 'radial-gradient(55% 50% at 90% 100%, rgba(86,33,86,0.7), transparent 70%), radial-gradient(40% 40% at 4% 0%, rgba(129,46,163,0.18), transparent 70%)' }} />
 
-      <div className='relative z-20 px-6 pt-24 md:px-16 md:pt-28'>
-        <div data-hero-meta className='flex items-center justify-between gap-6 border-b border-peach/15 pb-3'>
-          <p data-hero-fade className='eyebrow'>{c.eyebrow}</p>
-          <span data-hero-fade className='flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-peach/70'>
-            Scroll
-            <span aria-hidden className='block h-6 w-px overflow-hidden bg-peach/25'>
-              <span className='scrollhint block h-full w-full bg-hot' />
-            </span>
-          </span>
-        </div>
-        <div ref={wordRef} data-hero-word aria-hidden className='mt-4 select-none md:mt-5'><Wordmark /></div>
+      <div data-hero-top className='relative z-0 px-6 pt-24 md:px-16 md:pt-28'>
+        <LabelRow />
+        <div data-hero-rule className='mt-3 h-px w-full bg-peach/20' />
+        <div aria-hidden className='mt-5 select-none md:mt-6'><Wordmark /></div>
       </div>
+
+      <div ref={slot} aria-hidden className='mx-6 mb-5 mt-5 min-h-[160px] flex-1 md:mx-16 md:mb-7 md:mt-6' />
 
       <div data-hero-frame className='absolute inset-0 z-10'>
         <div data-hero-frame-in className='absolute inset-0'>
@@ -245,26 +237,13 @@ export default function HeroScrollTransition() {
         </div>
       </div>
 
-      <div className={`pointer-events-none absolute inset-0 z-30 px-6 md:px-16 ${legible}`}>
-        <div data-scene='a' className='absolute inset-0 flex items-end px-6 pb-[16vh] md:items-center md:px-16 md:pb-0'>
-          <div data-par><Line text={s.a} className={A} accent='text-hot' /></div>
-        </div>
-
-        <div data-scene='b' className='absolute inset-0 px-6 md:px-16'>
-          <div data-par className='flex h-full flex-col justify-between pb-24 pt-28 md:flex-row md:items-end md:justify-between md:gap-16 md:pb-[14vh] md:pt-0'>
-            <Line text={s.b} className={B} accent='text-hot' />
-            <div className='max-w-sm space-y-4 text-sm text-peach md:max-w-md md:space-y-6 md:text-lg'>
-              <p data-b3>{s.p1}</p>
-              <p data-b4>{s.p2}</p>
-            </div>
-          </div>
-        </div>
-
-        <div data-scene='c' className='absolute inset-0 flex flex-col justify-center px-6 md:px-16'>
-          <div data-par>
-            {s.lines.map((l) => <div key={l} data-w className={C}>{l}</div>)}
-            <div data-w className='pointer-events-auto mt-8 md:mt-12'>
-              <BtnLink tone='accent' href={s.cta.href}>{s.cta.label}</BtnLink>
+      <div data-hero-sheet className='absolute inset-x-0 bottom-0 z-30 h-[60svh] min-h-[380px] rounded-t-[24px] border-t border-peach/10 bg-ink md:h-[50svh] md:rounded-t-[32px]' style={{ backgroundImage: 'radial-gradient(50% 70% at 100% 100%, rgba(86,33,86,0.75), transparent 70%), radial-gradient(35% 50% at 0% 0%, rgba(129,46,163,0.18), transparent 70%)' }}>
+        <div data-hero-sheet-in className='h-full px-6 pb-8 pt-8 md:px-16 md:pb-10 md:pt-12'>
+          <div className='grid h-full gap-6 md:grid-cols-12 md:gap-10'>
+            <div className='md:col-span-8'><Statement /></div>
+            <div className='flex flex-col justify-between gap-6 md:col-span-4 md:border-l md:border-peach/15 md:pl-10'>
+              <Tagline />
+              <div data-hero-cta><BtnLink tone='accent' href={cta.href}>{cta.label}</BtnLink></div>
             </div>
           </div>
         </div>
