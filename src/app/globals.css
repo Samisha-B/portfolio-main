@@ -72,6 +72,9 @@ html.lenis, html.lenis body { height: auto; }
 .btn:hover .arr { transform: translateX(0.4rem); }
 .btn-dark { --fill: #F4EFE8; --on: #2A1233; color: #F4EFE8; }
 .btn-light { --fill: #2A1233; --on: #F4EFE8; color: #2A1233; }
+/* Palette variants: coral CTA on dark, ink outline on light */
+.btn-coral { --fill: #F1E6D9; --on: #241027; color: #241027; background: #F09A83; border-color: #F09A83; }
+.btn-ink { --fill: #241027; --on: #F1E6D9; color: #241027; }
 
 @keyframes scrollhint {
   0% { transform: scaleY(0); transform-origin: top; }

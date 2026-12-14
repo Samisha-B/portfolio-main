@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-export function BtnLink({ href, tone = 'dark', children, className = '' }: { href: string; tone?: 'dark' | 'light'; children: ReactNode; className?: string }) {
+export function BtnLink({ href, tone = 'dark', children, className = '' }: { href: string; tone?: 'dark' | 'light' | 'coral' | 'ink'; children: ReactNode; className?: string }) {
   return (
     <Link href={href} className={`btn btn-${tone} ${className}`}>
       {children}

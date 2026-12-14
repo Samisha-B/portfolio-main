@@ -4,12 +4,6 @@
 export const heroContent = {
   eyebrow: 'Creative digital studio',
   wordmark: 'SANG FROID',
-  headline: 'We make businesses *impossible* to ignore.',
-  support: 'Creative websites. Distinctive brands. Intelligent automation. Everything your business needs to make its mark in the digital world.',
-  ctas: [
-    { label: "Let's build something", href: '/contact', primary: true },
-    { label: 'Explore our work', href: '/work' },
-  ],
   video: {
     mp4: '/video/sangfroid-hero.mp4',
     webm: '',
@@ -17,15 +11,15 @@ export const heroContent = {
     focal: '50% 50%',
     focalMobile: '55% 50%',
   },
-};
-
-export const intro = {
-  eyebrow: '(01) Studio',
-  heading: 'Good businesses deserve *better digital* experiences.',
-  paragraphs: [
-    'We believe every business deserves a digital presence that reflects the quality of what it does.',
-    'From the first impression to the final interaction, we bring together design, technology and intelligent systems to create experiences that work as beautifully as they look.',
-  ],
+  // The story told over the video, in reveal order.
+  story: {
+    a: 'We make businesses *impossible* to ignore.',
+    b: 'Good businesses deserve *better digital* experiences.',
+    p1: 'We believe every business deserves a digital presence that reflects the quality of what it does.',
+    p2: 'From the first impression to the final interaction, we bring together design, technology and intelligent systems to create experiences that work as beautifully as they look.',
+    lines: ['Creative websites.', 'Distinctive brands.', 'Intelligent automation.'],
+    cta: { label: "Let's build something", href: '/contact' },
+  },
 };
 
 export const problem = {
