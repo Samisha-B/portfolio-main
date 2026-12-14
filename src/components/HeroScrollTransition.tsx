@@ -7,18 +7,23 @@ import { BtnLink } from './ui';
 import { reduced, whenReady } from './Reveal';
 import { heroContent as c } from '@/lib/homeContent';
 
-// The original cinematic scroll film, restored. One pinned timeline:
+// The original cinematic scroll film. One pinned timeline:
 //   - the video window opens from its block (beneath the wordmark) to full bleed, corners squaring off
 //   - footage time follows scroll
-//   - Scene A (first headline), Scene B (second headline, then paragraph one, then paragraph two) and
+//   - Scene A (first headline), Scene B (headline, then paragraph one, then paragraph two) and
 //     Scene C (three lines, then the CTA) reveal in order over the footage
-// The video carries no overlay, tint or veil. Each piece of copy sits on its own compact solid plum
-// panel so it stays readable on any frame. Nothing is added after the video.
+// The video carries no overlay, tint or veil. Copy is set as editorial typography: oversized type on
+// tight, square-edged ink strips that hug each line of text (like magazine captions), so it stays
+// legible on any frame without cards, rounded containers or borders.
 // Reduced-motion visitors get a static layout.
 
 const inset = (t: number, r: number, b: number, l: number, rad: number) => `inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)`;
 const s = c.story;
-const panel = 'bg-ink border border-peach/10';
+
+// Per-word ink strip: contiguous along a line, with a hairline gap between lines (leading > strip height).
+const word = 'bg-ink px-[0.14em] py-[0.07em] leading-none';
+// Inline strip that follows the text across line breaks.
+const caption = 'bg-ink px-[0.6em] py-[0.2em] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]';
 
 function tok(text: string) {
   let it = false;
@@ -36,11 +41,12 @@ function tok(text: string) {
   });
 }
 
-function Line({ text, className, accent }: { text: string; className: string; accent: string }) {
+function Line({ text, className }: { text: string; className: string }) {
+  const words = tok(text);
   return (
     <h2 aria-label={text.replace(/\*/g, '')} className={className}>
-      {tok(text).map((t, i) => (
-        <span key={i} aria-hidden data-w className={`mr-[0.25em] inline-block last:mr-0 ${t.it ? `font-serif font-normal italic tracking-normal ${accent}` : ''}`}>{t.w}</span>
+      {words.map((t, i) => (
+        <span key={i} aria-hidden data-w className={`inline-block ${word} ${t.it ? 'font-serif font-normal italic tracking-normal text-hot' : ''}`}>{t.w}</span>
       ))}
     </h2>
   );
@@ -76,11 +82,25 @@ function LabelRow() {
   );
 }
 
-const A = 'font-display text-[10vw] font-light leading-[1.02] tracking-tightest md:text-[5.2vw] max-w-[14ch]';
-const B = 'font-display text-[9vw] font-light leading-[1.02] tracking-tightest md:text-[4.2vw] max-w-[14ch]';
-const C = 'font-display text-[9vw] font-light leading-[1.05] tracking-tightest md:text-[4.8vw]';
-const wipe0 = 'inset(0% 100% 0% 0% round 20px)';
-const wipe1 = 'inset(0% 0% 0% 0% round 20px)';
+function Note({ n, children, attr }: { n: string; children: React.ReactNode; attr: 'data-b3' | 'data-b4' }) {
+  const p = { [attr]: '' } as Record<string, string>;
+  return (
+    <div {...p} className='max-w-[88vw] md:max-w-[26vw]'>
+      <p className='mb-2 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-hot'>
+        <span className='bg-ink px-2 py-1'>{n}</span>
+        <span aria-hidden className='h-px w-10 bg-hot' />
+      </p>
+      <p className='text-[13px] leading-[2] text-peach md:text-base md:leading-[1.95]'>
+        <span className={caption}>{children}</span>
+      </p>
+    </div>
+  );
+}
+
+const A = 'font-display text-[12vw] font-light leading-[1.3] tracking-tightest md:text-[6.4vw] max-w-[12ch]';
+const B = 'font-display text-[9.6vw] font-light leading-[1.3] tracking-tightest md:text-[5vw] max-w-[20ch]';
+const C = 'font-display text-[9.6vw] font-light leading-[1.3] tracking-tightest md:text-[5.2vw]';
+const stair = ['', 'md:ml-[7vw]', 'md:ml-[14vw]'];
 
 export default function HeroScrollTransition() {
   const root = useRef<HTMLElement>(null);
@@ -150,7 +170,6 @@ export default function HeroScrollTransition() {
         const scn = (k: string) => el.querySelector(`[data-scene="${k}"]`) as HTMLElement;
         const words = (n: HTMLElement) => n.querySelectorAll('[data-w]');
         const par = (n: HTMLElement) => n.querySelector('[data-par]') as HTMLElement;
-        const pn = (n: HTMLElement) => n.querySelector('[data-pn]') as HTMLElement;
 
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
@@ -176,26 +195,22 @@ export default function HeroScrollTransition() {
 
         // Scene A: first headline, rising in word by word.
         const a = scn('a');
-        const pa = pn(a);
         tl.fromTo(a, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.14)
-          .fromTo(pa, { clipPath: wipe0 }, { clipPath: wipe1, duration: 0.06, ease: 'power3.out' }, 0.14)
-          .fromTo(words(a), { y: 55, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, stagger: 0.014, ease: 'power3.out' }, 0.15)
+          .fromTo(words(a), { y: 55, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, stagger: 0.014, ease: 'power3.out' }, 0.14)
           .fromTo(par(a), { yPercent: 6 }, { yPercent: -6, duration: 0.22 }, 0.14)
-          .to([...words(a), pa], { y: -30, opacity: 0, duration: 0.05, stagger: 0.006, ease: 'power2.in' }, 0.27)
+          .to(words(a), { y: -30, opacity: 0, duration: 0.05, stagger: 0.006, ease: 'power2.in' }, 0.27)
           .to(a, { autoAlpha: 0, duration: 0.01 }, 0.33);
 
-        // Scene B: second headline from the side, then the two supporting paragraphs one by one.
+        // Scene B: headline from the side, then paragraph 01, then paragraph 02.
         const b = scn('b');
-        const pb = pn(b);
         const b3 = q('[data-b3]');
         const b4 = q('[data-b4]');
         tl.fromTo(b, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.35)
-          .fromTo(pb, { clipPath: wipe0 }, { clipPath: wipe1, duration: 0.06, ease: 'power3.out' }, 0.35)
-          .fromTo(words(b), { x: -90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, stagger: 0.014, ease: 'power3.out' }, 0.36)
+          .fromTo(words(b), { x: -90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, stagger: 0.014, ease: 'power3.out' }, 0.35)
           .fromTo(b3, { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.41)
           .fromTo(b4, { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.48)
           .fromTo(par(b), { yPercent: 5 }, { yPercent: -5, duration: 0.3 }, 0.35)
-          .to([...words(b), pb, ...b3, ...b4], { opacity: 0, y: -26, duration: 0.05, stagger: 0.004, ease: 'power2.in' }, 0.6)
+          .to([...words(b), ...b3, ...b4], { opacity: 0, y: -26, duration: 0.05, stagger: 0.004, ease: 'power2.in' }, 0.6)
           .to(b, { autoAlpha: 0, duration: 0.01 }, 0.66);
 
         // Scene C: three lines from alternating sides, then the CTA. It holds as the pin releases.
@@ -233,12 +248,15 @@ export default function HeroScrollTransition() {
           <div aria-hidden className='mt-5 select-none md:mt-6'><Wordmark /></div>
           <div className='relative mt-5 h-[56vh] min-h-[320px] overflow-hidden rounded-[20px] md:rounded-[28px]'>
             <HeroFilm {...c.video} />
-            <div className={`absolute bottom-4 left-4 right-4 w-fit max-w-full rounded-[18px] px-5 py-4 md:bottom-8 md:left-8 md:px-8 md:py-6 ${panel}`}><Line text={s.a} className={A} accent='text-hot' /></div>
           </div>
         </section>
         <section data-theme='dark' className='bg-ink px-6 pb-20 text-peach md:px-16 md:pb-28'>
-          <Line text={s.b} className={B} accent='text-hot' />
-          <div className='mt-8 max-w-md space-y-5 text-lg text-peach/80'><p>{s.p1}</p><p>{s.p2}</p></div>
+          <Line text={s.a} className={A} />
+          <div className='mt-12'><Line text={s.b} className={B} /></div>
+          <div className='mt-8 space-y-8'>
+            <Note n='01' attr='data-b3'>{s.p1}</Note>
+            <Note n='02' attr='data-b4'>{s.p2}</Note>
+          </div>
           <div className='mt-12 font-display text-3xl font-light tracking-tightest md:text-5xl'>{s.lines.map((l) => <p key={l}>{l}</p>)}</div>
           <div className='mt-10'><BtnLink tone='accent' href={s.cta.href}>{s.cta.label}</BtnLink></div>
         </section>
@@ -268,26 +286,24 @@ export default function HeroScrollTransition() {
       </div>
 
       <div className='pointer-events-none absolute inset-0 z-30 px-6 md:px-16'>
-        <div data-scene='a' className='absolute inset-0 flex items-end px-6 pb-[12vh] md:items-center md:px-16 md:pb-0'>
-          <div data-par>
-            <div data-pn className={`w-fit max-w-[92vw] rounded-[20px] px-5 py-4 md:px-9 md:py-7 ${panel}`}><Line text={s.a} className={A} accent='text-hot' /></div>
-          </div>
+        <div data-scene='a' className='absolute inset-0 flex items-end px-6 pb-[14vh] md:px-16 md:pb-[14vh]'>
+          <div data-par><Line text={s.a} className={A} /></div>
         </div>
 
         <div data-scene='b' className='absolute inset-0 px-6 md:px-16'>
-          <div data-par className='flex h-full flex-col justify-between pb-16 pt-28 md:flex-row md:items-end md:justify-between md:gap-16 md:pb-[12vh] md:pt-0'>
-            <div data-pn className={`w-fit max-w-[92vw] rounded-[20px] px-5 py-4 md:px-9 md:py-7 ${panel}`}><Line text={s.b} className={B} accent='text-hot' /></div>
-            <div className='max-w-sm space-y-3 text-sm text-peach md:max-w-md md:space-y-4 md:text-lg'>
-              <p data-b3 className={`rounded-[16px] px-5 py-4 ${panel}`}>{s.p1}</p>
-              <p data-b4 className={`rounded-[16px] px-5 py-4 ${panel}`}>{s.p2}</p>
+          <div data-par className='flex h-full flex-col justify-between pb-14 pt-28 md:flex-row md:items-end md:justify-between md:gap-12 md:pb-[12vh] md:pt-0'>
+            <Line text={s.b} className={B} />
+            <div className='space-y-4 md:space-y-6'>
+              <Note n='01' attr='data-b3'>{s.p1}</Note>
+              <Note n='02' attr='data-b4'>{s.p2}</Note>
             </div>
           </div>
         </div>
 
         <div data-scene='c' className='absolute inset-0 flex flex-col justify-center px-6 md:px-16'>
-          <div data-par className='flex flex-col items-start gap-2 md:gap-3'>
-            {s.lines.map((l) => <div key={l} data-w className={`${C} rounded-[16px] px-5 py-2 md:px-8 md:py-3 ${panel}`}>{l}</div>)}
-            <div data-w className='pointer-events-auto mt-5 md:mt-8'>
+          <div data-par className='flex flex-col items-start'>
+            {s.lines.map((l, i) => <div key={l} data-w className={`${C} ${stair[i] ?? ''}`}><span className={`inline-block ${word}`}>{l}</span></div>)}
+            <div data-w className='pointer-events-auto mt-6 md:mt-10'>
               <BtnLink tone='accent' href={s.cta.href}>{s.cta.label}</BtnLink>
             </div>
           </div>
