@@ -12,19 +12,22 @@ import { heroContent as c } from '@/lib/homeContent';
 //   - footage time follows scroll
 //   - Scene A (first headline), Scene B (headline, then paragraph one, then paragraph two) and
 //     Scene C (three lines, then the CTA) reveal in order over the footage
-// The video carries no overlay, tint or veil. Copy floats on restrained glass surfaces: translucent
-// deep plum, soft backdrop blur, a hairline dusty-rose border and a faint pink ambient glow. The
-// headline glass is lighter than the supporting panels so the headline stays the focal point.
+// No overlay, tint or veil on the video. All copy over the footage sits on one shared 12-column grid
+// (headline in the left 7 columns, supporting content in the right 5), bottom-aligned, on a single
+// glass panel style. Type scale: headline 28-60px, paragraph 14-18px, micro-label 11px.
 // Reduced-motion visitors get a static layout.
 
 const inset = (t: number, r: number, b: number, l: number, rad: number) => `inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)`;
 const s = c.story;
 
-const edge = 'border border-dusty/20 shadow-[0_22px_50px_-22px_rgba(22,9,19,0.85),0_0_46px_-16px_rgba(234,69,153,0.3),inset_0_1px_0_rgba(231,187,201,0.16)]';
-// Headline glass: lighter, more translucent.
-const glassHead = `bg-gradient-to-br from-deep/60 to-ink/65 backdrop-blur-xl ${edge}`;
-// Supporting glass: ~80% deep plum / near-black.
-const glass = `bg-gradient-to-br from-deep/80 to-ink/85 backdrop-blur-md ${edge}`;
+// One panel system: same fill, border, radius, padding, blur.
+const glass = 'rounded-[14px] border border-dusty/20 bg-gradient-to-br from-deep/80 to-ink/85 p-4 shadow-[0_18px_40px_-20px_rgba(22,9,19,0.8)] backdrop-blur-md md:p-8';
+// One grid for every scene: shared margins, 12 columns, bottom-aligned.
+const grid = 'mx-auto grid h-full w-full max-w-[1280px] grid-cols-1 content-end items-end gap-3 px-6 pb-8 md:grid-cols-12 md:gap-6 md:px-16 md:pb-[9vh]';
+const colL = 'md:col-span-7';
+const colR = 'flex flex-col gap-3 md:col-span-5 md:gap-6';
+// Headline: 28px on small screens up to 60px on large, medium weight, comfortable leading.
+const H = 'font-display text-[clamp(1.75rem,4.4vw,3.75rem)] font-medium leading-[1.12] tracking-tight';
 
 function tok(text: string) {
   let it = false;
@@ -46,7 +49,7 @@ function Line({ text, className }: { text: string; className: string }) {
   return (
     <h2 aria-label={text.replace(/\*/g, '')} className={className}>
       {tok(text).map((t, i) => (
-        <span key={i} aria-hidden data-w className={`mr-[0.25em] inline-block last:mr-0 ${t.it ? 'font-serif font-normal italic tracking-normal text-hot' : ''}`}>{t.w}</span>
+        <span key={i} aria-hidden data-w className={`mr-[0.25em] inline-block last:mr-0 ${t.it ? 'font-serif text-[1.1em] font-normal italic tracking-normal text-hot' : ''}`}>{t.w}</span>
       ))}
     </h2>
   );
@@ -82,24 +85,19 @@ function LabelRow() {
   );
 }
 
-// A supporting glass panel. The panel itself is the animated element (data-b3 / data-b4).
-function Note({ n, children, attr, className = '' }: { n: string; children: React.ReactNode; attr: 'data-b3' | 'data-b4'; className?: string }) {
+// Supporting panel: micro-label, then the paragraph. The panel is the animated element.
+function Note({ n, children, attr }: { n: string; children: React.ReactNode; attr: 'data-b3' | 'data-b4' }) {
   const p = { [attr]: '' } as Record<string, string>;
   return (
-    <div {...p} className={`w-full rounded-[14px] p-5 md:p-7 ${glass} ${className}`}>
-      <p className='mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-hot'>
+    <div {...p} className={glass}>
+      <p className='mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-hot'>
         <span>{n}</span>
-        <span aria-hidden className='h-px w-10 bg-hot/70' />
+        <span aria-hidden className='h-px w-8 bg-hot/60' />
       </p>
-      <p className='text-[13px] leading-[1.75] text-peach md:text-[15px] md:leading-[1.8]'>{children}</p>
+      <p className='text-[14px] leading-[1.6] text-peach md:text-[18px]'>{children}</p>
     </div>
   );
 }
-
-const A = 'font-display text-[12vw] font-light leading-[1.05] tracking-tightest md:text-[6.2vw] max-w-[12ch]';
-const B = 'font-display text-[9.6vw] font-light leading-[1.05] tracking-tightest md:text-[4.8vw] max-w-[18ch]';
-const C = 'font-display text-[9.6vw] font-light leading-[1.05] tracking-tightest md:text-[5vw]';
-const stair = ['', 'md:ml-[7vw]', 'md:ml-[14vw]'];
 
 export default function HeroScrollTransition() {
   const root = useRef<HTMLElement>(null);
@@ -193,11 +191,11 @@ export default function HeroScrollTransition() {
         tl.fromTo(q('[data-hero-frame]'), { clipPath: startClip }, { clipPath: inset(0, 0, 0, 0, 0), ease: 'power2.inOut', duration: 0.18 }, 0.02)
           .to(q('[data-hero-top]'), { yPercent: -22, opacity: 0, duration: 0.18, ease: 'power2.in' }, 0);
 
-        // Scene A: first headline. Its glass drifts up and in, then the words rise as before.
+        // Scene A: first headline. Its panel drifts up and in, then the words rise as before.
         const a = scn('a');
         const ga = gl(a);
         tl.fromTo(a, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.14)
-          .fromTo(ga, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.14)
+          .fromTo(ga, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.14)
           .fromTo(words(a), { y: 55, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, stagger: 0.014, ease: 'power3.out' }, 0.14)
           .fromTo(par(a), { yPercent: 6 }, { yPercent: -6, duration: 0.22 }, 0.14)
           .to([...words(a), ga], { y: -30, opacity: 0, duration: 0.05, stagger: 0.006, ease: 'power2.in' }, 0.27)
@@ -209,7 +207,7 @@ export default function HeroScrollTransition() {
         const b3 = q('[data-b3]');
         const b4 = q('[data-b4]');
         tl.fromTo(b, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.35)
-          .fromTo(gb, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.35)
+          .fromTo(gb, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.35)
           .fromTo(words(b), { x: -90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, stagger: 0.014, ease: 'power3.out' }, 0.35)
           .fromTo(b3, { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.41)
           .fromTo(b4, { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.48)
@@ -221,6 +219,7 @@ export default function HeroScrollTransition() {
         const cc = scn('c');
         const cw = q('[data-cw]');
         tl.fromTo(cc, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.68)
+          .fromTo(gl(cc), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.68)
           .fromTo(cw[0], { x: -110, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.68)
           .fromTo(cw[1], { x: 110, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.73)
           .fromTo(cw[2], { x: -110, opacity: 0 }, { x: 0, opacity: 1, duration: 0.07, ease: 'power3.out' }, 0.78)
@@ -255,13 +254,15 @@ export default function HeroScrollTransition() {
           </div>
         </section>
         <section data-theme='dark' className='bg-ink px-6 pb-20 text-peach md:px-16 md:pb-28'>
-          <Line text={s.a} className={A} />
-          <div className='mt-12'><Line text={s.b} className={B} /></div>
-          <div className='mt-8 max-w-md space-y-5'>
-            <Note n='01' attr='data-b3'>{s.p1}</Note>
-            <Note n='02' attr='data-b4'>{s.p2}</Note>
+          <div className='mx-auto grid max-w-[1280px] gap-3 md:grid-cols-12 md:gap-6'>
+            <div className={`${colL} ${glass}`}><Line text={s.a} className={H} /></div>
+            <div className={`${colR} md:row-span-2`}>
+              <Note n='01' attr='data-b3'>{s.p1}</Note>
+              <Note n='02' attr='data-b4'>{s.p2}</Note>
+            </div>
+            <div className={`${colL} ${glass}`}><Line text={s.b} className={H} /></div>
           </div>
-          <div className='mt-12 font-display text-3xl font-light tracking-tightest md:text-5xl'>{s.lines.map((l) => <p key={l}>{l}</p>)}</div>
+          <div className='mt-12 font-display text-3xl font-medium tracking-tight md:text-5xl'>{s.lines.map((l) => <p key={l}>{l}</p>)}</div>
           <div className='mt-10'><BtnLink tone='accent' href={s.cta.href}>{s.cta.label}</BtnLink></div>
         </section>
       </>
@@ -289,27 +290,29 @@ export default function HeroScrollTransition() {
         </div>
       </div>
 
-      <div className='pointer-events-none absolute inset-0 z-30 px-6 md:px-16'>
-        <div data-scene='a' className='absolute inset-0 flex items-end px-6 pb-[14vh] md:px-16'>
-          <div data-par>
-            <div data-glass className={`w-fit max-w-[92vw] rounded-[16px] px-6 py-5 md:px-10 md:py-8 ${glassHead}`}><Line text={s.a} className={A} /></div>
+      <div className='pointer-events-none absolute inset-0 z-30'>
+        <div data-scene='a' className='absolute inset-0'>
+          <div data-par className={grid}>
+            <div data-glass className={`${colL} ${glass}`}><Line text={s.a} className={H} /></div>
           </div>
         </div>
 
-        <div data-scene='b' className='absolute inset-0 px-6 md:px-16'>
-          <div data-par className='flex h-full flex-col justify-between gap-4 pb-12 pt-28 md:flex-row md:items-end md:gap-10 md:pb-[11vh] md:pt-0'>
-            <div data-glass className={`w-fit max-w-[92vw] rounded-[16px] px-6 py-5 md:px-10 md:py-8 ${glassHead}`}><Line text={s.b} className={B} /></div>
-            <div className='flex w-full flex-col gap-3 md:w-[30vw] md:gap-5'>
-              <Note n='01' attr='data-b3' className='md:w-[24vw] md:self-end'>{s.p1}</Note>
-              <Note n='02' attr='data-b4' className='md:ml-[-5vw] md:w-[27vw] md:self-start'>{s.p2}</Note>
+        <div data-scene='b' className='absolute inset-0'>
+          <div data-par className={grid}>
+            <div data-glass className={`${colL} ${glass}`}><Line text={s.b} className={H} /></div>
+            <div className={colR}>
+              <Note n='01' attr='data-b3'>{s.p1}</Note>
+              <Note n='02' attr='data-b4'>{s.p2}</Note>
             </div>
           </div>
         </div>
 
-        <div data-scene='c' className='absolute inset-0 flex flex-col justify-center px-6 md:px-16'>
-          <div data-par className='flex flex-col items-start gap-2 md:gap-3'>
-            {s.lines.map((l, i) => <div key={l} data-cw className={`${C} w-fit rounded-[12px] px-5 py-2 md:px-8 md:py-3 ${glassHead} ${stair[i] ?? ''}`}>{l}</div>)}
-            <div data-cw className='pointer-events-auto mt-5 md:mt-8'>
+        <div data-scene='c' className='absolute inset-0'>
+          <div data-par className={grid}>
+            <div data-glass className={`${colL} ${glass} overflow-hidden`}>
+              {s.lines.map((l) => <p key={l} data-cw className={H}>{l}</p>)}
+            </div>
+            <div data-cw className='pointer-events-auto md:col-span-5'>
               <BtnLink tone='accent' href={s.cta.href}>{s.cta.label}</BtnLink>
             </div>
           </div>
