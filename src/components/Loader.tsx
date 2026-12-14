@@ -94,7 +94,7 @@ export default function Loader() {
       role='status'
       aria-busy={!exit}
       className='fixed inset-0 z-[100] flex flex-col bg-ink px-6 py-7 text-peach md:px-16 md:py-10'
-      style={{ backgroundImage: 'radial-gradient(60% 50% at 92% 100%, rgba(61,23,70,0.7), transparent 70%)' }}
+      style={{ backgroundImage: 'radial-gradient(60% 50% at 92% 100%, rgba(113,53,163,0.35), transparent 70%)' }}
       initial={false}
       animate={{ y: exit ? '-100%' : '0%' }}
       transition={{ duration: rm ? 0.01 : 1.2, ease: [0.76, 0, 0.24, 1] }}
@@ -125,8 +125,8 @@ export default function Loader() {
             <span className='ml-[0.05em] mt-[0.04em] text-[0.16em] leading-none text-hot'>%</span>
           </div>
           <div className='relative mt-8 h-4 w-full'>
-            <div className='absolute inset-0' style={{ backgroundImage: ticks('rgba(252,234,227,0.22)') }} />
-            <div ref={bar} className='absolute inset-0' style={{ backgroundImage: ticks('#D6FF62'), clipPath: 'inset(0 100% 0 0)' }} />
+            <div className='absolute inset-0' style={{ backgroundImage: ticks('rgba(248,242,247,0.22)') }} />
+            <div ref={bar} className='absolute inset-0' style={{ backgroundImage: ticks('#B98AD5'), clipPath: 'inset(0 100% 0 0)' }} />
           </div>
         </div>
       </motion.div>

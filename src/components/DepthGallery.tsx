@@ -65,7 +65,7 @@ export default function DepthGallery() {
   }, []);
 
   return (
-    <section ref={sec} data-theme='dark' aria-label='A look inside our work' className='relative h-screen overflow-hidden bg-aubergine text-blush'>
+    <section ref={sec} data-theme='dark' aria-label='A look inside our work' className='grad-royal relative h-screen overflow-hidden bg-royal text-peach'>
       <div aria-hidden className='absolute inset-0' style={{ perspective: '1000px' }}>
         {cards.map((k) => (
           <div key={k.label} data-card className={`absolute left-1/2 top-1/2 overflow-hidden will-change-transform ${k.tone}`} style={{ aspectRatio: k.ratio }}>
@@ -83,15 +83,15 @@ export default function DepthGallery() {
       </div>
 
       <div data-head className='pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center'>
-        <p className='eyebrow'>Selected work</p>
+        <p className='eyebrow !text-peach/80'>Selected work</p>
         <h2 className='mt-6 max-w-[12ch] font-display text-[13vw] font-light leading-[0.95] tracking-tightest md:text-[7vw]'>
           Step <span className='font-serif font-normal italic tracking-normal'>inside</span> the work.
         </h2>
-        <p className='mt-8 text-[11px] uppercase tracking-[0.25em] text-blush/60'>Keep scrolling</p>
+        <p className='mt-8 text-[11px] uppercase tracking-[0.25em] text-peach/70'>Keep scrolling</p>
       </div>
 
       <div data-end className='pointer-events-none absolute inset-0 z-10 flex items-center justify-center opacity-0'>
-        <p className='font-serif text-[12vw] italic leading-none text-blossom md:text-[7vw]'>Welcome in.</p>
+        <p className='font-serif text-[12vw] italic leading-none text-blush md:text-[7vw]'>Welcome in.</p>
       </div>
     </section>
   );
