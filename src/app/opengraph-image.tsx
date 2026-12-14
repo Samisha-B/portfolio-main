@@ -1,6 +1,8 @@
 import { ImageResponse } from 'next/og';
 import { brand } from '@/brand.config';
 
+// Edge runtime avoids a Windows-only "Invalid URL" prerender failure in the Node build of @vercel/og.
+export const runtime = 'edge';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
