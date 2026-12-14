@@ -49,7 +49,7 @@ export default function Approach() {
 
   return (
     <section id='approach' ref={sec} data-theme='dark' className='grad-royal relative bg-royal px-6 py-16 text-peach md:h-screen md:overflow-hidden md:px-0 md:py-0'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 55% at 0% 100%, rgba(22,9,19,0.6), transparent 70%), radial-gradient(35% 45% at 100% 0%, rgba(236,136,173,0.16), transparent 70%)' }} />
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 55% at 0% 100%, rgba(24,10,21,0.6), transparent 70%), radial-gradient(35% 45% at 100% 0%, rgba(214,255,98,0.08), transparent 70%)' }} />
       <div className='relative md:absolute md:inset-x-16 md:top-28 md:z-10'>
         <div className='flex items-baseline justify-between'>
           <p className='eyebrow'>{approach.eyebrow}</p>
