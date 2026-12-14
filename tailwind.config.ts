@@ -9,16 +9,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Sang Froid palette
-        ink: v('ink'), // #180A15 Deep Aubergine: primary dark background and dark text
-        deep: v('deep'), // midpoint between aubergine and plum, for smooth dark gradients
-        royal: v('royal'), // #3D1746 Rich Plum: secondary dark sections and gradients
-        peach: v('peach'), // #FBEAE3 Warm Porcelain: light sections and text on dark
-        dusty: v('dusty'), // #DFB7C6 Dusty Blush: subtle surfaces and supporting elements
-        bloom: v('bloom'), // soft pink, used only inside highlights
-        hot: v('hot'), // #E83E9C Electric Hot Pink: CTAs, highlights, interactive accents
-        violet: v('violet'), // deep violet, small details only
-        lavender: v('lavender'), // Soft Lavender: sparing transitional accent
+        // Sangfroid palette
+        ink: v('ink'), // #211020 Deep Plum
+        deep: v('deep'), // plum toward violet, for gradients
+        royal: v('royal'), // #7135A3 Royal Violet
+        orchid: v('orchid'), // #B98AD5 Soft Orchid
+        peach: v('peach'), // #F8F2F7 Lavender White (class name kept)
+        champagne: v('champagne'), // #F4E8D9 Champagne
+        rose: v('rose'), // #D58BAA Dusty Rose
+        dusty: v('dusty'), // orchid-white tint for secondary text on dark
+        bloom: v('bloom'), // alias of Dusty Rose
+        hot: v('hot'), // accent: Soft Orchid on dark, Royal Violet inside light sections
+        violet: v('violet'), // Royal Violet
+        lavender: v('lavender'),
         // Older class names used by the gallery, carousel, inner pages, footer and forms.
         plum: v('plum'), aubergine: v('aubergine'), blush: v('blush'), blossom: v('blossom'), peony: v('peony'), charcoal: v('charcoal'), mist: v('mist'),
       },

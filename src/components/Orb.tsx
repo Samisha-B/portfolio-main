@@ -3,12 +3,12 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { Parallax, reduced } from './Reveal';
 
-// 'pink' is an older alias of 'lime' (both render the lime-resin material).
-type Tone = 'lime' | 'pink' | 'plum' | 'glass' | 'chrome';
+// 'pink' and 'lime' are older aliases of 'violet' (all render the violet-resin material).
+type Tone = 'violet' | 'lime' | 'pink' | 'plum' | 'glass' | 'chrome';
 
 // A glossy 3D bead used sparingly as decoration. Desktop only and never intercepts clicks.
 // Scroll parallax via `amount`, cursor parallax scaled by `depth`, slow CSS float of `float` seconds.
-export default function Orb({ className = '', size = '10vw', amount = 12, tone = 'lime', depth = 1, float = 9 }: { className?: string; size?: string; amount?: number; tone?: Tone; depth?: number; float?: number }) {
+export default function Orb({ className = '', size = '10vw', amount = 12, tone = 'violet', depth = 1, float = 9 }: { className?: string; size?: string; amount?: number; tone?: Tone; depth?: number; float?: number }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

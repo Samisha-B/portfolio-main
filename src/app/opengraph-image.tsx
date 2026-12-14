@@ -9,9 +9,9 @@ export const contentType = 'image/png';
 export default function Image() {
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 80, background: '#180A15', color: '#FBEAE3' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 80, background: '#211020', color: '#F8F2F7' }}>
         <div style={{ fontSize: 128, letterSpacing: 4 }}>{brand.name}</div>
-        <div style={{ fontSize: 40, marginTop: 24, color: '#E83E9C' }}>{brand.tagline}</div>
+        <div style={{ fontSize: 40, marginTop: 24, color: '#B98AD5' }}>{brand.tagline}</div>
       </div>
     ),
     size
