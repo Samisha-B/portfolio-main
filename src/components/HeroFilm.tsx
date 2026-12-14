@@ -2,12 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { reduced } from './Reveal';
 
-type Props = { mp4: string; webm?: string; poster: string; focal?: string; focalMobile?: string };
+type Props = { mp4: string; webm?: string; poster: string; focal?: string; focalMobile?: string; scrub?: boolean };
 
-// The hero media layer. Fills its parent (which is oversized by the scroll transition for depth).
-// Autoplay, muted, looping, no controls. Falls back to the poster / brand gradient when the video
-// is missing, fails, or the visitor prefers reduced motion or data saving.
-export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMobile = '50% 50%' }: Props) {
+// The hero media layer. Fills its parent (oversized slightly for depth).
+// scrub=false: autoplay, muted, looping, paused when off screen.
+// scrub=true: the parent timeline drives video.currentTime from scroll, so the video stays paused here.
+// Falls back to the poster / brand gradient when the video is missing, fails, or the visitor
+// prefers reduced motion or data saving. No controls are ever shown.
+export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMobile = '50% 50%', scrub = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [mode, setMode] = useState<'video' | 'poster'>('video');
 
@@ -16,18 +18,21 @@ export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMo
     if (reduced() || saveData) setMode('poster');
   }, []);
 
-  // Play only while on screen; pause when scrolled away to save CPU and battery.
   useEffect(() => {
     const v = ref.current;
     if (!v || mode !== 'video') return;
     v.muted = true;
+    if (scrub) {
+      v.pause();
+      return;
+    }
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) v.play().catch(() => {});
       else v.pause();
     }, { threshold: 0.05 });
     io.observe(v);
     return () => io.disconnect();
-  }, [mode]);
+  }, [mode, scrub]);
 
   const style = {
     '--focal': focal,
@@ -42,11 +47,11 @@ export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMo
         <video
           ref={ref}
           className='pointer-events-none absolute inset-0 h-full w-full object-cover [object-position:var(--focal-m)] md:[object-position:var(--focal)]'
-          autoPlay
+          autoPlay={!scrub}
+          loop={!scrub}
           muted
-          loop
           playsInline
-          preload='metadata'
+          preload={scrub ? 'auto' : 'metadata'}
           poster={poster}
           disablePictureInPicture
           disableRemotePlayback
