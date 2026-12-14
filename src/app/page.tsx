@@ -1,5 +1,6 @@
 import Nav from '@/components/Nav';
-import Hero from '@/components/Hero';
+import HeroScrollTransition from '@/components/HeroScrollTransition';
+import FirstContentSection from '@/components/FirstContentSection';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
 import EnquiryForm from '@/components/EnquiryForm';
@@ -14,7 +15,8 @@ export default function Page() {
       </a>
       <Nav />
       <main id='main'>
-        <Hero />
+        <HeroScrollTransition />
+        <FirstContentSection />
         <Intro />
         <DepthGallery />
         <Services />
