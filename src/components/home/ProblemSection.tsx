@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Words, reduced } from '../Reveal';
 import { BtnLink } from '../ui';
+import Orb from '../Orb';
 import { problem } from '@/lib/homeContent';
 
 const items = problem.items;
@@ -88,8 +89,10 @@ export function Problem() {
   }, []);
 
   return (
-    <section ref={sec} data-seen={seen} data-theme='light' className='relative overflow-hidden bg-peach px-6 pb-24 pt-14 text-ink md:px-16 md:pb-28 md:pt-20'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(40% 45% at 100% 0%, rgba(236,136,173,0.28), transparent 70%)' }} />
+    <section ref={sec} data-seen={seen} data-theme='light' className='paper relative overflow-hidden bg-peach px-6 pb-24 pt-14 text-ink md:px-16 md:pb-28 md:pt-20'>
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(42% 48% at 100% 0%, rgba(232,62,156,0.2), transparent 70%), radial-gradient(36% 40% at 0% 100%, rgba(223,183,198,0.45), transparent 70%)' }} />
+      <Orb className='-right-[2vw] top-[16%]' size='7vw' amount={14} tone='pink' />
+      <Orb className='left-[2vw] bottom-[20%]' size='2.6vw' amount={-20} tone='glass' depth={1.8} float={7} />
       <div className='relative mx-auto grid max-w-[1280px] gap-10 md:grid-cols-12 md:gap-x-12'>
         <div className='md:sticky md:top-28 md:col-span-5 md:self-start'>
           <p className='eyebrow !text-royal'>{problem.eyebrow}</p>
@@ -123,8 +126,8 @@ export function Problem() {
       </div>
 
       <svg aria-hidden viewBox='0 0 1440 64' preserveAspectRatio='none' className='pointer-events-none absolute inset-x-0 bottom-0 h-12 w-full md:h-16'>
-        <path d='M0 64V40Q720 -12 1440 40V64Z' fill='#190C18' />
-        <path data-edge d='M0 40Q720 -12 1440 40' pathLength={1} fill='none' stroke='#ED3995' strokeWidth='2' strokeDasharray='1' strokeDashoffset='1' />
+        <path d='M0 64V40Q720 -12 1440 40V64Z' className='fill-ink' />
+        <path data-edge d='M0 40Q720 -12 1440 40' pathLength={1} fill='none' className='stroke-hot' strokeWidth='2' strokeDasharray='1' strokeDashoffset='1' />
       </svg>
     </section>
   );
