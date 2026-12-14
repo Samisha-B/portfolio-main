@@ -1,47 +1,15 @@
 // Homepage copy. Edit the text here; components only render it.
 // *asterisks* mark the italic accent words.
 
-export type Beat = { kicker: string; title: string; text: string; ctas: { label: string; href: string; primary?: boolean }[] };
-
-const beats: Beat[] = [
-  {
-    kicker: '',
-    title: 'We make businesses *impossible* to ignore.',
-    text: 'Creative websites. Distinctive brands. Intelligent automation. Everything your business needs to make its mark in the digital world.',
-    ctas: [
-      { label: "Let's build something", href: '/contact', primary: true },
-      { label: 'Explore our work', href: '/work' },
-    ],
-  },
-  {
-    kicker: '01 / Brand identity',
-    title: 'Brands people *recognise.*',
-    text: 'Cohesive, distinctive identities that make a business easy to remember and easy to trust.',
-    ctas: [{ label: 'Explore brand identity', href: '/services/brand-identity' }],
-  },
-  {
-    kicker: '02 / Websites',
-    title: 'Websites that *work* for you.',
-    text: 'Purposeful sites that help customers understand your offer, trust it and take the next step.',
-    ctas: [{ label: 'Explore websites', href: '/services/website-design-development' }],
-  },
-  {
-    kicker: '03 / AI and automation, in development',
-    title: 'Technology that *removes friction.*',
-    text: 'Practical workflows that reduce repetitive admin. Discovery-led and coming soon, not yet a ready-to-buy service.',
-    ctas: [{ label: 'See what is coming', href: '/services#ai-automation' }],
-  },
-  {
-    kicker: 'Ready when you are',
-    title: 'Let us build something *good.*',
-    text: 'Tell us about your business and we will suggest a relevant next step.',
-    ctas: [{ label: 'Start a project', href: '/contact', primary: true }],
-  },
-];
-
 export const heroContent = {
   eyebrow: 'Creative digital studio',
   wordmark: 'SANG FROID',
+  headline: 'We make businesses *impossible* to ignore.',
+  support: 'Creative websites. Distinctive brands. Intelligent automation. Everything your business needs to make its mark in the digital world.',
+  ctas: [
+    { label: "Let's build something", href: '/contact', primary: true },
+    { label: 'Explore our work', href: '/work' },
+  ],
   video: {
     mp4: '/video/sangfroid-hero.mp4',
     webm: '',
@@ -49,7 +17,6 @@ export const heroContent = {
     focal: '50% 50%',
     focalMobile: '55% 50%',
   },
-  beats,
 };
 
 export const intro = {
@@ -68,9 +35,8 @@ export const problem = {
   items: [
     { t: 'Your brand is easy to forget.', d: 'Without a recognisable, consistent identity, a good business blends in with everything around it.' },
     { t: 'Your website does not reflect the quality of your business.', d: 'A site that only looks good, or looks dated, makes it harder for customers to trust you.' },
-    { t: 'Customers have to DM you to find out the basics.', d: 'Services, prices and bookings should not depend on social media messages.' },
-    { t: 'Your digital presence feels fragmented.', d: 'Different looks, different channels and no clear central place for customers to land.' },
-    { t: 'Repetitive tasks take time you do not have.', d: 'Manual follow-ups and disconnected tools slow everything down.' },
+    { t: 'Customers have to rely on DMs to find information.', d: 'Services, prices and bookings should not depend on social media messages.' },
+    { t: 'Repetitive processes consume time.', d: 'Manual follow-ups and disconnected tools slow everything down.' },
   ],
   cta: { label: 'See how we help', href: '/services' },
 };

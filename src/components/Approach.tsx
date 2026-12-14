@@ -21,12 +21,12 @@ export default function Approach() {
       const panels = gsap.utils.toArray<HTMLElement>('[data-step]', el);
       const fills = gsap.utils.toArray<HTMLElement>('[data-fill]', el);
       const n = panels.length;
-      gsap.set(panels.slice(1), { autoAlpha: 0, y: 60 });
+      gsap.set(panels.slice(1), { autoAlpha: 0, y: 50 });
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: el,
           start: 'top top',
-          end: '+=350%',
+          end: '+=220%',
           pin: true,
           scrub: 0.6,
           onUpdate: (s) => setActive(Math.min(n - 1, Math.round(s.progress * (n - 1)))),
@@ -34,19 +34,19 @@ export default function Approach() {
       });
       panels.forEach((p, i) => {
         if (i > 0) {
-          tl.to(panels[i - 1], { autoAlpha: 0, y: -60, duration: 1 }, '+=0.5');
-          tl.fromTo(p, { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 1 }, '<0.3');
+          tl.to(panels[i - 1], { autoAlpha: 0, y: -50, duration: 1 }, '+=0.2');
+          tl.fromTo(p, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 1 }, '<0.25');
         }
         tl.addLabel('s' + i, i === 0 ? 0 : '<');
-        tl.fromTo(fills[i], { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: 'none' }, 's' + i);
+        tl.fromTo(fills[i], { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'none' }, 's' + i);
       });
-      tl.to({}, { duration: 0.6 });
+      tl.to({}, { duration: 0.3 });
     });
     return () => mm.revert();
   }, []);
 
   return (
-    <section id='approach' ref={sec} data-theme='dark' className='relative bg-aubergine px-6 py-24 text-blush md:h-screen md:overflow-hidden md:px-0 md:py-0'>
+    <section id='approach' ref={sec} data-theme='dark' className='relative bg-aubergine px-6 py-16 text-blush md:h-screen md:overflow-hidden md:px-0 md:py-0'>
       <div className='md:absolute md:inset-x-16 md:top-28 md:z-10'>
         <div className='flex items-baseline justify-between'>
           <p className='eyebrow'>{approach.eyebrow}</p>
@@ -55,13 +55,13 @@ export default function Approach() {
         <h2 className='mt-3 font-serif text-2xl italic text-blossom md:text-3xl'>{approach.heading}</h2>
       </div>
 
-      <div className='mt-12 md:mt-0'>
+      <div className='mt-8 md:mt-0'>
         {steps.map((s) => (
-          <article key={s.n} data-step className='border-t border-blush/15 py-12 md:absolute md:inset-0 md:flex md:items-center md:border-0 md:px-16 md:py-0'>
-            <div className='grid w-full gap-8 md:grid-cols-12 md:items-end'>
+          <article key={s.n} data-step className='border-t border-blush/15 py-8 md:absolute md:inset-0 md:flex md:items-center md:border-0 md:px-16 md:py-0'>
+            <div className='grid w-full gap-6 md:grid-cols-12 md:items-end md:gap-8'>
               <div className='md:col-span-8'>
                 <span className='font-serif text-3xl italic text-blossom md:text-4xl'>{s.n}</span>
-                <h3 className='mt-3 font-display text-[18vw] font-light leading-[0.9] tracking-tightest md:text-[11vw]'>{s.t}</h3>
+                <h3 className='mt-2 font-display text-[16vw] font-light leading-[0.9] tracking-tightest md:text-[10vw]'>{s.t}</h3>
               </div>
               <p className='text-lg text-blush/80 md:col-span-3 md:col-start-10 md:pb-4'>{s.d}</p>
             </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Nav from './Nav';
 import Footer from './Footer';
+import ScrollSync from './ScrollSync';
 
 export default function SiteShell({ children }: { children: ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <Nav />
       <main id='main'>{children}</main>
       <Footer />
+      <ScrollSync />
     </>
   );
 }
