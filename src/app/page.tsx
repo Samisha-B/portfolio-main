@@ -1,31 +1,24 @@
-import Nav from '@/components/Nav';
+import SiteShell from '@/components/SiteShell';
 import HeroScrollTransition from '@/components/HeroScrollTransition';
+import Approach from '@/components/Approach';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
-import EnquiryForm from '@/components/EnquiryForm';
-import Footer from '@/components/Footer';
-import { Services, Why, Process, About, Testimonials, FinalCta } from '@/components/Sections';
+import { AboutPreview, FinalCta, InsightsPreview, Intro, Problem, ServicesOverview, Why } from '@/components/home/HomeSections';
 
 export default function Page() {
   return (
-    <>
-      <a href='#main' className='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-peony focus:px-4 focus:py-2 focus:text-plum'>
-        Skip to content
-      </a>
-      <Nav />
-      <main id='main'>
-        <HeroScrollTransition />
-        <DepthGallery />
-        <Services />
-        <Work />
-        <Why />
-        <Process />
-        <About />
-        <Testimonials />
-        <FinalCta />
-        <EnquiryForm />
-      </main>
-      <Footer />
-    </>
+    <SiteShell>
+      <HeroScrollTransition />
+      <Intro />
+      <Problem />
+      <ServicesOverview />
+      <DepthGallery />
+      <Work />
+      <Approach />
+      <Why />
+      <AboutPreview />
+      <InsightsPreview />
+      <FinalCta />
+    </SiteShell>
   );
 }

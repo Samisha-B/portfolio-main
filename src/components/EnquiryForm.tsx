@@ -31,7 +31,7 @@ export default function EnquiryForm() {
     <section id='contact' data-theme='light' className='bg-blush px-6 py-32 text-plum md:px-16 md:py-48'>
       <div className='grid gap-16 md:grid-cols-12'>
         <div className='md:sticky md:top-32 md:col-span-5 md:self-start'>
-          <p className='eyebrow !text-plum/60'>(08) Contact</p>
+          <p className='eyebrow !text-plum/60'>Start a project</p>
           <Words as='h2' text='Tell us about your *project.*' className='mt-8 font-display text-[12vw] font-light leading-[0.98] tracking-tightest md:text-[5.6vw]' />
         </div>
         <div className='md:col-span-6 md:col-start-7'>

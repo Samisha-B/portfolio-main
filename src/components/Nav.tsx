@@ -1,22 +1,23 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { brand } from '@/brand.config';
+import { NAV } from '@/lib/siteContent';
 
-const links = [
-  ['Services', '#services'],
-  ['Work', '#work'],
-  ['About', '#about'],
-  ['Contact', '#contact'],
-];
-const menu = [['Home', '#top'], ...links];
+const menu = [{ label: 'Home', href: '/' }, ...NAV];
 
 export default function Nav() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     let last = window.scrollY;
@@ -33,7 +34,6 @@ export default function Nav() {
         const t = e.closest('[data-theme]') as HTMLElement | null;
         if (t) {
           setTheme(t.dataset.theme === 'light' ? 'light' : 'dark');
-          setActive(e.closest('section[id]')?.id ?? '');
           break;
         }
       }
@@ -47,7 +47,7 @@ export default function Nav() {
       window.removeEventListener('scroll', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
@@ -63,6 +63,7 @@ export default function Nav() {
 
   const dark = theme === 'dark' || open;
   const bg = scrolled && !open ? (theme === 'dark' ? 'bg-plum/90 py-4 backdrop-blur-sm' : 'bg-blush/90 py-4 backdrop-blur-sm') : 'py-7';
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
     <>
@@ -70,21 +71,21 @@ export default function Nav() {
         className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,padding,color] duration-700 ease-[cubic-bezier(.76,0,.24,1)] ${hidden && !open ? '-translate-y-full' : 'translate-y-0'} ${bg} ${dark ? 'text-blush' : 'text-plum'}`}
       >
         <nav aria-label='Main' className='flex items-center justify-between px-6 md:px-16'>
-          <a href='#top' className='text-sm font-medium uppercase tracking-[0.32em]'>{brand.name}</a>
+          <Link href='/' className='text-sm font-medium uppercase tracking-[0.32em]'>{brand.name}</Link>
           <ul className='hidden gap-12 md:flex'>
-            {links.map(([label, href]) => (
-              <li key={href}>
-                <a href={href} className='group relative text-[11px] uppercase tracking-[0.25em]' aria-current={active === href.slice(1) ? 'true' : undefined}>
-                  {label}
-                  <span className={`absolute -bottom-1.5 left-0 h-px w-full origin-left bg-current transition-transform duration-700 ease-[cubic-bezier(.76,0,.24,1)] ${active === href.slice(1) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
-                </a>
+            {NAV.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className='group relative text-[11px] uppercase tracking-[0.25em]' aria-current={isActive(l.href) ? 'page' : undefined}>
+                  {l.label}
+                  <span className={`absolute -bottom-1.5 left-0 h-px w-full origin-left bg-current transition-transform duration-700 ease-[cubic-bezier(.76,0,.24,1)] ${isActive(l.href) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
+                </Link>
               </li>
             ))}
           </ul>
           <div className='flex items-center gap-4'>
-            <a href='#contact' className={`btn !px-5 !py-3 ${dark ? 'btn-dark' : 'btn-light'} hidden md:inline-flex`}>
+            <Link href='/contact' className={`btn !px-5 !py-3 ${dark ? 'btn-dark' : 'btn-light'} hidden md:inline-flex`}>
               Start a project <span aria-hidden className='arr'>→</span>
-            </a>
+            </Link>
             <button className='text-[11px] uppercase tracking-[0.25em] md:hidden' aria-expanded={open} aria-controls='mobile-menu' onClick={() => setOpen(!open)}>
               {open ? 'Close' : 'Menu'}
             </button>
@@ -103,16 +104,16 @@ export default function Nav() {
             className='fixed inset-0 z-40 flex flex-col justify-center bg-aubergine px-6 text-blush'
           >
             <ul>
-              {menu.map(([label, href], i) => (
-                <motion.li key={href} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 + i * 0.07, duration: 0.8, ease: [0.16, 1, 0.3, 1] }} className='border-b border-blush/10'>
-                  <a href={href} onClick={() => setOpen(false)} className='flex items-baseline gap-4 py-4 font-display text-5xl font-light tracking-tightest'>
+              {menu.map((l, i) => (
+                <motion.li key={l.href} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 + i * 0.07, duration: 0.8, ease: [0.16, 1, 0.3, 1] }} className='border-b border-blush/10'>
+                  <Link href={l.href} onClick={() => setOpen(false)} className='flex items-baseline gap-4 py-4 font-display text-5xl font-light tracking-tightest'>
                     <span className='font-serif text-lg italic text-blossom'>0{i + 1}</span>
-                    {label}
-                  </a>
+                    {l.label}
+                  </Link>
                 </motion.li>
               ))}
             </ul>
-            <a href='#contact' onClick={() => setOpen(false)} className='btn btn-dark mt-10 w-fit'>Start a project <span aria-hidden className='arr'>→</span></a>
+            <Link href='/contact' onClick={() => setOpen(false)} className='btn btn-dark mt-10 w-fit'>Start a project <span aria-hidden className='arr'>→</span></Link>
           </motion.div>
         )}
       </AnimatePresence>

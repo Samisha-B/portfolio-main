@@ -1,11 +1,13 @@
+import Link from 'next/link';
 import { brand } from '@/brand.config';
+import { NAV, SERVICES } from '@/lib/siteContent';
 import { Fade } from './Reveal';
 import Wordmark from './Wordmark';
 
+const linkCls = 'transition-colors duration-500 hover:text-blossom';
+
 export default function Footer() {
-  const nav = [['Home', '#top'], ['Services', '#services'], ['Work', '#work'], ['About', '#about'], ['Contact', '#contact']];
-  const services = ['Branding & creative direction', 'Website design & development', 'AI & business automation'];
-  const hello = brand.email ? `mailto:${brand.email}` : '#contact';
+  const hello = brand.email ? `mailto:${brand.email}` : '/contact';
   const words = brand.name.split(' ');
   const top = words[0];
   const bottom = words.slice(1).join(' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
@@ -13,20 +15,49 @@ export default function Footer() {
     <footer data-theme='dark' className='overflow-hidden bg-aubergine px-6 pt-28 text-blush md:px-16 md:pt-40'>
       <Fade>
         <p className='eyebrow'>Let&apos;s talk</p>
-        <a href={hello} className='link-u mt-6 inline-block font-display text-[12vw] font-light leading-[1] tracking-tightest md:text-[7vw]'>
+        <a href={hello} className='link-u mt-6 inline-block font-display text-[10vw] font-light leading-[1] tracking-tightest md:text-[6vw]'>
           {brand.email || 'Start a project'} <span aria-hidden className='font-serif italic'>↗</span>
         </a>
       </Fade>
 
-      <div className='mt-24 grid gap-10 border-t border-blush/15 pt-10 text-sm md:grid-cols-4'>
-        <ul className='space-y-2'>{nav.map(([l, h]) => <li key={h}><a href={h} className='transition-colors duration-500 hover:text-blossom'>{l}</a></li>)}</ul>
-        <ul className='space-y-2 text-blush/65'>{services.map((s) => <li key={s}>{s}</li>)}</ul>
-        <p className='max-w-xs text-blush/65'>{brand.positioning}</p>
-        <ul className='space-y-2'>
-          {brand.instagram && <li><a href={brand.instagram} target='_blank' rel='noopener noreferrer' className='transition-colors duration-500 hover:text-blossom'>Instagram</a></li>}
-          {brand.linkedin && <li><a href={brand.linkedin} target='_blank' rel='noopener noreferrer' className='transition-colors duration-500 hover:text-blossom'>LinkedIn</a></li>}
-          <li><a href='#top' className='transition-colors duration-500 hover:text-blossom'>Back to top ↑</a></li>
-        </ul>
+      <div className='mt-24 grid gap-12 border-t border-blush/15 pt-10 text-sm md:grid-cols-4'>
+        <div>
+          <p className='eyebrow mb-4'>Navigate</p>
+          <ul className='space-y-2'>
+            <li><Link href='/' className={linkCls}>Home</Link></li>
+            {NAV.map((l) => <li key={l.href}><Link href={l.href} className={linkCls}>{l.label}</Link></li>)}
+            <li><Link href='/insights' className={linkCls}>Insights</Link></li>
+          </ul>
+        </div>
+        <div>
+          <p className='eyebrow mb-4'>Services</p>
+          <ul className='space-y-2'>
+            {SERVICES.map((s) => (
+              <li key={s.slug}>
+                <Link href={s.live ? `/services/${s.slug}` : '/services#ai-automation'} className={linkCls}>
+                  {s.name}{s.live ? '' : ' (in development)'}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className='eyebrow mb-4'>Contact</p>
+          <ul className='space-y-2'>
+            {brand.email && <li><a href={`mailto:${brand.email}`} className={linkCls}>{brand.email}</a></li>}
+            <li><Link href='/contact' className={linkCls}>Start a project</Link></li>
+          </ul>
+          <p className='mt-6 max-w-xs text-blush/60'>{brand.positioning}</p>
+        </div>
+        <div>
+          <p className='eyebrow mb-4'>Follow</p>
+          <ul className='space-y-2'>
+            {brand.instagram && <li><a href={brand.instagram} target='_blank' rel='noopener noreferrer' className={linkCls}>Instagram</a></li>}
+            {brand.linkedin && <li><a href={brand.linkedin} target='_blank' rel='noopener noreferrer' className={linkCls}>LinkedIn</a></li>}
+            {!brand.instagram && !brand.linkedin && <li className='text-blush/50'>Social links coming soon</li>}
+            <li><a href='#top' className={linkCls}>Back to top ↑</a></li>
+          </ul>
+        </div>
       </div>
 
       <p className='mt-20 text-xs text-blush/45'>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
