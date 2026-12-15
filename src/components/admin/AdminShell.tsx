@@ -9,7 +9,11 @@ export default function AdminShell({ email, title, back, children }: { email: st
           <p className='text-[11px] uppercase tracking-[0.22em] text-dusty'>Sang Froid admin</p>
           <h1 className='mt-2 font-display text-3xl font-light tracking-tightest'>{title}</h1>
         </div>
-        <div className='flex items-center gap-6 text-sm text-peach/70'>
+        <div className='flex flex-wrap items-center gap-6 text-sm text-peach/70'>
+          <nav aria-label='Admin' className='flex gap-6 text-[11px] uppercase tracking-[0.22em]'>
+            <Link href='/admin' className='link-u'>Applications</Link>
+            <Link href='/admin/slots' className='link-u'>Homepage slots</Link>
+          </nav>
           <span>{email}</span>
           <form action={signOut}>
             <button type='submit' className='link-u text-[11px] uppercase tracking-[0.22em]'>Sign out</button>
