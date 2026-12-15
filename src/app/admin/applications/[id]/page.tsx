@@ -1,9 +1,14 @@
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import AdminShell from '@/components/admin/AdminShell';
 import ApplicationActions, { NotesForm } from '@/components/admin/ApplicationActions';
+import QuoteBuilder, { type QuoteRow } from '@/components/admin/QuoteBuilder';
+import PaymentActions from '@/components/admin/PaymentActions';
 import { requireAdmin } from '@/lib/supabaseAuth';
 import { supabaseServer } from '@/lib/supabaseServer';
 import { ANSWER_LABELS, PAYMENT_LABELS, STATUS_LABELS, formatDate } from '@/lib/adminLabels';
+import { findItem, formatINR } from '@/lib/pricingContent';
+import type { Quote } from '@/lib/pricing';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +17,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const show = (v: unknown) => (Array.isArray(v) ? v.join(', ') : v === true ? 'Yes' : v === false ? 'No' : String(v ?? ''));
 
 type Event = { id: number; created_at: string; actor: string; action: string; detail: string | null };
+type Payment = { id: string; created_at: string; status: string; amount_paise: number; reference: string; payer_name: string | null; note: string | null };
+
+const PAY_STATUS: Record<string, string> = { submitted: 'Submitted, awaiting your check', verified: 'Verified', rejected: 'Rejected' };
 
 export default async function ApplicationDetail({ params }: { params: { id: string } }) {
   const admin = await requireAdmin();
@@ -24,6 +32,26 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
   // History is optional: if migration 0003 has not been run yet, this simply shows nothing.
   const ev = await db.from('application_events').select('id,created_at,actor,action,detail').eq('application_id', params.id).order('created_at', { ascending: false });
   const events = (ev.data || []) as Event[];
+
+  // Payments need migration 0004. Without it this stays empty.
+  const pay = await db.from('payments').select('id,created_at,status,amount_paise,reference,payer_name,note').eq('application_id', params.id).order('created_at', { ascending: false });
+  const payments = (pay.data || []) as Payment[];
+  const live = payments.find((p) => p.status === 'submitted' || p.status === 'verified');
+  const quote = (app.quote || null) as Quote | null;
+  const canQuote = ['approved', 'awaiting_registration', 'awaiting_payment'].includes(app.status) && !live;
+
+  const h = headers();
+  const host = h.get('x-forwarded-host') || h.get('host');
+  const proto = h.get('x-forwarded-proto') || 'http';
+  const payUrl = app.pay_token && host ? `${proto}://${host}/pay/${app.pay_token}` : null;
+
+  const initialRows: QuoteRow[] = quote
+    ? quote.lines.map((l) => {
+        const item = l.itemId ? findItem(l.itemId) : undefined;
+        const editable = !item || item.from || item.custom;
+        return { itemId: l.itemId || '__custom', label: l.itemId ? '' : l.label, qty: String(l.qty), price: editable ? String(l.unitPaise / 100) : '', cadence: l.cadence, eligible: l.discountEligible };
+      })
+    : [];
 
   const answers = (app.answers || {}) as Record<string, unknown>;
   const rows = ANSWER_LABELS.filter(([k]) => answers[k] !== undefined && show(answers[k]).trim() !== '');
@@ -50,6 +78,48 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
       <section aria-label='Actions' className='mt-8 border-b border-peach/15 pb-8'>
         <h2 className='font-display text-2xl font-light tracking-tightest'>Actions</h2>
         <div className='mt-4'><ApplicationActions id={app.id} status={app.status} slotId={app.slot_id} /></div>
+      </section>
+
+      <section aria-label='Quote and payment' className='mt-8 border-b border-peach/15 pb-8'>
+        <h2 className='font-display text-2xl font-light tracking-tightest'>Quote and payment</h2>
+
+        {quote && (
+          <dl className='mt-4 max-w-lg border-t border-peach/15 text-sm'>
+            {quote.lines.map((l, i) => (
+              <div key={i} className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>{l.qty > 1 ? `${l.qty} × ` : ''}{l.label}</dt><dd>{formatINR(l.totalPaise)}{l.cadence === 'monthly' ? '/month' : ''}</dd></div>
+            ))}
+            {quote.firstThreeDiscountPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>First-three discount</dt><dd>-{formatINR(quote.firstThreeDiscountPaise)}</dd></div>}
+            {quote.womenLedBenefitPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Women-led discount (private)</dt><dd>-{formatINR(quote.womenLedBenefitPaise)}</dd></div>}
+            <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>One-time total</dt><dd>{formatINR(quote.oneTimeTotalPaise)}</dd></div>
+            <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>Advance due ({quote.advancePercent}%)</dt><dd>{formatINR(quote.advancePaise)}</dd></div>
+          </dl>
+        )}
+
+        {payUrl && (
+          <p className='mt-4 break-all text-sm'>
+            <span className='text-[11px] uppercase tracking-[0.22em] text-dusty'>Private payment link </span>
+            <a href={payUrl} className='link-u' target='_blank' rel='noreferrer'>{payUrl}</a>
+            <span className='mt-1 block text-peach/60'>Send this link to the client yourself. Anyone with the link can see the fee summary.</span>
+          </p>
+        )}
+
+        {payments.length > 0 && (
+          <ul className='mt-6 grid gap-4'>
+            {payments.map((p) => (
+              <li key={p.id} className='border border-peach/15 p-4 text-sm'>
+                <p><span className='font-medium'>{formatINR(Number(p.amount_paise))}</span> · ref <span className='break-all'>{p.reference}</span>{p.payer_name ? ` · ${p.payer_name}` : ''}</p>
+                <p className='mt-1 text-peach/60'>{formatDate(p.created_at)} · {PAY_STATUS[p.status] || p.status}{p.note ? ` · ${p.note}` : ''}</p>
+                {p.status === 'submitted' && <PaymentActions id={app.id} paymentId={p.id} amountLabel={formatINR(Number(p.amount_paise))} />}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {canQuote ? (
+          <QuoteBuilder id={app.id} initialRows={initialRows} hasPayLink={Boolean(app.pay_token)} />
+        ) : (
+          <p className='mt-4 text-sm text-peach/70'>{live ? 'The quote is locked because a payment has been submitted.' : 'A quote can be created once the application is approved.'}</p>
+        )}
       </section>
 
       <section aria-label='Notes' className='mt-8 max-w-2xl border-b border-peach/15 pb-8'>
