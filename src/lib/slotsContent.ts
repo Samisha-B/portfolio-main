@@ -12,6 +12,8 @@ export type Slot = {
   category: string;
   siteUrl: string;
   previewImage: string;
+  // 'live' runs the website inside the card; anything else shows the still image.
+  previewMode?: 'image' | 'live';
   description: string;
   services: string[];
   review: { quote: string; author: string };

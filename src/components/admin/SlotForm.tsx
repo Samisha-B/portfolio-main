@@ -11,6 +11,7 @@ export type SlotRow = {
   category: string | null;
   site_url: string | null;
   preview_image: string | null;
+  preview_mode?: string | null;
   description: string | null;
   services: string[] | null;
   review_quote: string | null;
@@ -59,7 +60,15 @@ export default function SlotForm({ slot, assignedTo }: { slot: SlotRow; assigned
         <div><label htmlFor={`${f}-name`} className={labelCls}>Client name</label><input id={`${f}-name`} name='client_name' defaultValue={slot.client_name || ''} className={inputCls} /></div>
         <div><label htmlFor={`${f}-cat`} className={labelCls}>Business category</label><input id={`${f}-cat`} name='category' defaultValue={slot.category || ''} className={inputCls} /></div>
         <div><label htmlFor={`${f}-url`} className={labelCls}>Website address</label><input id={`${f}-url`} name='site_url' defaultValue={slot.site_url || ''} placeholder='https://...' className={inputCls} /></div>
-        <div><label htmlFor={`${f}-img`} className={labelCls}>Preview image</label><input id={`${f}-img`} name='preview_image' defaultValue={slot.preview_image || ''} placeholder='/images/client.jpg' className={inputCls} /></div>
+        <div>
+          <label htmlFor={`${f}-mode`} className={labelCls}>What the card shows</label>
+          <select id={`${f}-mode`} name='preview_mode' defaultValue={slot.preview_mode === 'live' ? 'live' : 'image'} className={inputCls}>
+            <option value='image'>A still preview image</option>
+            <option value='live'>The live website, running in the card</option>
+          </select>
+          <p className='mt-2 text-sm text-peach/60'>The live option needs an https address, and the site must allow being embedded. It is checked when you save.</p>
+        </div>
+        <div className='md:col-span-2'><label htmlFor={`${f}-img`} className={labelCls}>Preview image (used when the live site is off)</label><input id={`${f}-img`} name='preview_image' defaultValue={slot.preview_image || ''} placeholder='/images/client.jpg' className={inputCls} /></div>
         <div className='md:col-span-2'><label htmlFor={`${f}-desc`} className={labelCls}>Short project description</label><textarea id={`${f}-desc`} name='description' defaultValue={slot.description || ''} rows={3} className={inputCls} /></div>
         <div className='md:col-span-2'><label htmlFor={`${f}-svc`} className={labelCls}>Services delivered (separate with commas)</label><input id={`${f}-svc`} name='services' defaultValue={(slot.services || []).join(', ')} className={inputCls} /></div>
         <div className='md:col-span-2'><label htmlFor={`${f}-quote`} className={labelCls}>Client review (only a real, approved one)</label><textarea id={`${f}-quote`} name='review_quote' defaultValue={slot.review_quote || ''} rows={3} className={inputCls} /></div>

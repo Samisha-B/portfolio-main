@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { applyHref, firstThree, type Slot } from '@/lib/slotsContent';
+import LiveSitePreview from '@/components/LiveSitePreview';
 
 const num = (n: number) => String(n).padStart(2, '0');
 
@@ -12,6 +13,7 @@ function Tag({ children, tone = 'solid' }: { children: React.ReactNode; tone?: '
 // Slot 01-style card: a real, completed client. Empty fields show clearly marked placeholders.
 function ShowcaseCard({ s }: { s: Slot }) {
   const ready = Boolean(s.clientName);
+  const live = ready && s.previewMode === 'live' && Boolean(s.siteUrl);
   return (
     <article className='flex h-full flex-col border border-peach/25 bg-royal/25 p-6 md:p-8'>
       <div className='flex items-center justify-between gap-4'>
@@ -19,14 +21,18 @@ function ShowcaseCard({ s }: { s: Slot }) {
         <Tag>Booked · Completed</Tag>
       </div>
 
-      <div className='img-zoom mt-6 aspect-[16/10] overflow-hidden border border-peach/20 bg-ink/60'>
-        {s.previewImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={s.previewImage} alt={`${s.clientName} website preview`} loading='lazy' className='h-full w-full object-cover' />
-        ) : (
-          <div className='flex h-full items-center justify-center p-4 text-center text-[11px] uppercase tracking-[0.2em] text-dusty'>Website preview to be added</div>
-        )}
-      </div>
+      {live ? (
+        <LiveSitePreview url={s.siteUrl} title={`${s.clientName} website, live preview`} />
+      ) : (
+        <div className='img-zoom mt-6 aspect-[16/10] overflow-hidden border border-peach/20 bg-ink/60'>
+          {s.previewImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={s.previewImage} alt={`${s.clientName} website preview`} loading='lazy' className='h-full w-full object-cover' />
+          ) : (
+            <div className='flex h-full items-center justify-center p-4 text-center text-[11px] uppercase tracking-[0.2em] text-dusty'>Website preview to be added</div>
+          )}
+        </div>
+      )}
 
       <p className='mt-6 text-[11px] uppercase tracking-[0.22em] text-dusty'>{s.category || 'Business category to be added'}</p>
       <h3 className='mt-2 font-display text-3xl font-light leading-tight tracking-tight md:text-4xl'>{s.clientName || 'Client name to be added'}</h3>

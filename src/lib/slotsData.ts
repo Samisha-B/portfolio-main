@@ -11,6 +11,7 @@ type Row = {
   category: string | null;
   site_url: string | null;
   preview_image: string | null;
+  preview_mode?: string | null;
   description: string | null;
   services: string[] | null;
   review_quote: string | null;
@@ -35,6 +36,7 @@ export async function getSlots(): Promise<Slot[]> {
       category: r.category ?? '',
       siteUrl: r.site_url ?? '',
       previewImage: r.preview_image ?? '',
+      previewMode: r.preview_mode === 'live' ? ('live' as const) : ('image' as const),
       description: r.description ?? '',
       services: r.services ?? [],
       review: { quote: r.review_quote ?? '', author: r.review_author ?? '' },
