@@ -1,6 +1,7 @@
 // Server-only quote calculator. Do not import this from a 'use client' file.
 // The women-led percentage lives here, not in the public price file, so it never reaches the browser.
-import { ADVANCE_PERCENT, CATALOG, FIRST_THREE_DISCOUNT_PERCENT, FIRST_THREE_REGISTRATION_PAISE, STANDARD_REGISTRATION_PAISE, type Cadence } from './pricingContent';
+import { ADVANCE_PERCENT, CATALOG, FIRST_THREE_DISCOUNT_PERCENT, type Cadence } from './pricingContent';
+import { REGISTRATION_FEE_PAISE } from './commercialTerms';
 
 // Discounts never stack. A first-three client gets the 50% offer only.
 // A women-led business outside the first three gets 10% off eligible one-time project fees.
@@ -99,15 +100,8 @@ export function buildQuote(input: { lines: QuoteLineInput[]; firstThreeSlot: boo
   const womenLedBenefitPaise = !input.firstThreeSlot && input.womenLed ? Math.round((eligiblePaise * WOMEN_LED_DISCOUNT_PERCENT) / 100) : 0;
   const oneTimeAfterDiscountPaise = oneTimeSubtotalPaise - firstThreeDiscountPaise - womenLedBenefitPaise;
 
-  let registrationFeePaise: number;
-  if (input.firstThreeSlot) {
-    registrationFeePaise = FIRST_THREE_REGISTRATION_PAISE;
-  } else if (STANDARD_REGISTRATION_PAISE === null) {
-    return err('The standard registration fee has not been set yet, so only first-three clients can be quoted.');
-  } else {
-    registrationFeePaise = STANDARD_REGISTRATION_PAISE;
-  }
-
+  // Registration is free for everyone for now (see commercialTerms.ts).
+  const registrationFeePaise = REGISTRATION_FEE_PAISE;
   const oneTimeTotalPaise = oneTimeAfterDiscountPaise + registrationFeePaise;
   const advancePaise = Math.round((oneTimeTotalPaise * ADVANCE_PERCENT) / 100);
 
@@ -123,7 +117,7 @@ export function buildQuote(input: { lines: QuoteLineInput[]; firstThreeSlot: boo
       womenLedBenefitPaise,
       oneTimeAfterDiscountPaise,
       registrationFeePaise,
-      registrationWaived: input.firstThreeSlot,
+      registrationWaived: registrationFeePaise === 0,
       oneTimeTotalPaise,
       advancePercent: ADVANCE_PERCENT,
       advancePaise,
