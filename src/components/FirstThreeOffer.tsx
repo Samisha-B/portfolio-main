@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { applyHref, firstThree, howItWorksHref, offer, offerOpen, slots, availableCount } from '@/lib/slotsContent';
+import { applyHref, howItWorksHref, offer, type Slot } from '@/lib/slotsContent';
 
 const statusText = (s: string) =>
   s === 'available' ? 'Available' : s === 'booked' ? 'Booked' : s === 'in_progress' ? 'Booked · In progress' : 'Booked · Completed';
 
 // Campaign banner on Lavender White. No countdowns and no invented urgency: availability comes from slot data only.
-export function FirstThreeOffer() {
+export function FirstThreeOffer({ slots }: { slots: Slot[] }) {
+  const availableCount = slots.filter((s) => s.status === 'available').length;
+  const offerOpen = availableCount > 0;
   return (
     <section id='offer' data-theme='light' aria-labelledby='offer-heading' className='paper relative overflow-hidden bg-peach px-6 py-24 text-ink md:px-16 md:py-32'>
       <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(40% 50% at 0% 0%, rgba(185,138,213,0.3), transparent 70%), radial-gradient(35% 45% at 100% 100%, rgba(213,139,170,0.2), transparent 70%)' }} />
@@ -52,7 +54,7 @@ export function FirstThreeOffer() {
             </ul>
           )}
           <p className='mt-6 text-[11px] uppercase tracking-[0.22em] text-ink/60'>
-            {offerOpen ? `${availableCount} of ${slots.length} spots available` : `0 of ${slots.length} spots available`}
+            {availableCount} of {slots.length} spots available
           </p>
           <ul className='mt-3 flex flex-wrap gap-2'>
             {slots.map((s) => (

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { applyHref, firstThree, slots, type Slot } from '@/lib/slotsContent';
+import { applyHref, firstThree, type Slot } from '@/lib/slotsContent';
 
 const num = (n: number) => String(n).padStart(2, '0');
 
@@ -116,7 +116,7 @@ function TakenCard({ s }: { s: Slot }) {
   );
 }
 
-export function FirstThreeSlots() {
+export function FirstThreeSlots({ slots }: { slots: Slot[] }) {
   const openSlots = slots.filter((s) => s.status === 'available');
   return (
     <section id='first-three' data-theme='dark' aria-labelledby='first-three-heading' className='grain grad-plum relative overflow-hidden bg-deep px-6 py-24 text-peach md:px-16 md:py-32'>

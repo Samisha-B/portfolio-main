@@ -7,8 +7,13 @@ import { FirstThreeOffer } from '@/components/FirstThreeOffer';
 import { FirstThreeSlots } from '@/components/FirstThreeSlots';
 import { AboutPreview, FinalCta, InsightsPreview, ServicesOverview, Why } from '@/components/home/HomeSections';
 import { Problem } from '@/components/home/ProblemSection';
+import { getSlots } from '@/lib/slotsData';
 
-export default function Page() {
+// Slot status is read from the database and refreshed at most once a minute.
+export const revalidate = 60;
+
+export default async function Page() {
+  const slots = await getSlots();
   return (
     <SiteShell>
       <HeroScrollTransition />
@@ -17,8 +22,8 @@ export default function Page() {
       <DepthGallery />
       <Work />
       <ProcessEight />
-      <FirstThreeOffer />
-      <FirstThreeSlots />
+      <FirstThreeOffer slots={slots} />
+      <FirstThreeSlots slots={slots} />
       <Why />
       <AboutPreview />
       <InsightsPreview />

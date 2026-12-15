@@ -2,14 +2,18 @@ import type { Metadata } from 'next';
 import SiteShell from '@/components/SiteShell';
 import PageHero from '@/components/PageHero';
 import ApplicationForm from '@/components/apply/ApplicationForm';
-import { offerOpen } from '@/lib/slotsContent';
+import { getSlots } from '@/lib/slotsData';
 
 export const metadata: Metadata = {
   title: 'Apply',
   description: 'Apply to work with Sang Froid. A guided questionnaire so we understand your business before we talk.',
 };
 
-export default function ApplyPage() {
+export const revalidate = 60;
+
+export default async function ApplyPage() {
+  const slots = await getSlots();
+  const offerOpen = slots.some((s) => s.status === 'available');
   return (
     <SiteShell>
       <PageHero
