@@ -39,8 +39,8 @@ export type Quote = {
   registrationWaived: boolean;
   oneTimeTotalPaise: number; // project fees after discounts plus registration fee
   advancePercent: number;
-  advancePaise: number; // due before work starts
-  monthlyTotalPaise: number; // billed monthly, not part of the advance
+  advancePaise: number; // SUGGESTED deposit: the percentage of the whole package (one-time total plus one month of monthly services)
+  monthlyTotalPaise: number; // billed monthly
 };
 
 export type QuoteResult = { ok: true; quote: Quote } | { ok: false; error: string };
@@ -103,7 +103,10 @@ export function buildQuote(input: { lines: QuoteLineInput[]; firstThreeSlot: boo
   // Registration is free for everyone for now (see commercialTerms.ts).
   const registrationFeePaise = REGISTRATION_FEE_PAISE;
   const oneTimeTotalPaise = oneTimeAfterDiscountPaise + registrationFeePaise;
-  const advancePaise = Math.round((oneTimeTotalPaise * ADVANCE_PERCENT) / 100);
+
+  // The deposit is only a suggestion: half of the whole package. The client may pay a different amount
+  // and the team confirms what was actually received.
+  const advancePaise = Math.round(((oneTimeTotalPaise + monthlyTotalPaise) * ADVANCE_PERCENT) / 100);
 
   return {
     ok: true,

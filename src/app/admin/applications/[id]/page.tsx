@@ -95,7 +95,8 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
             {quote.firstThreeDiscountPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>First-three discount</dt><dd>-{formatINR(quote.firstThreeDiscountPaise)}</dd></div>}
             {quote.womenLedBenefitPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Women-led discount (private)</dt><dd>-{formatINR(quote.womenLedBenefitPaise)}</dd></div>}
             <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>One-time total</dt><dd>{formatINR(quote.oneTimeTotalPaise)}</dd></div>
-            <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>Advance due ({quote.advancePercent}%)</dt><dd>{formatINR(quote.advancePaise)}</dd></div>
+            {quote.monthlyTotalPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Package total (one-time plus first month)</dt><dd>{formatINR(quote.oneTimeTotalPaise + quote.monthlyTotalPaise)}</dd></div>}
+            <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>Suggested deposit ({quote.advancePercent}% of the package)</dt><dd>{formatINR(quote.advancePaise)}</dd></div>
           </dl>
         )}
 
@@ -114,9 +115,9 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
           <ul className='mt-6 grid gap-4'>
             {payments.map((p) => (
               <li key={p.id} className='border border-peach/15 p-4 text-sm'>
-                <p><span className='font-medium'>{formatINR(Number(p.amount_paise))}</span> · ref <span className='break-all'>{p.reference}</span>{p.payer_name ? ` · ${p.payer_name}` : ''}</p>
+                <p><span className='font-medium'>{formatINR(Number(p.amount_paise))}</span>{p.status === 'submitted' ? ' reported by the client' : p.status === 'verified' ? ' received' : ''} · ref <span className='break-all'>{p.reference}</span>{p.payer_name ? ` · ${p.payer_name}` : ''}</p>
                 <p className='mt-1 text-peach/60'>{formatDate(p.created_at)} · {PAY_STATUS[p.status] || p.status}{p.note ? ` · ${p.note}` : ''}</p>
-                {p.status === 'submitted' && <PaymentActions id={app.id} paymentId={p.id} amountLabel={formatINR(Number(p.amount_paise))} />}
+                {p.status === 'submitted' && <PaymentActions id={app.id} paymentId={p.id} amountRupees={String(Number(p.amount_paise) / 100)} />}
               </li>
             ))}
           </ul>

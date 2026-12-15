@@ -37,17 +37,18 @@ export default async function PayPage({ params }: { params: { token: string } })
     );
   }
 
-  const { data: pays } = await db.from('payments').select('status,reference,created_at').eq('application_id', app.id).order('created_at', { ascending: false }).limit(1);
+  const { data: pays } = await db.from('payments').select('status,reference,created_at,amount_paise').eq('application_id', app.id).order('created_at', { ascending: false }).limit(1);
   const latest = pays && pays[0];
   const q = publicQuoteView(app.quote as Quote);
   const active = app.status === 'awaiting_payment' || app.status === 'registered';
+  const suggestedRupees = String(q.advancePaise / 100);
 
   const upiId = process.env.PAYMENT_UPI_ID;
   const payee = process.env.PAYMENT_PAYEE_NAME;
 
   return (
     <SiteShell>
-      <PageHero eyebrow='Registration' title='Your fee summary.' intro={`Prepared for ${app.business_name}. Review it, then pay the advance by UPI.`} />
+      <PageHero eyebrow='Registration' title='Your fee summary.' intro={`Prepared for ${app.business_name}. Review it, then pay your deposit by UPI.`} />
       <section data-theme='dark' className='bg-plum px-6 pb-24 text-blush md:px-16 md:pb-40'>
         <div className='max-w-2xl'>
           <dl className='border-t border-blush/15'>
@@ -59,7 +60,8 @@ export default async function PayPage({ params }: { params: { token: string } })
             <div className={row}><dt>Registration fee</dt><dd>{q.registrationWaived ? 'Waived' : formatINR(q.registrationFeePaise)}</dd></div>
             <div className={`${row} font-medium`}><dt>One-time total</dt><dd>{formatINR(q.oneTimeTotalPaise)}</dd></div>
             {q.monthlyTotalPaise > 0 && <div className={row}><dt>Monthly services (terms agreed separately)</dt><dd>{formatINR(q.monthlyTotalPaise)}/month</dd></div>}
-            <div className={`${row} font-medium`}><dt>Advance due now ({q.advancePercent}%)</dt><dd>{formatINR(q.advancePaise)}</dd></div>
+            {q.monthlyTotalPaise > 0 && <div className={row}><dt>Package total (one-time plus first month)</dt><dd>{formatINR(q.oneTimeTotalPaise + q.monthlyTotalPaise)}</dd></div>}
+            <div className={`${row} font-medium`}><dt>Suggested deposit ({q.advancePercent}% of the package)</dt><dd>{formatINR(q.advancePaise)}</dd></div>
           </dl>
           <p className='mt-4 text-sm text-blush/60'>The balance follows the agreed project milestones. GST is additional, where applicable.</p>
         </div>
@@ -74,28 +76,28 @@ export default async function PayPage({ params }: { params: { token: string } })
           ) : latest?.status === 'verified' ? (
             <>
               <h2 className='font-display text-3xl font-light tracking-tightest'>Payment confirmed.</h2>
-              <p className='mt-4 text-blush/75'>We have received your advance of {formatINR(q.advancePaise)} (reference {latest.reference}) and your registration is complete. We will be in touch about the next steps.</p>
+              <p className='mt-4 text-blush/75'>We have received your deposit of {formatINR(Number(latest.amount_paise))} (reference {latest.reference}) and your registration is complete. We will be in touch about the next steps.</p>
             </>
           ) : latest?.status === 'submitted' ? (
             <>
               <h2 className='font-display text-3xl font-light tracking-tightest'>Payment submitted. We are checking it.</h2>
-              <p className='mt-4 text-blush/75'>We received your reference {latest.reference} on {formatDate(latest.created_at)}. Your registration is confirmed only once we have matched it with our records. This page will update then.</p>
+              <p className='mt-4 text-blush/75'>We received your details ({formatINR(Number(latest.amount_paise))}, reference {latest.reference}) on {formatDate(latest.created_at)}. Your registration is confirmed only once we have matched it with our records. This page will update then.</p>
             </>
           ) : (
             <>
-              <h2 className='font-display text-3xl font-light tracking-tightest'>Pay {formatINR(q.advancePaise)} by UPI.</h2>
+              <h2 className='font-display text-3xl font-light tracking-tightest'>Pay your deposit by UPI.</h2>
               {latest?.status === 'rejected' && <p role='alert' className='mt-4 text-sm text-bloom'>We could not match your last payment reference. Please check it and submit again, or contact us.</p>}
               <ol className='mt-6 list-decimal pl-5 text-blush/80'>
                 <li className='py-1'>Scan the QR code with any UPI app.</li>
-                <li className='py-1'>Enter exactly {formatINR(q.advancePaise)}.</li>
-                <li className='py-1'>After paying, copy the transaction reference and send it below.</li>
+                <li className='py-1'>A deposit of {formatINR(q.advancePaise)} ({q.advancePercent}% of the package) is suggested. Pay the amount you have agreed with us.</li>
+                <li className='py-1'>After paying, enter the amount you paid and the transaction reference below.</li>
               </ol>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src='/payment/upi-qr.png' alt={`UPI QR code to pay ${formatINR(q.advancePaise)}`} width={256} height={256} className='mt-6 h-64 w-64 bg-white p-3' />
+              <img src='/payment/upi-qr.png' alt='UPI QR code for your deposit' width={256} height={256} className='mt-6 h-64 w-64 bg-white p-3' />
               {(payee || upiId) && (
                 <p className='mt-4 text-sm text-blush/70'>{payee ? `Payee: ${payee}` : ''}{payee && upiId ? ' · ' : ''}{upiId ? `UPI ID: ${upiId}` : ''}</p>
               )}
-              <PayForm token={params.token} />
+              <PayForm token={params.token} suggestedRupees={suggestedRupees} />
             </>
           )}
         </div>

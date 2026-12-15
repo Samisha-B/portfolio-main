@@ -10,13 +10,16 @@ const TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
 const REFERENCE = /^[A-Za-z0-9][A-Za-z0-9\-_/]{5,39}$/;
 const fail = (message: string): PayState => ({ ok: false, message });
 
-// The applicant only reports a payment reference. Nothing is marked paid until a team member confirms it.
+// The applicant reports what they paid and the payment reference. Nothing is marked paid until a team member confirms it.
 export async function submitPayment(_prev: PayState, fd: FormData): Promise<PayState> {
   const token = String(fd.get('token') || '');
   const reference = String(fd.get('reference') || '').trim();
   const payerName = String(fd.get('payerName') || '').trim().slice(0, 100);
+  const rupees = Number(String(fd.get('amount') || '').replace(/,/g, ''));
   if (!TOKEN.test(token)) return fail('This payment link is not valid.');
   if (!REFERENCE.test(reference)) return fail('Enter the transaction reference from your payment app (6 to 40 letters and numbers).');
+  if (!Number.isFinite(rupees) || rupees <= 0) return fail('Enter the amount you paid, in rupees.');
+  const amount = Math.round(rupees * 100);
   if (!supabaseConfigured()) return fail('Payments are not available right now.');
 
   const db = supabaseServer();
@@ -25,8 +28,11 @@ export async function submitPayment(_prev: PayState, fd: FormData): Promise<PayS
   if (app.status !== 'awaiting_payment') return fail('This payment link is not active.');
   const expiry = payLinkExpiry(app.quote_created_at);
   if (expiry && expiry.getTime() < Date.now()) return fail('This payment link has expired. Please contact us for a new one.');
-  const amount = Number((app.quote as { advancePaise?: number }).advancePaise);
-  if (!Number.isInteger(amount) || amount <= 0) return fail('This payment link is not valid.');
+
+  const q = app.quote as { oneTimeTotalPaise?: number; monthlyTotalPaise?: number };
+  const packageTotal = (Number(q.oneTimeTotalPaise) || 0) + (Number(q.monthlyTotalPaise) || 0);
+  if (packageTotal <= 0) return fail('This payment link is not valid.');
+  if (amount > packageTotal) return fail(`The amount cannot be more than the package total of ${formatINR(packageTotal)}.`);
 
   const ins = await db.from('payments').insert({ application_id: app.id, method: 'upi_qr', status: 'submitted', amount_paise: amount, reference, payer_name: payerName || null });
   if (ins.error) {
@@ -43,5 +49,5 @@ export async function submitPayment(_prev: PayState, fd: FormData): Promise<PayS
 
   revalidatePath(`/pay/${token}`);
   revalidatePath(`/admin/applications/${app.id}`);
-  return { ok: true, message: 'Thank you. Your payment reference has been received.' };
+  return { ok: true, message: 'Thank you. Your payment details have been received.' };
 }
