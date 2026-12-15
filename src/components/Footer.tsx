@@ -62,7 +62,13 @@ export default function Footer() {
         </div>
       </div>
 
-      <p className='mt-20 text-xs text-blush/45'>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+      <div className='mt-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-xs text-blush/45'>
+        <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+        <ul className='flex gap-6'>
+          <li><Link href='/privacy' className={linkCls}>Privacy</Link></li>
+          <li><Link href='/terms' className={linkCls}>Terms</Link></li>
+        </ul>
+      </div>
       <div className='-mb-[3vw] mt-6'>
         <Wordmark top={top} bottom={bottom} />
       </div>
