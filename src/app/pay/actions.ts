@@ -2,6 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { supabaseConfigured, supabaseServer } from '@/lib/supabaseServer';
 import { formatINR } from '@/lib/pricingContent';
+import { payLinkExpiry } from '@/lib/commercialTerms';
 
 export type PayState = { ok: boolean; message: string };
 
@@ -19,9 +20,11 @@ export async function submitPayment(_prev: PayState, fd: FormData): Promise<PayS
   if (!supabaseConfigured()) return fail('Payments are not available right now.');
 
   const db = supabaseServer();
-  const { data: app } = await db.from('applications').select('id,status,quote').eq('pay_token', token).maybeSingle();
+  const { data: app } = await db.from('applications').select('id,status,quote,quote_created_at').eq('pay_token', token).maybeSingle();
   if (!app || !app.quote) return fail('This payment link is not valid.');
   if (app.status !== 'awaiting_payment') return fail('This payment link is not active.');
+  const expiry = payLinkExpiry(app.quote_created_at);
+  if (expiry && expiry.getTime() < Date.now()) return fail('This payment link has expired. Please contact us for a new one.');
   const amount = Number((app.quote as { advancePaise?: number }).advancePaise);
   if (!Number.isInteger(amount) || amount <= 0) return fail('This payment link is not valid.');
 

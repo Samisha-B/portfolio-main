@@ -4,10 +4,12 @@ import AdminShell from '@/components/admin/AdminShell';
 import ApplicationActions, { NotesForm } from '@/components/admin/ApplicationActions';
 import QuoteBuilder, { type QuoteRow } from '@/components/admin/QuoteBuilder';
 import PaymentActions from '@/components/admin/PaymentActions';
+import ManualTools from '@/components/admin/ManualTools';
 import { requireAdmin } from '@/lib/supabaseAuth';
 import { supabaseServer } from '@/lib/supabaseServer';
 import { ANSWER_LABELS, PAYMENT_LABELS, STATUS_LABELS, formatDate } from '@/lib/adminLabels';
 import { findItem, formatINR } from '@/lib/pricingContent';
+import { payLinkExpiry } from '@/lib/commercialTerms';
 import type { Quote } from '@/lib/pricing';
 
 export const dynamic = 'force-dynamic';
@@ -44,6 +46,8 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
   const host = h.get('x-forwarded-host') || h.get('host');
   const proto = h.get('x-forwarded-proto') || 'http';
   const payUrl = app.pay_token && host ? `${proto}://${host}/pay/${app.pay_token}` : null;
+  const expiry = payLinkExpiry(app.quote_created_at);
+  const expired = expiry !== null && expiry.getTime() < Date.now();
 
   const initialRows: QuoteRow[] = quote
     ? quote.lines.map((l) => {
@@ -99,7 +103,10 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
           <p className='mt-4 break-all text-sm'>
             <span className='text-[11px] uppercase tracking-[0.22em] text-dusty'>Private payment link </span>
             <a href={payUrl} className='link-u' target='_blank' rel='noreferrer'>{payUrl}</a>
-            <span className='mt-1 block text-peach/60'>Send this link to the client yourself. Anyone with the link can see the fee summary.</span>
+            <span className='mt-1 block text-peach/60'>
+              {expiry ? (expired ? `Expired on ${formatDate(expiry.toISOString())}. ` : `Valid until ${formatDate(expiry.toISOString())}. `) : ''}
+              Send this link to the client yourself. Anyone with the link can see the fee summary.
+            </span>
           </p>
         )}
 
@@ -114,6 +121,8 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
             ))}
           </ul>
         )}
+
+        {quote && app.status === 'awaiting_payment' && <ManualTools id={app.id} advanceRupees={String(quote.advancePaise / 100)} />}
 
         {canQuote ? (
           <QuoteBuilder id={app.id} initialRows={initialRows} hasPayLink={Boolean(app.pay_token)} />

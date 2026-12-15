@@ -7,6 +7,7 @@ import { TextLink } from '@/components/ui';
 import { supabaseConfigured, supabaseServer } from '@/lib/supabaseServer';
 import { publicQuoteView, type Quote } from '@/lib/pricing';
 import { formatINR } from '@/lib/pricingContent';
+import { payLinkExpiry } from '@/lib/commercialTerms';
 import { formatDate } from '@/lib/adminLabels';
 
 export const dynamic = 'force-dynamic';
@@ -19,8 +20,22 @@ export default async function PayPage({ params }: { params: { token: string } })
   if (!TOKEN.test(params.token) || !supabaseConfigured()) notFound();
 
   const db = supabaseServer();
-  const { data: app } = await db.from('applications').select('id,business_name,status,quote').eq('pay_token', params.token).maybeSingle();
+  const { data: app } = await db.from('applications').select('id,business_name,status,quote,quote_created_at').eq('pay_token', params.token).maybeSingle();
   if (!app || !app.quote) notFound();
+
+  // An expired link shows nothing about the quote.
+  const expiry = payLinkExpiry(app.quote_created_at);
+  if (app.status === 'awaiting_payment' && expiry && expiry.getTime() < Date.now()) {
+    return (
+      <SiteShell>
+        <PageHero eyebrow='Registration' title='This link has expired.' intro='For your security, payment links stop working after a short time.' />
+        <section data-theme='dark' className='bg-plum px-6 pb-24 text-blush md:px-16 md:pb-40'>
+          <p className='max-w-xl text-blush/75'>Please get in touch and we will send you a new one.</p>
+          <div className='mt-6'><TextLink href='/contact'>Contact us</TextLink></div>
+        </section>
+      </SiteShell>
+    );
+  }
 
   const { data: pays } = await db.from('payments').select('status,reference,created_at').eq('application_id', app.id).order('created_at', { ascending: false }).limit(1);
   const latest = pays && pays[0];

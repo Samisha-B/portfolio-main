@@ -4,6 +4,11 @@
 
 export const REGISTRATION_FEE_PAISE = 0;
 
+// A payment link stops working this many days after the quote was last saved or the link regenerated.
+export const PAY_LINK_VALID_DAYS = 14;
+export const payLinkExpiry = (createdAt: string | null | undefined) =>
+  createdAt ? new Date(new Date(createdAt).getTime() + PAY_LINK_VALID_DAYS * 86_400_000) : null;
+
 export const COMMERCIAL_TERMS = [
   'Registration is free for now.',
   'The first-three-client offer is a flat 50% off eligible initial project fees. Monthly retainers have their introductory period and renewal price agreed separately.',
