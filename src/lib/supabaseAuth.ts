@@ -1,4 +1,4 @@
-import { createServerClient } from '@supabase/ssr';
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -17,6 +17,8 @@ export const adminEmails = () =>
 
 export const authConfigured = () => Boolean(authUrl() && authKey() && adminEmails().length > 0);
 
+type CookieToSet = { name: string; value: string; options: CookieOptions };
+
 export function supabaseAuthClient() {
   const store = cookies();
   return createServerClient(authUrl()!, authKey()!, {
@@ -24,9 +26,9 @@ export function supabaseAuthClient() {
       getAll() {
         return store.getAll();
       },
-      setAll(list) {
+      setAll(list: CookieToSet[]) {
         try {
-          list.forEach(({ name, value, options }) => store.set(name, value, options));
+          list.forEach(({ name, value, options }) => store.set(name, value, options as never));
         } catch {
           // Called from a Server Component: the middleware refreshes the session instead.
         }
