@@ -1,6 +1,10 @@
 // Server-only quote calculator. Do not import this from a 'use client' file.
-// It reads the private women-led setting from the environment, so that figure never reaches the browser.
+// The women-led percentage lives here, not in the public price file, so it never reaches the browser.
 import { ADVANCE_PERCENT, CATALOG, FIRST_THREE_DISCOUNT_PERCENT, FIRST_THREE_REGISTRATION_PAISE, STANDARD_REGISTRATION_PAISE, type Cadence } from './pricingContent';
+
+// Discounts never stack. A first-three client gets the 50% offer only.
+// A women-led business outside the first three gets 10% off eligible one-time project fees.
+const WOMEN_LED_DISCOUNT_PERCENT = 10;
 
 export type QuoteLineInput = {
   itemId?: string;
@@ -41,13 +45,6 @@ export type Quote = {
 export type QuoteResult = { ok: true; quote: Quote } | { ok: false; error: string };
 
 const err = (error: string): QuoteResult => ({ ok: false, error });
-
-// Extra percentage of the regular eligible fee, only for women-led first-three clients.
-// Set WOMEN_LED_EXTRA_PERCENT (0 to 50) in the server environment. Unset means no extra discount.
-const womenLedPercent = () => {
-  const n = Number(process.env.WOMEN_LED_EXTRA_PERCENT);
-  return Number.isFinite(n) && n > 0 && n <= 50 ? n : 0;
-};
 
 export function buildQuote(input: { lines: QuoteLineInput[]; firstThreeSlot: boolean; womenLed: boolean }): QuoteResult {
   if (input.lines.length === 0) return err('Add at least one line to the quote.');
@@ -97,12 +94,9 @@ export function buildQuote(input: { lines: QuoteLineInput[]; firstThreeSlot: boo
   const eligiblePaise = lines.filter((x) => x.discountEligible).reduce((s, x) => s + x.totalPaise, 0);
   const monthlyTotalPaise = lines.filter((x) => x.cadence === 'monthly').reduce((s, x) => s + x.totalPaise, 0);
 
+  // One discount at most: the first-three offer, otherwise the women-led discount.
   const firstThreeDiscountPaise = input.firstThreeSlot ? Math.round((eligiblePaise * FIRST_THREE_DISCOUNT_PERCENT) / 100) : 0;
-  let womenLedBenefitPaise = 0;
-  if (input.firstThreeSlot && input.womenLed) {
-    womenLedBenefitPaise = Math.round((eligiblePaise * womenLedPercent()) / 100);
-    womenLedBenefitPaise = Math.min(womenLedBenefitPaise, eligiblePaise - firstThreeDiscountPaise);
-  }
+  const womenLedBenefitPaise = !input.firstThreeSlot && input.womenLed ? Math.round((eligiblePaise * WOMEN_LED_DISCOUNT_PERCENT) / 100) : 0;
   const oneTimeAfterDiscountPaise = oneTimeSubtotalPaise - firstThreeDiscountPaise - womenLedBenefitPaise;
 
   let registrationFeePaise: number;
@@ -141,5 +135,5 @@ export function buildQuote(input: { lines: QuoteLineInput[]; firstThreeSlot: boo
 // What the applicant is allowed to see. The women-led figure is replaced by a yes or no.
 export function publicQuoteView(q: Quote) {
   const { womenLedBenefitPaise, womenLed, ...rest } = q;
-  return { ...rest, additionalBenefitApplied: womenLed && womenLedBenefitPaise > 0 };
+  return { ...rest, additionalBenefitApplied: womenLedBenefitPaise > 0 };
 }
