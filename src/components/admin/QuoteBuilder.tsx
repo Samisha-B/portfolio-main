@@ -46,7 +46,7 @@ export default function QuoteBuilder({ id, initialRows, hasPayLink }: { id: stri
       <input type='hidden' name='id' value={id} />
       <input type='hidden' name='lines' value={payload} />
       <h3 className='font-display text-xl font-light tracking-tightest'>{hasPayLink ? 'Edit the quote' : 'Build the quote'}</h3>
-      <p className='mt-2 max-w-2xl text-sm text-peach/70'>Discounts are applied automatically. Items marked onwards or custom need the agreed price. Monthly items are never discounted automatically and are not part of the advance.</p>
+      <p className='mt-2 max-w-2xl text-sm text-peach/70'>Discounts are applied automatically. Items marked onwards or custom need the agreed price. Monthly items are never discounted automatically. The 50% deposit is calculated on the one-time total plus one month of any monthly services.</p>
 
       <ul className='mt-5 grid gap-4'>
         {rows.map((r, i) => {
@@ -127,8 +127,8 @@ export default function QuoteBuilder({ id, initialRows, hasPayLink }: { id: stri
           {p.womenLedBenefitPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Women-led discount (private)</dt><dd>-{formatINR(p.womenLedBenefitPaise)}</dd></div>}
           <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Registration fee</dt><dd>{formatINR(p.registrationFeePaise)}</dd></div>
           <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>One-time total</dt><dd>{formatINR(p.oneTimeTotalPaise)}</dd></div>
-          <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>Advance due now ({p.advancePercent}%)</dt><dd>{formatINR(p.advancePaise)}</dd></div>
           {p.monthlyTotalPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Monthly services</dt><dd>{formatINR(p.monthlyTotalPaise)}/month</dd></div>}
+          <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>{p.advancePercent}% deposit</dt><dd>{formatINR(p.advancePaise)}</dd></div>
         </dl>
       )}
     </form>

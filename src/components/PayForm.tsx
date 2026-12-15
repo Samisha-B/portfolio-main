@@ -11,14 +11,12 @@ function Submit() {
   return <button type='submit' disabled={pending} className='btn btn-accent disabled:opacity-60'>{pending ? 'Sending...' : 'I have paid'}</button>;
 }
 
-export default function PayForm({ token, suggestedRupees }: { token: string; suggestedRupees: string }) {
+export default function PayForm({ token }: { token: string }) {
   const [state, action] = useFormState(submitPayment, initial);
   return (
     <form action={action} className='mt-8 max-w-md'>
       <input type='hidden' name='token' value={token} />
-      <label htmlFor='amount' className={label}>Amount you paid (INR)</label>
-      <input id='amount' name='amount' required inputMode='decimal' defaultValue={suggestedRupees} autoComplete='off' className={field} />
-      <label htmlFor='reference' className={`${label} mt-5`}>Transaction reference (UTR or UPI reference number)</label>
+      <label htmlFor='reference' className={label}>Transaction reference (UTR or UPI reference number)</label>
       <input id='reference' name='reference' required minLength={6} maxLength={40} autoComplete='off' className={field} />
       <label htmlFor='payerName' className={`${label} mt-5`}>Name on the paying account (optional)</label>
       <input id='payerName' name='payerName' maxLength={100} autoComplete='off' className={field} />

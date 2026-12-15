@@ -42,7 +42,8 @@ export async function regenerateLink(_prev: ManualState, fd: FormData): Promise<
   return { ok: true, message: 'New link created. The old one no longer works.' };
 }
 
-// For a payment you have already checked in your bank or UPI app, for example when the client never sent a reference.
+// Records a payment you have already checked in your bank or UPI app: the deposit, or a later balance payment.
+// Any amount is accepted, so you can be flexible, but the total received can never exceed the package total.
 export async function recordPayment(_prev: ManualState, fd: FormData): Promise<ManualState> {
   const admin = await requireAdmin();
   const id = String(fd.get('id') || '');
@@ -57,9 +58,17 @@ export async function recordPayment(_prev: ManualState, fd: FormData): Promise<M
   const db = supabaseServer();
   const { data: app } = await db.from('applications').select('id,status,quote').eq('id', id).maybeSingle();
   if (!app || !app.quote) return fail('Create a quote first.');
-  if (app.status !== 'awaiting_payment') return fail('A payment can be recorded only while the application is awaiting payment.');
-  const live = await db.from('payments').select('id').eq('application_id', id).in('status', ['submitted', 'verified']).limit(1);
-  if (live.data && live.data.length > 0) return fail('A payment already exists for this application. Confirm or reject it in the list above.');
+  if (app.status !== 'awaiting_payment' && app.status !== 'registered') return fail('Payments can be recorded while the application is awaiting payment or registered.');
+
+  const existing = await db.from('payments').select('status,amount_paise').eq('application_id', id).in('status', ['submitted', 'verified']);
+  const rows = existing.data || [];
+  if (rows.some((p) => p.status === 'submitted')) return fail('A payment is waiting for your check. Confirm or reject it in the list above first.');
+  const received = rows.reduce((s, p) => s + Number(p.amount_paise), 0);
+  const q = app.quote as { oneTimeTotalPaise?: number; monthlyTotalPaise?: number };
+  const total = (Number(q.oneTimeTotalPaise) || 0) + (Number(q.monthlyTotalPaise) || 0);
+  if (total > 0 && received + amountPaise > total) {
+    return fail(`This would take the total received above the package total of ${formatINR(total)}. ${formatINR(received)} has been received so far.`);
+  }
 
   const now = new Date().toISOString();
   const ins = await db.from('payments').insert({
@@ -69,19 +78,23 @@ export async function recordPayment(_prev: ManualState, fd: FormData): Promise<M
   if (ins.error) {
     if (ins.error.code === '23505') return fail('This reference has already been used for another payment.');
     console.error('admin: could not record payment:', ins.error.code, ins.error.message);
-    return fail('Could not record the payment.');
+    return fail('Could not record the payment. If this is a second payment, run migration 0005 first.');
   }
-  const upd = await db.from('applications').update({ payment_status: 'paid', status: 'registered', updated_at: now }).eq('id', id).eq('status', 'awaiting_payment');
-  if (upd.error) console.error('admin: could not update application after recording payment:', upd.error.code, upd.error.message);
 
-  const due = Number((app.quote as { advancePaise?: number }).advancePaise) || 0;
+  const firstPayment = app.status === 'awaiting_payment';
+  if (firstPayment) {
+    const upd = await db.from('applications').update({ payment_status: 'paid', status: 'registered', updated_at: now }).eq('id', id).eq('status', 'awaiting_payment');
+    if (upd.error) console.error('admin: could not update application after recording payment:', upd.error.code, upd.error.message);
+  }
+
   const ev = await db.from('application_events').insert({
-    application_id: id, actor: admin.email, action: 'Payment recorded by admin. Status: Registered',
-    detail: `${formatINR(amountPaise)} · ref ${reference}${due && due !== amountPaise ? ` · advance due was ${formatINR(due)}` : ''}`,
+    application_id: id, actor: admin.email,
+    action: firstPayment ? 'Payment recorded by admin. Status: Registered' : 'Further payment recorded by admin',
+    detail: `${formatINR(amountPaise)} · ref ${reference} · ${formatINR(received + amountPaise)} received in total`,
   });
   if (ev.error) console.error('admin: could not write history:', ev.error.code, ev.error.message);
 
   revalidatePath(`/admin/applications/${id}`);
   revalidatePath('/admin');
-  return { ok: true, message: 'Payment recorded. The application is now Registered.' };
+  return { ok: true, message: firstPayment ? 'Payment recorded. The application is now Registered.' : 'Payment recorded.' };
 }

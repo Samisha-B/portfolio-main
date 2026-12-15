@@ -21,7 +21,7 @@ const show = (v: unknown) => (Array.isArray(v) ? v.join(', ') : v === true ? 'Ye
 type Event = { id: number; created_at: string; actor: string; action: string; detail: string | null };
 type Payment = { id: string; created_at: string; status: string; amount_paise: number; reference: string; payer_name: string | null; note: string | null };
 
-const PAY_STATUS: Record<string, string> = { submitted: 'Submitted, awaiting your check', verified: 'Verified', rejected: 'Rejected' };
+const PAY_STATUS: Record<string, string> = { submitted: 'Submitted, awaiting your check', verified: 'Received', rejected: 'Rejected' };
 
 export default async function ApplicationDetail({ params }: { params: { id: string } }) {
   const admin = await requireAdmin();
@@ -35,12 +35,16 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
   const ev = await db.from('application_events').select('id,created_at,actor,action,detail').eq('application_id', params.id).order('created_at', { ascending: false });
   const events = (ev.data || []) as Event[];
 
-  // Payments need migration 0004. Without it this stays empty.
+  // Payments need migration 0004 (and 0005 for more than one payment). Without them this stays empty.
   const pay = await db.from('payments').select('id,created_at,status,amount_paise,reference,payer_name,note').eq('application_id', params.id).order('created_at', { ascending: false });
   const payments = (pay.data || []) as Payment[];
-  const live = payments.find((p) => p.status === 'submitted' || p.status === 'verified');
+  const live = payments.some((p) => p.status === 'submitted' || p.status === 'verified');
   const quote = (app.quote || null) as Quote | null;
   const canQuote = ['approved', 'awaiting_registration', 'awaiting_payment'].includes(app.status) && !live;
+
+  const packageTotal = quote ? quote.oneTimeTotalPaise + quote.monthlyTotalPaise : 0;
+  const received = payments.filter((p) => p.status === 'verified').reduce((s, p) => s + Number(p.amount_paise), 0);
+  const balance = Math.max(0, packageTotal - received);
 
   const h = headers();
   const host = h.get('x-forwarded-host') || h.get('host');
@@ -59,6 +63,7 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
 
   const answers = (app.answers || {}) as Record<string, unknown>;
   const rows = ANSWER_LABELS.filter(([k]) => answers[k] !== undefined && show(answers[k]).trim() !== '');
+  const registered = app.status === 'registered';
 
   return (
     <AdminShell email={admin.email} title={app.business_name} back={{ href: '/admin', label: 'Back to applications' }}>
@@ -95,8 +100,10 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
             {quote.firstThreeDiscountPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>First-three discount</dt><dd>-{formatINR(quote.firstThreeDiscountPaise)}</dd></div>}
             {quote.womenLedBenefitPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Women-led discount (private)</dt><dd>-{formatINR(quote.womenLedBenefitPaise)}</dd></div>}
             <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>One-time total</dt><dd>{formatINR(quote.oneTimeTotalPaise)}</dd></div>
-            {quote.monthlyTotalPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Package total (one-time plus first month)</dt><dd>{formatINR(quote.oneTimeTotalPaise + quote.monthlyTotalPaise)}</dd></div>}
-            <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>Suggested deposit ({quote.advancePercent}% of the package)</dt><dd>{formatINR(quote.advancePaise)}</dd></div>
+            {quote.monthlyTotalPaise > 0 && <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Package total (one-time plus first month)</dt><dd>{formatINR(packageTotal)}</dd></div>}
+            <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>{quote.advancePercent}% deposit</dt><dd>{formatINR(quote.advancePaise)}</dd></div>
+            <div className='flex justify-between gap-4 border-b border-peach/10 py-2'><dt>Received so far</dt><dd>{formatINR(received)}</dd></div>
+            <div className='flex justify-between gap-4 border-b border-peach/10 py-2 font-medium'><dt>Balance</dt><dd>{formatINR(balance)}</dd></div>
           </dl>
         )}
 
@@ -105,25 +112,30 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
             <span className='text-[11px] uppercase tracking-[0.22em] text-dusty'>Private payment link </span>
             <a href={payUrl} className='link-u' target='_blank' rel='noreferrer'>{payUrl}</a>
             <span className='mt-1 block text-peach/60'>
-              {expiry ? (expired ? `Expired on ${formatDate(expiry.toISOString())}. ` : `Valid until ${formatDate(expiry.toISOString())}. `) : ''}
+              {registered ? '' : expiry ? (expired ? `Expired on ${formatDate(expiry.toISOString())}. ` : `Valid until ${formatDate(expiry.toISOString())}. `) : ''}
               Send this link to the client yourself. Anyone with the link can see the fee summary.
             </span>
           </p>
         )}
 
         {payments.length > 0 && (
-          <ul className='mt-6 grid gap-4'>
-            {payments.map((p) => (
-              <li key={p.id} className='border border-peach/15 p-4 text-sm'>
-                <p><span className='font-medium'>{formatINR(Number(p.amount_paise))}</span>{p.status === 'submitted' ? ' reported by the client' : p.status === 'verified' ? ' received' : ''} · ref <span className='break-all'>{p.reference}</span>{p.payer_name ? ` · ${p.payer_name}` : ''}</p>
-                <p className='mt-1 text-peach/60'>{formatDate(p.created_at)} · {PAY_STATUS[p.status] || p.status}{p.note ? ` · ${p.note}` : ''}</p>
-                {p.status === 'submitted' && <PaymentActions id={app.id} paymentId={p.id} amountRupees={String(Number(p.amount_paise) / 100)} />}
-              </li>
-            ))}
-          </ul>
+          <>
+            <h3 className='mt-8 font-display text-xl font-light tracking-tightest'>Payments</h3>
+            <ul className='mt-3 grid gap-4'>
+              {payments.map((p) => (
+                <li key={p.id} className='border border-peach/15 p-4 text-sm'>
+                  <p><span className='font-medium'>{formatINR(Number(p.amount_paise))}</span> · ref <span className='break-all'>{p.reference}</span>{p.payer_name ? ` · ${p.payer_name}` : ''}</p>
+                  <p className='mt-1 text-peach/60'>{formatDate(p.created_at)} · {PAY_STATUS[p.status] || p.status}{p.note ? ` · ${p.note}` : ''}</p>
+                  {p.status === 'submitted' && <PaymentActions id={app.id} paymentId={p.id} amountRupees={String(Number(p.amount_paise) / 100)} />}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
 
-        {quote && app.status === 'awaiting_payment' && <ManualTools id={app.id} advanceRupees={String(quote.advancePaise / 100)} />}
+        {quote && (app.status === 'awaiting_payment' || registered) && (
+          <ManualTools id={app.id} defaultRupees={String((registered ? balance : quote.advancePaise) / 100)} registered={registered} />
+        )}
 
         {canQuote ? (
           <QuoteBuilder id={app.id} initialRows={initialRows} hasPayLink={Boolean(app.pay_token)} />
