@@ -3,7 +3,6 @@ import HeroScrollTransition from '@/components/HeroScrollTransition';
 import ProcessEight from '@/components/ProcessEight';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
-import PricingPackages from '@/components/PricingPackages';
 import { FirstThreeOffer } from '@/components/FirstThreeOffer';
 import { FirstThreeSlots } from '@/components/FirstThreeSlots';
 import { AboutPreview, FinalCta, InsightsPreview, ServicesOverview, Why } from '@/components/home/HomeSections';
@@ -15,7 +14,6 @@ export const revalidate = 60;
 
 export default async function Page() {
   const slots = await getSlots();
-  const offerOpen = slots.some((s) => s.status === 'available');
   return (
     <SiteShell>
       <HeroScrollTransition />
@@ -24,7 +22,6 @@ export default async function Page() {
       <DepthGallery />
       <Work />
       <ProcessEight />
-      <PricingPackages offerOpen={offerOpen} />
       <FirstThreeOffer slots={slots} />
       <FirstThreeSlots slots={slots} />
       <Why />
