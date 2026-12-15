@@ -126,7 +126,7 @@ export function FirstThreeSlots({ slots }: { slots: Slot[] }) {
   const openSlots = slots.filter((s) => s.status === 'available');
   return (
     <section id='first-three' data-theme='dark' aria-labelledby='first-three-heading' className='grain grad-plum relative overflow-hidden bg-deep px-6 py-24 text-peach md:px-16 md:py-32'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 50% at 100% 100%, rgba(113,53,163,0.4), transparent 70%)' }} />
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 50% at 100% 100%, rgba(141,75,232,0.3), transparent 70%)' }} />
       <div className='relative'>
         <p className='eyebrow'>{firstThree.eyebrow}</p>
         <h2 id='first-three-heading' className='mt-5 font-display text-[12vw] font-light uppercase leading-[0.95] tracking-tightest md:text-[5.6vw]'>{firstThree.heading}</h2>

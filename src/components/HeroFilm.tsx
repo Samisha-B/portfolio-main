@@ -37,7 +37,7 @@ export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMo
   const style = {
     '--focal': focal,
     '--focal-m': focalMobile,
-    backgroundImage: `url(${poster}), radial-gradient(60% 60% at 70% 30%, rgba(113,53,163,0.55), transparent 70%), radial-gradient(50% 50% at 20% 80%, rgba(185,138,213,0.3), transparent 70%), linear-gradient(135deg, #3D1D4E, #211020)`,
+    backgroundImage: `url(${poster}), radial-gradient(60% 60% at 70% 30%, rgba(141,75,232,0.38), transparent 70%), radial-gradient(50% 50% at 20% 80%, rgba(199,165,232,0.25), transparent 70%), linear-gradient(135deg, #421966, #170B1D)`,
     backgroundSize: 'cover',
   } as React.CSSProperties;
 

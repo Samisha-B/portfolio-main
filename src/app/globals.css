@@ -2,58 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Sangfroid palette
-   Deep Plum #211020 | Royal Violet #7135A3 | Soft Orchid #B98AD5
-   Champagne #F4E8D9 | Lavender White #F8F2F7 | Dusty Rose #D58BAA
-   Tints used only for depth: #3D1D4E (plum toward violet), #4B2366 (deeper violet), #D9BEE8 (orchid toward white). */
+/* Sangfroid palette (master brief)
+   Deep Plum #35104F | Midnight Plum #170B1D | Porcelain Cream #FFF0E8 | Electric Pink #F02D91 | Electric Violet #8D4BE8
+   Supporting: Soft Lavender #C7A5E8 | Dusty Rose #D8A8BB
+   Electric Violet is never used as a flat colour. It appears only as a hint mixed into the plum:
+   #421966 (plum with a hint of violet, for gradients), #50227D (violet-plum surface), and as a low-opacity glow. */
 :root {
-  --color-ink: #211020; /* Deep Plum: dark backgrounds, navigation, footer */
-  --color-deep: #3D1D4E; /* plum toward violet, for gradients */
-  --color-royal: #7135A3; /* Royal Violet: primary brand colour */
-  --color-royal-deep: #4B2366; /* deeper violet, for hovers */
-  --color-orchid: #B98AD5; /* Soft Orchid: secondary accent */
-  --color-peach: #F8F2F7; /* Lavender White: primary light background (class name kept) */
-  --color-champagne: #F4E8D9; /* Champagne: warm light sections and cards */
-  --color-rose: #D58BAA; /* Dusty Rose: occasional warmth */
-  --color-dusty: #D9BEE8; /* soft orchid-white tint for secondary text on dark */
-  --color-bloom: #D58BAA; /* alias: Dusty Rose */
-  --color-hot: #B98AD5; /* accent on dark backgrounds: Soft Orchid (becomes Royal Violet inside light sections) */
-  --color-violet: #7135A3;
-  --color-lavender: #D9BEE8;
+  --color-ink: #170B1D; /* Midnight Plum: darkest backgrounds, footer, hero frame */
+  --color-deep: #421966; /* Deep Plum with a hint of Electric Violet, for gradients */
+  --color-royal: #50227D; /* violet-plum surface: buttons, tags and outlines on light sections */
+  --color-royal-deep: #35104F; /* Deep Plum, for hovers */
+  --color-orchid: #C7A5E8; /* Soft Lavender: secondary accent, borders, focus */
+  --color-peach: #FFF0E8; /* Porcelain Cream: main light background and text on dark (class name kept) */
+  --color-champagne: #EEDAE8; /* cream with a lavender tint: secondary light sections and cards */
+  --color-rose: #D8A8BB; /* Dusty Rose */
+  --color-dusty: #E0C7E8; /* soft lavender-cream tint for secondary text on dark */
+  --color-bloom: #D8A8BB; /* alias: Dusty Rose */
+  --color-hot: #F02D91; /* Electric Pink: key words, active states, small lines, main CTA */
+  --color-violet: #50227D;
+  --color-lavender: #C7A5E8;
 
-  --c-ink: 33 16 32;
-  --c-deep: 61 29 78;
-  --c-royal: 113 53 163;
-  --c-orchid: 185 138 213;
-  --c-peach: 248 242 247;
-  --c-champagne: 244 232 217;
-  --c-rose: 213 139 170;
-  --c-dusty: 217 190 232;
-  --c-bloom: 213 139 170;
-  --c-hot: 185 138 213;
-  --c-violet: 113 53 163;
-  --c-lavender: 217 190 232;
+  --c-ink: 23 11 29;
+  --c-deep: 66 25 102;
+  --c-royal: 80 34 125;
+  --c-orchid: 199 165 232;
+  --c-peach: 255 240 232;
+  --c-champagne: 238 218 232;
+  --c-rose: 216 168 187;
+  --c-dusty: 224 199 232;
+  --c-bloom: 216 168 187;
+  --c-hot: 240 45 145;
+  --c-violet: 80 34 125;
+  --c-lavender: 199 165 232;
 
   /* Older class names mapped onto the palette (gallery, carousel, inner pages, footer, forms) */
-  --c-plum: 33 16 32;
-  --c-aubergine: 33 16 32;
-  --c-blush: 244 232 217;
-  --c-blossom: 185 138 213;
-  --c-peony: 213 139 170;
-  --c-charcoal: 61 29 78;
-  --c-mist: 244 232 217;
+  --c-plum: 53 16 79;
+  --c-aubergine: 53 16 79;
+  --c-blush: 255 240 232;
+  --c-blossom: 199 165 232;
+  --c-peony: 216 168 187;
+  --c-charcoal: 66 25 102;
+  --c-mist: 238 218 232;
 
-  --lav: #D9BEE8;
+  --lav: #E0C7E8;
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Soft Orchid reads well on plum but not on light backgrounds, so inside light sections the text and
-   line accent switches to Royal Violet. */
-[data-theme='light'] { --c-hot: 113 53 163; --color-hot: #7135A3; }
+/* Electric Pink is used for accents on both dark and light sections. */
+[data-theme='light'] { --c-hot: 240 45 145; --color-hot: #F02D91; }
 
 html { background: var(--color-ink); }
-body { @apply bg-plum font-body antialiased; color: #F8F2F7; }
+body { @apply bg-plum font-body antialiased; color: #FFF0E8; }
 h1, h2, h3 { font-weight: 300; letter-spacing: -0.035em; }
 ::selection { background: var(--color-orchid); color: var(--color-ink); }
 
@@ -91,15 +91,15 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .36  0 0 0 0 .26  0 0 0 0 .38  0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
 }
 
-/* Gradients: plum with a violet depth, and a violet brand surface. */
+/* Gradients: Midnight Plum into Deep Plum with a hint of violet, and a violet-plum brand surface. */
 .grad-plum { background-image: linear-gradient(135deg, var(--color-ink) 0%, var(--color-deep) 60%, var(--color-royal) 175%); }
-.grad-royal { background-image: linear-gradient(135deg, var(--color-royal) 0%, #8A4DB8 68%, var(--color-orchid) 155%); }
-.grad-pink { background-image: linear-gradient(135deg, var(--color-orchid), var(--color-rose)); }
+.grad-royal { background-image: linear-gradient(135deg, var(--color-royal) 0%, #6A32B0 68%, var(--color-orchid) 155%); }
+.grad-pink { background-image: linear-gradient(135deg, var(--color-hot), var(--color-rose)); }
 
 .atmos {
   background-image:
-    radial-gradient(60% 50% at 85% 100%, rgba(113, 53, 163, 0.4), transparent 70%),
-    radial-gradient(40% 40% at 8% 0%, rgba(185, 138, 213, 0.1), transparent 70%);
+    radial-gradient(60% 50% at 85% 100%, rgba(141, 75, 232, 0.28), transparent 70%),
+    radial-gradient(40% 40% at 8% 0%, rgba(199, 165, 232, 0.1), transparent 70%);
 }
 
 .link-u {
@@ -112,7 +112,7 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
 }
 .link-u:hover, .link-u:focus-visible { background-size: 100% 1px; }
 
-/* Glossy objects: violet resin, orchid glass, pearl-lavender metal, and plum with an orchid rim light.
+/* Glossy objects: violet-plum resin, lavender glass, pearl-lavender metal, and plum with a violet rim light.
    Each has a specular highlight and a slow float. (.orb-pink and .orb-lime are aliases of .orb-violet.) */
 @keyframes orbfloat {
   from { transform: translateY(0) rotate(0deg); }
@@ -139,32 +139,32 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
 .orb-violet, .orb-pink, .orb-lime {
   background-image:
     radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.45) 0, transparent 30%),
-    radial-gradient(circle at 72% 82%, rgba(33, 16, 32, 0.55), transparent 62%),
-    linear-gradient(145deg, #D2B0E8 0%, #7135A3 48%, #3D1D4E 100%);
-  box-shadow: inset 0 -16px 36px rgba(33, 16, 32, 0.45), inset 0 8px 20px rgba(255, 255, 255, 0.24), 0 40px 80px -30px rgba(113, 53, 163, 0.5);
+    radial-gradient(circle at 72% 82%, rgba(23, 11, 29, 0.55), transparent 62%),
+    linear-gradient(145deg, #D9C0F0 0%, #5A2A92 48%, #35104F 100%);
+  box-shadow: inset 0 -16px 36px rgba(23, 11, 29, 0.45), inset 0 8px 20px rgba(255, 255, 255, 0.24), 0 40px 80px -30px rgba(141, 75, 232, 0.4);
 }
 .orb-plum {
   background-image:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.24) 0, transparent 28%),
-    radial-gradient(circle at 78% 84%, rgba(185, 138, 213, 0.45), transparent 52%),
-    linear-gradient(145deg, #5A2D78 0%, var(--color-deep) 45%, var(--color-ink) 100%);
-  box-shadow: inset 0 -16px 36px rgba(33, 16, 32, 0.5), inset 0 8px 20px rgba(255, 255, 255, 0.14), 0 40px 70px -30px rgba(61, 29, 78, 0.8);
+    radial-gradient(circle at 78% 84%, rgba(141, 75, 232, 0.4), transparent 52%),
+    linear-gradient(145deg, #4A1F73 0%, var(--color-deep) 45%, var(--color-ink) 100%);
+  box-shadow: inset 0 -16px 36px rgba(23, 11, 29, 0.5), inset 0 8px 20px rgba(255, 255, 255, 0.14), 0 40px 70px -30px rgba(53, 16, 79, 0.8);
 }
 .orb-glass {
-  border: 1px solid rgba(248, 242, 247, 0.32);
+  border: 1px solid rgba(255, 240, 232, 0.32);
   background-image:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.5) 0, transparent 26%),
-    radial-gradient(circle at 70% 82%, rgba(185, 138, 213, 0.35), transparent 55%),
-    conic-gradient(from 210deg at 50% 50%, rgba(185, 138, 213, 0.32), rgba(213, 139, 170, 0.26), rgba(248, 242, 247, 0.2), rgba(185, 138, 213, 0.32));
+    radial-gradient(circle at 70% 82%, rgba(199, 165, 232, 0.35), transparent 55%),
+    conic-gradient(from 210deg at 50% 50%, rgba(199, 165, 232, 0.32), rgba(216, 168, 187, 0.26), rgba(255, 240, 232, 0.2), rgba(199, 165, 232, 0.32));
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
-  box-shadow: inset 0 0 30px rgba(248, 242, 247, 0.12), 0 30px 60px -30px rgba(33, 16, 32, 0.6);
+  box-shadow: inset 0 0 30px rgba(255, 240, 232, 0.12), 0 30px 60px -30px rgba(23, 11, 29, 0.6);
 }
 .orb-chrome {
   background-image:
     radial-gradient(circle at 30% 24%, #fff 0, rgba(255, 255, 255, 0) 22%),
-    linear-gradient(150deg, #F8F2F7 0%, #B98AD5 26%, #3D1D4E 54%, #D9BEE8 78%, #FFF 100%);
-  box-shadow: inset 0 -10px 24px rgba(33, 16, 32, 0.4), 0 28px 50px -26px rgba(33, 16, 32, 0.7);
+    linear-gradient(150deg, #FFF0E8 0%, #C7A5E8 26%, #35104F 54%, #E0C7E8 78%, #FFF 100%);
+  box-shadow: inset 0 -10px 24px rgba(23, 11, 29, 0.4), 0 28px 50px -26px rgba(23, 11, 29, 0.7);
 }
 
 .card-lift {
@@ -172,14 +172,14 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
 }
 .card-lift:hover {
   transform: translateY(-4px);
-  border-color: rgba(185, 138, 213, 0.6);
-  box-shadow: 0 24px 50px -26px rgba(113, 53, 163, 0.55);
+  border-color: rgba(240, 45, 145, 0.55);
+  box-shadow: 0 24px 50px -26px rgba(141, 75, 232, 0.45);
 }
 .img-zoom img { transition: transform 1.2s var(--ease-out); }
 .img-zoom:hover img { transform: scale(1.05); }
 
-/* Heading emphasis. On dark: the orchid italic word gets an underline that draws in, then its colour
-   breathes toward a soft orchid-white tint. On light: the violet word sits on an orchid highlighter
+/* Heading emphasis. On dark: the pink italic word gets an underline that draws in, then its colour
+   breathes toward a soft lavender-cream tint. On light: the pink word sits on a pale pink highlighter
    swipe that draws in behind it. */
 .emph .italic {
   background-image: linear-gradient(currentColor, currentColor);
@@ -194,7 +194,7 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
 @keyframes emhue { 50% { color: var(--color-dusty); } }
 
 [data-theme='light'] h1 .italic, [data-theme='light'] h2 .italic {
-  background-image: linear-gradient(transparent 58%, rgba(185, 138, 213, 0.38) 58%, rgba(185, 138, 213, 0.38) 92%, transparent 92%);
+  background-image: linear-gradient(transparent 58%, rgba(240, 45, 145, 0.14) 58%, rgba(240, 45, 145, 0.14) 92%, transparent 92%);
   background-repeat: no-repeat;
   background-position: 0 0;
   background-size: 100% 100%;
@@ -254,11 +254,11 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
   color: var(--on);
   border-color: var(--fill);
   transform: translateY(-1px);
-  box-shadow: 0 14px 28px -14px rgba(113, 53, 163, 0.6);
+  box-shadow: 0 14px 28px -14px rgba(141, 75, 232, 0.5);
 }
 .btn:active {
   transform: translateY(0) scale(0.98);
-  box-shadow: 0 4px 10px -8px rgba(113, 53, 163, 0.5);
+  box-shadow: 0 4px 10px -8px rgba(141, 75, 232, 0.4);
   transition-duration: 0.12s;
 }
 .btn:disabled { opacity: 0.6; pointer-events: none; }
@@ -276,23 +276,23 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
 }
 .btn:hover .arr, .btn:focus-visible .arr { transform: translateX(4px); }
 
-/* Primary: Royal Violet with lavender-white text and a soft gloss. On dark, hover fills to Soft Orchid;
-   on light, hover deepens the violet. */
+/* Primary: Electric Pink with Midnight Plum text (readable at small sizes) and a soft gloss.
+   On dark, hover fills to Porcelain Cream; on light, hover deepens to Deep Plum. */
 .btn-accent {
-  --bg: var(--color-royal);
-  --fg: var(--color-peach);
-  --bd: rgba(185, 138, 213, 0.6);
-  --fill: var(--color-orchid);
-  --fill2: #D4B4E6;
+  --bg: var(--color-hot);
+  --fg: var(--color-ink);
+  --bd: rgba(240, 45, 145, 0.7);
+  --fill: var(--color-peach);
+  --fill2: var(--color-rose);
   --on: var(--color-ink);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 58%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
-[data-theme='light'] .btn-accent { --bd: var(--color-royal); --fill: var(--color-royal-deep); --fill2: var(--color-ink); --on: var(--color-peach); }
-/* Secondary on dark: lavender-white outline and text. Hover: liquid Soft Orchid. */
-.btn-dark { --bg: transparent; --fg: var(--color-peach); --bd: rgba(248, 242, 247, 0.4); --fill: var(--color-orchid); --fill2: #D4B4E6; --on: var(--color-ink); }
-/* Secondary on light: Royal Violet outline and text. Hover: liquid Royal Violet. */
-.btn-light, .btn-ink { --bg: transparent; --fg: var(--color-royal); --bd: rgba(113, 53, 163, 0.6); --fill: var(--color-royal); --fill2: var(--color-royal-deep); --on: var(--color-peach); }
+[data-theme='light'] .btn-accent { --bd: var(--color-hot); --fill: var(--color-royal-deep); --fill2: var(--color-ink); --on: var(--color-peach); }
+/* Secondary on dark: cream outline and text. Hover: liquid Soft Lavender. */
+.btn-dark { --bg: transparent; --fg: var(--color-peach); --bd: rgba(255, 240, 232, 0.4); --fill: var(--color-orchid); --fill2: #D9C0F0; --on: var(--color-ink); }
+/* Secondary on light: violet-plum outline and text. Hover: liquid violet-plum. */
+.btn-light, .btn-ink { --bg: transparent; --fg: var(--color-royal); --bd: rgba(80, 34, 125, 0.6); --fill: var(--color-royal); --fill2: var(--color-royal-deep); --on: var(--color-peach); }
 
 @keyframes scrollhint {
   0% { transform: scaleY(0); transform-origin: top; }

@@ -9,21 +9,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Sangfroid palette
-        ink: v('ink'), // #211020 Deep Plum
-        deep: v('deep'), // plum toward violet, for gradients
-        royal: v('royal'), // #7135A3 Royal Violet
-        orchid: v('orchid'), // #B98AD5 Soft Orchid
-        peach: v('peach'), // #F8F2F7 Lavender White (class name kept)
-        champagne: v('champagne'), // #F4E8D9 Champagne
-        rose: v('rose'), // #D58BAA Dusty Rose
-        dusty: v('dusty'), // orchid-white tint for secondary text on dark
+        // Sangfroid palette (master brief). Class names are kept from earlier versions.
+        ink: v('ink'), // #170B1D Midnight Plum
+        deep: v('deep'), // #421966 Deep Plum with a hint of Electric Violet, for gradients
+        royal: v('royal'), // #50227D violet-plum surface
+        orchid: v('orchid'), // #C7A5E8 Soft Lavender
+        peach: v('peach'), // #FFF0E8 Porcelain Cream (class name kept)
+        champagne: v('champagne'), // #EEDAE8 cream with a lavender tint
+        rose: v('rose'), // #D8A8BB Dusty Rose
+        dusty: v('dusty'), // lavender-cream tint for secondary text on dark
         bloom: v('bloom'), // alias of Dusty Rose
-        hot: v('hot'), // accent: Soft Orchid on dark, Royal Violet inside light sections
-        violet: v('violet'), // Royal Violet
+        hot: v('hot'), // #F02D91 Electric Pink: accents and the main CTA
+        violet: v('violet'), // violet-plum
         lavender: v('lavender'),
         // Older class names used by the gallery, carousel, inner pages, footer and forms.
-        plum: v('plum'), aubergine: v('aubergine'), blush: v('blush'), blossom: v('blossom'), peony: v('peony'), charcoal: v('charcoal'), mist: v('mist'),
+        plum: v('plum'), aubergine: v('aubergine'), blush: v('blush'), blossom: v('blossom'), peony: v('peony'), charcoal: v('charcoal'), mist: v('mist'), // plum = #35104F Deep Plum
       },
       fontFamily: { display: ['var(--font-display)', 'sans-serif'], body: ['var(--font-body)', 'sans-serif'], serif: ['var(--font-serif)', 'serif'] },
       letterSpacing: { tightest: '-0.045em' },
