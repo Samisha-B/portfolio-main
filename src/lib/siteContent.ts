@@ -74,7 +74,6 @@ export const SERVICES: Service[] = [
     notes: 'Functionality depends on project scope. Domain renewals, hosting subscriptions, paid plugins, copywriting and photography are separate unless agreed.',
     faqs: [
       { q: 'What does a Sang Froid website project include?', a: 'Discovery, site structure, content guidance, custom responsive design and development, agreed functionality, basic technical SEO, testing, deployment and a documented handover.' },
-      { q: 'How much does a website cost?', a: 'We do not publish fixed prices because cost depends on the number of pages, content readiness, integrations and third-party fees. Tell us about your project and we will respond with a relevant next step.' },
     ],
   },
   {
