@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import AdminShell from '@/components/admin/AdminShell';
+import ApplicationActions, { NotesForm } from '@/components/admin/ApplicationActions';
 import { requireAdmin } from '@/lib/supabaseAuth';
 import { supabaseServer } from '@/lib/supabaseServer';
 import { ANSWER_LABELS, PAYMENT_LABELS, STATUS_LABELS, formatDate } from '@/lib/adminLabels';
@@ -10,12 +11,19 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const show = (v: unknown) => (Array.isArray(v) ? v.join(', ') : v === true ? 'Yes' : v === false ? 'No' : String(v ?? ''));
 
+type Event = { id: number; created_at: string; actor: string; action: string; detail: string | null };
+
 export default async function ApplicationDetail({ params }: { params: { id: string } }) {
   const admin = await requireAdmin();
   if (!UUID.test(params.id)) notFound();
 
-  const { data: app } = await supabaseServer().from('applications').select('*').eq('id', params.id).maybeSingle();
+  const db = supabaseServer();
+  const { data: app } = await db.from('applications').select('*').eq('id', params.id).maybeSingle();
   if (!app) notFound();
+
+  // History is optional: if migration 0003 has not been run yet, this simply shows nothing.
+  const ev = await db.from('application_events').select('id,created_at,actor,action,detail').eq('application_id', params.id).order('created_at', { ascending: false });
+  const events = (ev.data || []) as Event[];
 
   const answers = (app.answers || {}) as Record<string, unknown>;
   const rows = ANSWER_LABELS.filter(([k]) => answers[k] !== undefined && show(answers[k]).trim() !== '');
@@ -39,6 +47,15 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
         ))}
       </dl>
 
+      <section aria-label='Actions' className='mt-8 border-b border-peach/15 pb-8'>
+        <h2 className='font-display text-2xl font-light tracking-tightest'>Actions</h2>
+        <div className='mt-4'><ApplicationActions id={app.id} status={app.status} slotId={app.slot_id} /></div>
+      </section>
+
+      <section aria-label='Notes' className='mt-8 max-w-2xl border-b border-peach/15 pb-8'>
+        <NotesForm id={app.id} notes={app.internal_notes || ''} />
+      </section>
+
       <h2 className='mt-10 font-display text-2xl font-light tracking-tightest'>Questionnaire answers</h2>
       <dl className='mt-4 border-t border-peach/15'>
         {rows.map(([k, label]) => (
@@ -49,10 +66,18 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
         ))}
       </dl>
 
-      {app.internal_notes && (
+      {events.length > 0 && (
         <>
-          <h2 className='mt-10 font-display text-2xl font-light tracking-tightest'>Internal notes</h2>
-          <p className='mt-3 whitespace-pre-wrap text-peach/80'>{app.internal_notes}</p>
+          <h2 className='mt-10 font-display text-2xl font-light tracking-tightest'>History</h2>
+          <ul className='mt-4 border-t border-peach/15'>
+            {events.map((e) => (
+              <li key={e.id} className='flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-peach/10 py-3 text-sm'>
+                <span className='w-44 shrink-0 text-peach/60'>{formatDate(e.created_at)}</span>
+                <span className='flex-1'>{e.action}{e.detail ? ` · ${e.detail}` : ''}</span>
+                <span className='text-peach/60'>{e.actor}</span>
+              </li>
+            ))}
+          </ul>
         </>
       )}
     </AdminShell>
