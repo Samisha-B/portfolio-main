@@ -79,8 +79,8 @@ export const offer = {
     { big: 'Zero', label: 'Zero registration fee for the first three clients.' },
   ],
   womenLed: {
-    title: "Women-led business? There's something extra waiting for you.",
-    text: 'An additional exclusive benefit is available for women-led businesses. Apply to find out more.',
+    title: 'Women-led business? Tell us when you apply.',
+    text: 'Eligible women-led businesses may qualify for an additional benefit. Eligibility and details are confirmed individually after review.',
   },
   cta: 'Apply for the offer',
   secondary: 'How it works',

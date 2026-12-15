@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import SiteShell from '@/components/SiteShell';
 import PageHero from '@/components/PageHero';
+import JsonLd from '@/components/JsonLd';
 import { Fade } from '@/components/Reveal';
 import { BtnLink, TextLink } from '@/components/ui';
+import { brand } from '@/brand.config';
 import { SERVICES } from '@/lib/siteContent';
 
 export function generateStaticParams() {
@@ -12,14 +14,46 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const s = SERVICES.find((x) => x.slug === params.slug);
-  return s ? { title: s.name, description: s.quick || s.short } : {};
+  return s ? { title: s.name, description: s.quick || s.short, alternates: { canonical: `/services/${s.slug}` } } : {};
 }
 
 export default function ServicePage({ params }: { params: { slug: string } }) {
   const s = SERVICES.find((x) => x.slug === params.slug && x.live);
   if (!s) notFound();
+
+  const base = brand.siteUrl.replace(/\/$/, '');
+  const url = `${base}/services/${s.slug}`;
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: s.name,
+        description: s.quick || s.short,
+        url,
+        provider: { '@id': `${base}/#organization` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: base },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${base}/services` },
+          { '@type': 'ListItem', position: 3, name: s.name, item: url },
+        ],
+      },
+      ...(s.faqs.length > 0
+        ? [{
+            '@type': 'FAQPage',
+            mainEntity: s.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+          }]
+        : []),
+    ],
+  };
+
   return (
     <SiteShell>
+      <JsonLd data={graph} />
       <PageHero eyebrow={`Service ${s.n}`} title={s.name} intro={s.quick} />
       <section data-theme='dark' className='bg-plum px-6 pb-24 text-blush md:px-16 md:pb-40'>
         <div className='grid gap-12 border-t border-blush/15 py-14 md:grid-cols-12 md:py-20'>

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import SiteShell from '@/components/SiteShell';
 import HeroScrollTransition from '@/components/HeroScrollTransition';
 import ProcessEight from '@/components/ProcessEight';
@@ -8,6 +9,8 @@ import { FirstThreeSlots } from '@/components/FirstThreeSlots';
 import { AboutPreview, FinalCta, InsightsPreview, ServicesOverview, Why } from '@/components/home/HomeSections';
 import { Problem } from '@/components/home/ProblemSection';
 import { getSlots } from '@/lib/slotsData';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 // Slot status is read from the database and refreshed at most once a minute.
 export const revalidate = 60;

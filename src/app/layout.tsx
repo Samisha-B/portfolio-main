@@ -4,6 +4,7 @@ import './globals.css';
 import { brand } from '@/brand.config';
 import SmoothScroll from '@/components/SmoothScroll';
 import Loader from '@/components/Loader';
+import JsonLd from '@/components/JsonLd';
 
 const display = Inter_Tight({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-display' });
 const body = Inter({ subsets: ['latin'], variable: '--font-body' });
@@ -21,6 +22,33 @@ export const viewport: Viewport = { themeColor: '#211020' };
 
 const boot = `try{var d=document.documentElement;if(sessionStorage.getItem('sf-loaded')){d.classList.add('seen','is-ready')}else{d.classList.add('is-loading')}}catch(e){}`;
 
+// Facts only: no address, phone, ratings or reviews are published until they exist.
+const base = brand.siteUrl.replace(/\/$/, '');
+const sameAs = [brand.instagram, brand.linkedin].filter(Boolean);
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${base}/#organization`,
+      name: brand.name,
+      url: base,
+      description: brand.description,
+      ...(brand.email ? { email: brand.email } : {}),
+      ...(sameAs.length ? { sameAs } : {}),
+      knowsAbout: ['Brand identity', 'Website design and development', 'Business automation'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${base}/#website`,
+      url: base,
+      name: brand.name,
+      description: brand.description,
+      publisher: { '@id': `${base}/#organization` },
+    },
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang='en' suppressHydrationWarning className={`${display.variable} ${body.variable} ${serif.variable}`}>
@@ -29,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript><style>{`[data-loader]{display:none}`}</style></noscript>
       </head>
       <body>
+        <JsonLd data={graph} />
         <Loader />
         <SmoothScroll>{children}</SmoothScroll>
       </body>

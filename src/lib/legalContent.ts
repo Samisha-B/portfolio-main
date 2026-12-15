@@ -17,30 +17,31 @@ export const privacy = {
       p: [
         'When you send an enquiry we collect the details you enter: your name, business name, email address, optional phone or WhatsApp number, your website or social links if you add them, and your message.',
         'When you apply for our launch offer we will also collect information about your business and project, such as your role, industry, location, services needed, requirements, budget and timeline. If you tell us your business is women-led, we ask only for the information needed to check eligibility for any additional benefit.',
+        'If you pay a deposit, we collect the transaction reference you enter, the amount, and, if you choose to give it, the name on the paying account. We do not collect or store your card, bank or UPI login details.',
         'We collect only what we need to respond and assess a project.',
       ],
     },
     {
       h: 'How we use it',
       p: [
-        'We use your information to reply to you, review your enquiry or application, prepare a relevant next step and, if you become a client, deliver the agreed work.',
+        'We use your information to reply to you, review your enquiry or application, prepare a relevant next step, confirm your payment and, if you become a client, deliver the agreed work.',
         'We do not sell your information, and we do not use it for unrelated marketing without your agreement.',
       ],
     },
     {
       h: 'Who can see it',
       p: [
-        'Only authorised members of the Sang Froid team can access enquiry and application data.',
-        'We use service providers to run the website and send email, such as our hosting provider and email delivery provider. They process data on our behalf. When payments are introduced, card details are handled by the payment provider and are not stored by us.',
+        'Only authorised members of the Sang Froid team can access enquiry, application and payment records.',
+        'We use service providers to run the website, store data and, when email is enabled, send messages, such as our hosting, database and email delivery providers. They process data on our behalf. Payments are made from your own UPI or banking app to our account, so card and banking credentials never pass through this website.',
       ],
     },
     {
       h: 'How long we keep it',
-      p: ['We keep enquiry and application information for as long as it is needed to respond, assess your project and meet our obligations, and then delete or anonymise it.'],
+      p: ['We keep enquiry, application and payment information for as long as it is needed to respond, assess your project, meet our accounting and legal obligations, and then delete or anonymise it.'],
     },
     {
       h: 'Your choices',
-      p: ['You can ask us to see, correct or delete the information we hold about you, or to stop contacting you, by emailing us or using the contact page.'],
+      p: ['You can ask us to see, correct or delete the information we hold about you, or to stop contacting you, by emailing us or using the contact page. We may need to keep payment records where the law requires it.'],
     },
     {
       h: 'Cookies and analytics',
@@ -73,15 +74,16 @@ export const terms = {
       h: 'First-three-clients launch offer',
       p: [
         'The launch offer applies to the first three client slots, not to the first three applicants. A slot is assigned only after an application has been reviewed and accepted.',
-        'The offer includes a flat 50% discount on the agreed project fee and a waived registration fee for those three clients. Once all three slots are claimed, the offer closes and cannot be claimed by anyone else.',
-        'Additional eligibility benefits, where they apply, are confirmed to the applicant directly after review.',
+        'The offer includes a 50% discount on eligible one-time project fees and a waived registration fee for those three clients. Monthly or recurring services are not discounted automatically. Once all three slots are claimed, the offer closes and cannot be claimed by anyone else.',
+        'Women-led businesses may be eligible for an additional benefit. Eligibility and the nature of any benefit are confirmed to the applicant individually after review. They are not guaranteed, and they do not combine with the launch discount unless we confirm otherwise in writing.',
       ],
     },
     {
       h: 'Fees and payment',
       p: [
-        'Applicable fees, discounts and the final payable amount are shown before you pay. A registration or booking is confirmed only after payment has been successfully verified.',
-        'Project scope, timelines, revisions, payment milestones and third-party costs such as domains, hosting and paid plugins are agreed in writing for each project.',
+        'Applicable fees, discounts and the final payable amount are shown on your fee summary before you pay. To begin, a 50% deposit of the package total is payable. The package total is the one-time fees after any discount, plus the first month of any monthly service. The balance is payable against the project milestones agreed in writing. GST is additional where it applies.',
+        'Payment is made by UPI. A registration or booking is confirmed only after we have verified the payment in our account, and we may ask for the transaction reference to do so. We may agree different payment arrangements in writing.',
+        'Project scope, timelines, revisions and third-party costs such as domains, hosting and paid plugins are agreed in writing for each project. Whether a deposit is refundable is set out in the project agreement.',
       ],
     },
     {
