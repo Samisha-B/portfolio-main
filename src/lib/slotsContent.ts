@@ -62,8 +62,8 @@ export const slots: Slot[] = [
 export const availableCount = slots.filter((s) => s.status === 'available').length;
 export const offerOpen = availableCount > 0;
 
-// Stage 2 will add the /apply route; until then both CTAs use the working contact route.
-export const applyHref = '/contact';
+// Both offer CTAs lead to the application questionnaire.
+export const applyHref = '/apply';
 export const howItWorksHref = '#process';
 
 export const offer = {
