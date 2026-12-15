@@ -9,6 +9,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
+const SAVE_ERROR = 'Could not save your application. Please try again.';
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -33,6 +34,7 @@ export async function POST(req: Request) {
   const d = parsed.data;
 
   if (!supabaseConfigured()) {
+    console.error('apply: SUPABASE_URL or SUPABASE_SECRET_KEY is missing.');
     return NextResponse.json({ error: 'Applications are not open yet. Please try again soon.' }, { status: 503 });
   }
   const db = supabaseServer();
@@ -40,13 +42,19 @@ export async function POST(req: Request) {
   // Duplicate protection: the same email cannot submit again within ten minutes.
   const since = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
   const dup = await db.from('applications').select('id', { head: true, count: 'exact' }).eq('email', d.email).gte('created_at', since);
-  if (dup.error) return NextResponse.json({ error: 'Could not save your application. Please try again.' }, { status: 500 });
+  if (dup.error) {
+    console.error('apply: duplicate check failed:', dup.error.code, dup.error.message);
+    return NextResponse.json({ error: SAVE_ERROR }, { status: 500 });
+  }
   if ((dup.count ?? 0) > 0) {
     return NextResponse.json({ error: 'We already received an application from this email a moment ago.' }, { status: 429 });
   }
 
   const open = await db.from('slots').select('id', { head: true, count: 'exact' }).eq('status', 'available');
-  if (open.error) return NextResponse.json({ error: 'Could not save your application. Please try again.' }, { status: 500 });
+  if (open.error) {
+    console.error('apply: slot check failed:', open.error.code, open.error.message);
+    return NextResponse.json({ error: SAVE_ERROR }, { status: 500 });
+  }
   const offerOpen = (open.count ?? 0) > 0;
 
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim();
@@ -73,7 +81,8 @@ export async function POST(req: Request) {
 
   // Only report success once the database confirms the row exists.
   if (inserted.error || !inserted.data) {
-    return NextResponse.json({ error: 'Could not save your application. Please try again.' }, { status: 500 });
+    console.error('apply: insert failed:', inserted.error?.code, inserted.error?.message);
+    return NextResponse.json({ error: SAVE_ERROR }, { status: 500 });
   }
   const reference = inserted.data.id.slice(0, 8).toUpperCase();
 
