@@ -1,6 +1,6 @@
 import SiteShell from '@/components/SiteShell';
 import HeroScrollTransition from '@/components/HeroScrollTransition';
-import Approach from '@/components/Approach';
+import ProcessEight from '@/components/ProcessEight';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
 import { AboutPreview, FinalCta, InsightsPreview, ServicesOverview, Why } from '@/components/home/HomeSections';
@@ -14,7 +14,7 @@ export default function Page() {
       <ServicesOverview />
       <DepthGallery />
       <Work />
-      <Approach />
+      <ProcessEight />
       <Why />
       <AboutPreview />
       <InsightsPreview />
