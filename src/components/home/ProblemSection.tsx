@@ -38,7 +38,7 @@ function Dial({ active }: { active: number }) {
       </svg>
       <div className='absolute inset-0 flex flex-col items-center justify-center'>
         <span className='font-serif text-3xl italic leading-none text-ink'>{String(active + 1).padStart(2, '0')}</span>
-        <span className='mt-1 text-[11px] uppercase tracking-[0.18em] text-ink/70'>of {String(n).padStart(2, '0')}</span>
+        <span className='mt-1 text-[11px] font-medium uppercase tracking-[0.18em] text-ink/70'>of {String(n).padStart(2, '0')}</span>
       </div>
     </div>
   );
@@ -47,6 +47,7 @@ function Dial({ active }: { active: number }) {
 export function Problem() {
   const sec = useRef<HTMLElement>(null);
   const list = useRef<HTMLOListElement>(null);
+  const sphere = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState(false);
 
@@ -76,23 +77,39 @@ export function Problem() {
       gsap.set(el.querySelectorAll('[data-rail]'), { scaleY: 1 });
     } else {
       ctx = gsap.context(() => {
-        gsap.from(rows, { opacity: 0, y: 24, duration: 0.9, ease: 'power3.out', stagger: 0.09, scrollTrigger: { trigger: ol, start: 'top 85%', once: true } });
+        gsap.from(rows, { opacity: 0, y: 40, duration: 0.9, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: ol, start: 'top 85%', once: true } });
         gsap.fromTo('[data-rail]', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: ol, start: 'top 70%', end: 'bottom 60%', scrub: true } });
         gsap.fromTo('[data-edge]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'bottom 98%', end: 'bottom 60%', scrub: true } });
       }, el);
+    }
+
+    // Mouse parallax (+-16px) on the glossy sphere, fine pointers only.
+    let mv: ((e: PointerEvent) => void) | undefined;
+    const sp = sphere.current;
+    if (sp && !reduced() && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const xt = gsap.quickTo(sp, 'x', { duration: 1.2, ease: 'power3.out' });
+      const yt = gsap.quickTo(sp, 'y', { duration: 1.2, ease: 'power3.out' });
+      mv = (e: PointerEvent) => {
+        xt((e.clientX / window.innerWidth - 0.5) * 32);
+        yt((e.clientY / window.innerHeight - 0.5) * 32);
+      };
+      window.addEventListener('pointermove', mv);
     }
     return () => {
       seenIo.disconnect();
       rowIo.disconnect();
       ctx?.revert();
+      if (mv) window.removeEventListener('pointermove', mv);
     };
   }, []);
 
   return (
     <section ref={sec} data-seen={seen} data-theme='light' className='paper relative overflow-hidden bg-peach px-6 text-ink md:px-16' style={{ paddingTop: 'clamp(96px,12vw,160px)', paddingBottom: 'clamp(96px,12vw,160px)' }}>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(42% 48% at 100% 0%, rgba(201,166,234,0.32), transparent 70%), radial-gradient(36% 40% at 0% 100%, rgba(255,61,154,0.12), transparent 70%)' }} />
-      <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-24' style={{ background: 'linear-gradient(#14081f, rgba(20,8,31,0))' }} />
-      <Orb className='-right-[2vw] top-[16%]' size='7vw' amount={14} tone='violet' />
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(42% 48% at 100% 0%, rgb(var(--c-orchid) / 0.32), transparent 70%), radial-gradient(36% 40% at 0% 100%, rgb(var(--c-hot) / 0.12), transparent 70%)' }} />
+      <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-24' style={{ background: 'linear-gradient(var(--ink-900), transparent)' }} />
+      <div ref={sphere} aria-hidden className='pointer-events-none absolute inset-0'>
+        <Orb className='-right-[2vw] top-[16%]' size='7vw' amount={14} tone='violet' />
+      </div>
       <Orb className='left-[2vw] bottom-[20%]' size='2.6vw' amount={-20} tone='glass' depth={1.8} float={7} />
       <div className='relative mx-auto grid max-w-[1280px] gap-10 md:grid-cols-12 md:gap-x-12'>
         <div className='md:sticky md:top-28 md:col-span-4 md:self-start'>
@@ -114,10 +131,11 @@ export function Problem() {
             return (
               <li key={it.t} data-row={i} aria-current={on ? 'true' : undefined} onMouseEnter={() => setActive(i)} className='group relative border-t border-ink/15'>
                 <span aria-hidden className={`pointer-events-none absolute inset-0 border-l-2 border-hot bg-champagne transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-0'}`} />
-                <div className='relative grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 py-4 md:grid-cols-12 md:gap-x-6 md:py-6'>
-                  <span className={`font-serif text-lg italic transition-colors duration-500 md:col-span-1 ${on ? 'text-hot' : 'text-ink/60'}`}>{String(i + 1).padStart(2, '0')}</span>
-                  <h3 className={`font-display text-xl font-light leading-tight tracking-tight transition-[transform,color] duration-500 md:col-span-6 md:text-[1.75rem] ${on ? 'translate-x-2 text-ink' : 'text-ink/75'}`}>{it.t}</h3>
-                  <p className={`col-start-2 mt-1 text-sm leading-snug transition-[color,transform] duration-500 md:col-span-5 md:col-start-auto md:mt-0 ${on ? 'translate-y-0 text-ink/90' : 'translate-y-0.5 text-ink/70'}`}>{it.d}</p>
+                {/* Inactive rows sit at 60% opacity in full ink, which still clears 4.5:1 on peach. */}
+                <div className={`relative grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 py-4 transition-opacity duration-500 md:grid-cols-12 md:gap-x-6 md:py-6 ${on ? 'opacity-100' : 'opacity-60'}`}>
+                  <span className={`font-serif text-lg italic transition-colors duration-500 md:col-span-1 ${on ? 'text-hot' : 'text-ink'}`}>{String(i + 1).padStart(2, '0')}</span>
+                  <h3 className={`font-display text-xl font-light leading-tight tracking-tight text-ink transition-transform duration-500 md:col-span-6 md:text-[1.75rem] ${on ? 'translate-x-2' : ''}`}>{it.t}</h3>
+                  <p className='col-start-2 mt-1 text-sm leading-snug text-ink md:col-span-5 md:col-start-auto md:mt-0'>{it.d}</p>
                 </div>
                 <span aria-hidden className={`absolute bottom-0 left-0 h-px w-full origin-left bg-hot transition-transform duration-700 ${on ? 'scale-x-100' : 'scale-x-0'}`} />
               </li>

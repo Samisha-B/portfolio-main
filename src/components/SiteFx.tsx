@@ -8,19 +8,29 @@ const lines = (c: string) => `linear-gradient(${c} 1px, transparent 1px), linear
 const baseLine = lines('rgb(var(--c-orchid) / 0.1)');
 const spotLine = lines('rgb(var(--c-orchid) / 0.45)');
 
-// Sitewide systems (Phase 1):
+// Sitewide systems:
 //  - Grid layer: 12 column lines + a 48px graph grid on one fixed layer. The graph grid scrolls at 0.3x page speed
 //    (transform only, wrapped to the tile size so it loops seamlessly), and a 420px cursor spotlight (lerp 0.12) brightens it.
+//  - The grid dims to 40% (about 4%) while any [data-grid-dim] section (the tunnel) is on screen.
 //  - Magnetic pull (up to 8px) for every .btn outside the nav (the nav pill has its own).
 // Spotlight and parallax are off for touch, small screens and reduced motion.
 export default function SiteFx() {
+  const root = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLDivElement>(null);
   const spot = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const dims = Array.from(document.querySelectorAll('[data-grid-dim]'));
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      if (root.current) root.current.style.opacity = seen.size ? '0.4' : '1';
+    }, { threshold: 0.3 });
+    dims.forEach((d) => io.observe(d));
+
     const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (rm) return;
+    if (rm) return () => io.disconnect();
     const b = base.current;
     const s = spot.current;
     const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
@@ -47,7 +57,6 @@ export default function SiteFx() {
     gsap.ticker.add(tick);
     if (fine) window.addEventListener('pointermove', onMove);
 
-    // Magnetic buttons (event delegation).
     let hot: HTMLElement | null = null;
     const clamp = (v: number) => Math.max(-8, Math.min(8, v));
     const mag = (e: PointerEvent) => {
@@ -66,6 +75,7 @@ export default function SiteFx() {
     if (fine) window.addEventListener('pointermove', mag);
 
     return () => {
+      io.disconnect();
       gsap.ticker.remove(tick);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointermove', mag);
@@ -73,7 +83,7 @@ export default function SiteFx() {
   }, []);
 
   return (
-    <div aria-hidden className='pointer-events-none fixed inset-0 z-[30] overflow-hidden'>
+    <div ref={root} aria-hidden className='pointer-events-none fixed inset-0 z-[30] overflow-hidden transition-opacity duration-700'>
       <div ref={base} className='absolute inset-x-0 -bottom-12 -top-12' style={{ backgroundImage: baseLine, backgroundSize: `${TILE}px ${TILE}px` }} />
       <div className='absolute inset-0 hidden md:block'>
         <div className='mx-auto grid h-full max-w-[1360px] grid-cols-12 px-[clamp(20px,5vw,80px)]'>

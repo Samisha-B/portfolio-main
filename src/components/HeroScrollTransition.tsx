@@ -12,10 +12,8 @@ import { heroContent as c } from '@/lib/homeContent';
 //   - footage time follows scroll
 //   - Scene A (first headline), Scene B (headline, then paragraph one, then paragraph two) and
 //     Scene C (three lines, then the CTA) reveal in order over the footage
-// No overlay, tint, veil or container on the video. Copy is set as magazine-style editorial type on
-// one shared 12-column grid: headline in the left columns, supporting text in a narrow right column
-// introduced by a hairline and a numbered micro-label. A soft, tight shadow keeps ivory type
-// legible on bright frames. Reduced-motion visitors get a static layout.
+// The footage carries a brand tint (see HeroFilm). Copy is set as editorial type on one shared 12-column grid.
+// A soft, tight shadow keeps ivory type legible on bright frames. Reduced-motion visitors get a static layout.
 
 const inset = (t: number, r: number, b: number, l: number, rad: number) => `inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)`;
 const s = c.story;
@@ -24,7 +22,11 @@ const s = c.story;
 const grid = 'mx-auto grid h-full w-full max-w-[1280px] grid-cols-1 content-end items-end gap-6 px-6 pb-8 md:grid-cols-12 md:gap-x-8 md:px-16 md:pb-[8vh]';
 // Headline: refined editorial scale (28px to 52px), the site's own display face, light and tight.
 const H = 'font-display text-[clamp(1.75rem,3.7vw,3.25rem)] font-light leading-[1.1] tracking-[-0.03em] [text-wrap:balance]';
-const legible = '[text-shadow:0_1px_3px_rgba(25,12,24,0.5),0_6px_30px_rgba(25,12,24,0.45)]';
+const legible = '[text-shadow:0_1px_3px_rgb(var(--c-ink)/0.5),0_6px_30px_rgb(var(--c-ink)/0.45)]';
+
+// Real H1 text for search engines and assistants (visually hidden; the on-screen scenes carry the same message).
+const H1_TEXT = s.lines.join(' ');
+const H1_SENTENCE = 'Sang Froid is a creative digital studio that designs brand identities and websites for small businesses and is developing business automation.';
 
 function tok(text: string) {
   let it = false;
@@ -43,12 +45,13 @@ function tok(text: string) {
 }
 
 // `breaks` lists word indexes after which a deliberate line break is inserted on larger screens.
+// Every word keeps one baseline: only the accent word is italic serif pink, at the same size as its neighbours.
 function Line({ text, className, breaks = [] }: { text: string; className: string; breaks?: number[] }) {
   return (
     <h2 aria-label={text.replace(/\*/g, '')} className={className}>
       {tok(text).map((t, i) => (
         <span key={i}>
-          <span aria-hidden data-w className={`mr-[0.25em] inline-block last:mr-0 ${t.it ? 'font-serif text-[1.08em] font-normal italic tracking-normal text-hot' : ''}`}>{t.w}</span>
+          <span aria-hidden data-w className={`mr-[0.25em] inline-block align-baseline last:mr-0 ${t.it ? 'font-serif font-normal italic leading-none tracking-normal text-hot' : ''}`}>{t.w}</span>
           {breaks.includes(i) ? <br className='hidden md:inline' /> : null}
         </span>
       ))}
@@ -76,7 +79,7 @@ function LabelRow() {
   return (
     <div className='flex items-center justify-between gap-6'>
       <p data-hero-fade className='eyebrow'>{c.eyebrow}</p>
-      <span data-hero-fade className='flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-peach/70'>
+      <span data-hero-fade className='flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-peach/80'>
         Scroll
         <span aria-hidden className='block h-6 w-px overflow-hidden bg-peach/25'>
           <span className='scrollhint block h-full w-full bg-hot' />
@@ -91,7 +94,7 @@ function Note({ n, children, attr }: { n: string; children: React.ReactNode; att
   const p = { [attr]: '' } as Record<string, string>;
   return (
     <div {...p} className='border-t border-peach/50 pt-3'>
-      <p className='mb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-peach/80'><span className='text-hot'>{n}</span></p>
+      <p className='mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-peach/80'><span className='text-hot'>{n}</span></p>
       <p className='text-[15px] leading-[1.55] text-peach md:text-[17px]'>{children}</p>
     </div>
   );
@@ -237,7 +240,8 @@ export default function HeroScrollTransition() {
     return (
       <>
         <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='relative bg-ink px-6 pb-10 pt-24 text-peach md:px-16 md:pt-28'>
-          <h1 className='sr-only'>Sang Froid</h1>
+          <h1 className='sr-only'>{H1_TEXT}</h1>
+          <p className='sr-only'>{H1_SENTENCE}</p>
           <LabelRow />
           <div className='mt-3 h-px w-full bg-peach/20' />
           <div aria-hidden className='mt-5 select-none md:mt-6'><Wordmark /></div>
@@ -267,8 +271,9 @@ export default function HeroScrollTransition() {
 
   return (
     <section id='top' ref={root} data-theme='dark' aria-label='Introduction' className='relative flex h-[100svh] min-h-[600px] flex-col overflow-hidden bg-ink text-peach'>
-      <h1 className='sr-only'>Sang Froid</h1>
-      <div aria-hidden className='pointer-events-none absolute inset-0 z-0' style={{ backgroundImage: 'radial-gradient(55% 50% at 90% 100%, rgba(86,33,86,0.7), transparent 70%), radial-gradient(40% 40% at 4% 0%, rgba(129,46,163,0.18), transparent 70%)' }} />
+      <h1 className='sr-only'>{H1_TEXT}</h1>
+      <p className='sr-only'>{H1_SENTENCE}</p>
+      <div aria-hidden className='pointer-events-none absolute inset-0 z-0' style={{ backgroundImage: 'radial-gradient(55% 50% at 90% 100%, rgb(var(--c-glow) / 0.45), transparent 70%), radial-gradient(40% 40% at 4% 0%, rgb(var(--c-orchid) / 0.15), transparent 70%)' }} />
 
       <div data-hero-top className='relative z-0 px-6 pt-24 md:px-16 md:pt-28'>
         <LabelRow />
