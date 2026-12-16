@@ -10,7 +10,7 @@ const h2 = 'font-display text-[clamp(1.75rem,3vw,2.5rem)] font-light leading-[1.
 
 function Block({ title, children, tone = 'peach' }: { title: string; children: React.ReactNode; tone?: 'peach' | 'pearl' }) {
   return (
-    <section data-theme='light' className='sf sf-light paper relative' style={{ paddingBlock: 'clamp(72px,9vw,128px)', background: tone === 'pearl' ? 'var(--color-pearl)' : undefined }}>
+    <section data-theme='light' className='sf sf-light relative' style={{ paddingBlock: 'clamp(72px,9vw,128px)', background: tone === 'pearl' ? 'var(--color-pearl)' : undefined }}>
       <div className='sf-container grid gap-10 md:grid-cols-12'>
         <h2 className={`${h2} md:col-span-4`}>{title}</h2>
         <div className='md:col-span-7 md:col-start-6'>{children}</div>
@@ -31,6 +31,7 @@ const List = ({ items }: { items: string[] }) => (
 
 // Shared template for the service pages: answer-first hero, what is included, how it works, who it is for,
 // FAQ (matches the FAQPage schema), related concept work, and a closing call to action.
+// Light sections get the site grid automatically; the two dark bands opt in with site-grid site-grid--dark. Cards and step cells are solid.
 export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
   const words = s.name.split(' ');
   const title = `${words.slice(0, -1).join(' ')} *${words[words.length - 1]}*`;
@@ -45,7 +46,7 @@ export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
   return (
     <>
       {/* 1. Answer-first hero */}
-      <section data-theme='light' className='sf sf-light paper relative overflow-hidden px-0 pb-16 pt-40 md:pb-24 md:pt-52'>
+      <section data-theme='light' className='sf sf-light relative overflow-hidden px-0 pb-16 pt-40 md:pb-24 md:pt-52'>
         <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 55% at 0% 100%, rgb(var(--c-orchid) / .5), rgb(var(--c-hot) / .10) 45%, transparent 75%)' }} />
         <div className='sf-container relative'>
           <nav aria-label='Breadcrumb' className='text-[11px] font-medium uppercase tracking-[0.18em]'>
@@ -78,14 +79,14 @@ export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
       </Block>
 
       {/* 3. How it works: five of the homepage stages, numbered 01-05 on this page */}
-      <section data-theme='dark' className='sf sf-dark relative overflow-hidden' style={{ paddingBlock: 'clamp(72px,9vw,128px)', background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))' }}>
+      <section data-theme='dark' className='sf sf-dark site-grid site-grid--dark relative overflow-hidden' style={{ paddingBlock: 'clamp(72px,9vw,128px)', background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))' }}>
         <div className='sf-container'>
           <p className='eyebrow'>How it works</p>
           <h2 className={`${h2} mt-4 max-w-[18ch]`}>From the first brief to <span className='font-serif italic text-hot'>handover.</span></h2>
           <p className='mt-4 max-w-[62ch] text-[color:var(--text-on-dark-muted)]'>The same stages we use across our projects. Stages and deliverables are scoped to what your project needs, and the scope is agreed before work starts.</p>
-          <ol className='mt-12 grid gap-px bg-white/15 md:grid-cols-5'>
+          <ol className='mt-12 grid gap-px bg-[color:var(--purple-700)] md:grid-cols-5'>
             {stages.map((st, i) => (
-              <li key={st.n} className='bg-ink/60 p-6'>
+              <li key={st.n} className='bg-[color:var(--ink-900)] p-6'>
                 <span className='font-serif text-3xl italic text-hot'>{String(i + 1).padStart(2, '0')}</span>
                 <h3 className='mt-3 text-[11px] font-medium uppercase tracking-[0.18em]'>{st.label}</h3>
                 <p className='mt-2 font-display text-lg font-light leading-snug'>{st.title}</p>
@@ -126,7 +127,7 @@ export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
 
       {/* 6. Related concept work */}
       {related.length > 0 && (
-        <section data-theme='light' className='sf sf-light paper relative' style={{ paddingBlock: 'clamp(72px,9vw,128px)' }}>
+        <section data-theme='light' className='sf sf-light relative' style={{ paddingBlock: 'clamp(72px,9vw,128px)' }}>
           <div className='sf-container'>
             <h2 className={h2}>Related concept work</h2>
             <p className={`mt-3 max-w-[56ch] text-[15px] ${muted}`}>These are concept projects, not client work. Each shows how we would approach this kind of service.</p>
@@ -148,7 +149,7 @@ export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
       )}
 
       {/* 7. Closing call to action */}
-      <section data-theme='dark' className='sf sf-dark paper relative overflow-hidden' style={{ paddingBlock: 'clamp(72px,9vw,128px)', background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))' }}>
+      <section data-theme='dark' className='sf sf-dark site-grid site-grid--dark relative overflow-hidden' style={{ paddingBlock: 'clamp(72px,9vw,128px)', background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))' }}>
         <div className='sf-container grid gap-10 md:grid-cols-12 md:items-center'>
           <div className='md:col-span-6'>
             <h2 className='font-display text-[clamp(2rem,4.4vw,3.75rem)] font-light leading-[1] tracking-[-0.03em]'>Let&rsquo;s talk about your <span className='font-serif italic text-hot'>project.</span></h2>

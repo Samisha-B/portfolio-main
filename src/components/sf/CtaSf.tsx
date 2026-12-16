@@ -13,7 +13,7 @@ import PipelineArt from './PipelineArt';
 const marquee = 'You grow, we handle \u2022 '.repeat(5);
 
 // Closing CTA on the primary violet gradient, sized to fit one screen (min-height 100svh, content centred, clear of the floating navbar).
-// Right side (desktop): the "pipeline coming together" graphic. Mobile: a compact vertical pipeline below the buttons.
+// It carries the site grid (dark version) behind its content. Right side (desktop): the "pipeline coming together" graphic. Mobile: a compact vertical pipeline below the buttons.
 // The ghost marquee lives in the bottom padding band, so it is always below the buttons and never behind the paragraph.
 export function CtaSf() {
   const ref = useRef<HTMLElement>(null);
@@ -43,7 +43,7 @@ export function CtaSf() {
   });
 
   return (
-    <section ref={ref} id='contact' data-theme='dark' aria-label='Start a project' className='sf sf-dark relative flex min-h-[100svh] items-center overflow-hidden' style={{ background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))', paddingTop: 'clamp(96px, 14svh, 140px)', paddingBottom: 72 }}>
+    <section ref={ref} id='contact' data-theme='dark' aria-label='Start a project' className='sf sf-dark site-grid site-grid--dark relative flex min-h-[100svh] items-center overflow-hidden' style={{ background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))', paddingTop: 'clamp(96px, 14svh, 140px)', paddingBottom: 72 }}>
       <div aria-hidden className='sf-blob -right-40 top-0 bg-hot' style={{ opacity: 0.2 }} />
       <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-28' style={{ background: 'linear-gradient(var(--peach-50), transparent)' }} />
 
