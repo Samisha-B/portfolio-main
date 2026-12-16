@@ -12,6 +12,7 @@ const col = 'text-[14px] text-[color:var(--text-on-dark-muted)] transition-color
 const colHead = 'sf-label mb-5 !tracking-[0.18em]';
 
 // Footer: link columns only. The second navigation row was removed; the single sticky nav serves the whole site.
+// The wordmark wrapper has a natural height (line-height 1 plus bottom padding), so no letter is ever clipped, and it is sized to fit on one line.
 export default function Footer() {
   const ref = useRef<HTMLElement>(null);
   const hello = brand.email ? `mailto:${brand.email}` : '/contact';
@@ -42,7 +43,7 @@ export default function Footer() {
       <div data-f='inner' className='sf-container'>
         <div data-f='big' className='pb-16 md:pb-24'>
           <p className='sf-label'>Let&apos;s talk</p>
-          <a href={hello} className='group relative mt-6 inline-block font-display text-[clamp(3rem,6vw,4.5rem)] font-light leading-none tracking-[-0.03em]'>
+          <a href={hello} className='group relative mt-6 block w-fit font-display text-[clamp(3rem,6vw,4.5rem)] font-light leading-none tracking-[-0.03em]'>
             Start a project
             <span aria-hidden className='ml-3 inline-block font-serif italic text-[color:var(--pink-500)] transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:translate-x-2'>↗</span>
             <span aria-hidden className='absolute -bottom-3 left-0 h-px w-full origin-left scale-x-0 bg-[color:var(--pink-500)] transition-transform duration-700 ease-out group-hover:scale-x-100' />
@@ -61,7 +62,7 @@ export default function Footer() {
           <div data-f='col'>
             <p className={colHead}>Services</p>
             <ul className='space-y-3'>
-              {SERVICES.map((s) => <li key={s.slug}><Link href={s.live ? `/services/${s.slug}` : '/services#ai-automation'} className={col}>{s.name}{s.live ? '' : ' (in development)'}</Link></li>)}
+              {SERVICES.map((s) => <li key={s.slug}><Link href={`/services/${s.slug}`} className={col}>{s.name}{s.live ? '' : ' (in development)'}</Link></li>)}
             </ul>
           </div>
           <div data-f='col'>
@@ -82,8 +83,8 @@ export default function Footer() {
           </div>
         </div>
 
-        <div data-f='wm' className='mt-16 overflow-hidden md:mt-24' style={{ fontSize: 'min(17vw, 205px)', height: '0.76em' }}>
-          <p aria-hidden className='flex flex-wrap items-start gap-x-[0.18em] whitespace-nowrap font-display font-light leading-[0.9] tracking-[-0.04em]'>
+        <div data-f='wm' className='mt-16 overflow-hidden pb-[0.08em] md:mt-24' style={{ fontSize: 'min(13vw, 190px)', lineHeight: 1 }}>
+          <p aria-hidden className='flex flex-nowrap items-baseline gap-x-[0.18em] whitespace-nowrap font-display font-light leading-none tracking-[-0.04em]'>
             <span>{letters(first)}</span>
             <span>{letters(rest, true)}</span>
           </p>

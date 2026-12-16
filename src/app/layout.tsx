@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Inter_Tight, Instrument_Serif } from 'next/font/google';
 import './globals.css';
+import './grid.css';
 import { brand } from '@/brand.config';
 import { brandCss, palette } from '@/lib/brandTokens';
 import { isProduction } from '@/lib/seo';

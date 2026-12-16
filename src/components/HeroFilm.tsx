@@ -4,11 +4,11 @@ import { reduced } from './Reveal';
 
 type Props = { mp4: string; webm?: string; poster: string; focal?: string; focalMobile?: string; scrub?: boolean };
 
-// The hero media layer. Fills its parent (oversized slightly for depth).
+// The hero media layer. Fills its parent exactly (no oversizing, no parallax), so the footage renders at its natural size.
+// Nothing is drawn over the footage: no tint, no gradient, no grid, no grain.
 // scrub=false: autoplay, muted, looping, paused when off screen.
 // scrub=true: the parent timeline drives video.currentTime from scroll, so the video stays paused here.
-// Falls back to the poster / brand gradient when the video is missing, fails, or the visitor
-// prefers reduced motion or data saving. A brand tint (ink gradient + multiply layer) sits over the footage.
+// Falls back to the poster / brand gradient when the video is missing, fails, or the visitor prefers reduced motion or data saving.
 export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMobile = '50% 50%', scrub = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [mode, setMode] = useState<'video' | 'poster'>('video');
@@ -37,12 +37,12 @@ export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMo
   const style = {
     '--focal': focal,
     '--focal-m': focalMobile,
-    backgroundImage: `url(${poster}), radial-gradient(60% 60% at 70% 30%, rgb(var(--c-glow) / 0.38), transparent 70%), radial-gradient(50% 50% at 20% 80%, rgb(var(--c-orchid) / 0.25), transparent 70%), linear-gradient(135deg, var(--color-mid), var(--color-ink))`,
+    backgroundImage: `url(${poster}), linear-gradient(135deg, var(--color-mid), var(--color-ink))`,
     backgroundSize: 'cover',
   } as React.CSSProperties;
 
   return (
-    <div data-hero-media aria-hidden className='absolute -inset-[6%] bg-ink [background-position:var(--focal-m)] md:[background-position:var(--focal)]' style={style}>
+    <div data-hero-media aria-hidden className='absolute inset-0 bg-ink [background-position:var(--focal-m)] md:[background-position:var(--focal)]' style={style}>
       {mode === 'video' && (
         <video
           ref={ref}
@@ -61,8 +61,6 @@ export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMo
           <source src={mp4} type='video/mp4' onError={() => setMode('poster')} />
         </video>
       )}
-      <div className='pointer-events-none absolute inset-0' style={{ background: 'linear-gradient(180deg, rgb(var(--c-ink) / .55) 0%, rgb(var(--c-ink) / .15) 40%, rgb(var(--c-ink) / .85) 100%)' }} />
-      <div className='pointer-events-none absolute inset-0 mix-blend-multiply' style={{ background: 'var(--color-mid)', opacity: 0.25 }} />
     </div>
   );
 }

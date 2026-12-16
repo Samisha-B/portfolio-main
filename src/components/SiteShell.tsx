@@ -12,7 +12,8 @@ export default async function SiteShell({ children }: { children: ReactNode }) {
   const left = slots.filter((s) => s.status === 'available').length;
   return (
     <>
-      <a href='#main' className='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-peony focus:px-4 focus:py-2 focus:text-plum'>
+      {/* Hidden until a keyboard user tabs to it (focus-visible, not focus). */}
+      <a href='#main' className='sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[200] focus-visible:rounded-full focus-visible:bg-hot focus-visible:px-5 focus-visible:py-3 focus-visible:text-ink'>
         Skip to content
       </a>
       <SiteFx />
