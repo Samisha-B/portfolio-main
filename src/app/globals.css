@@ -8,17 +8,38 @@
   --lav: var(--color-dusty);
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* One heading family: the old serif accent now resolves to the same Fraunces as the display font. */
+  --font-serif: var(--font-display);
 }
 
 html { background: var(--color-ink); }
 body { @apply bg-plum font-body antialiased; color: var(--color-peach); overflow-x: clip; }
-h1, h2, h3 { font-weight: 300; letter-spacing: -0.035em; }
+
+/* Headings: Fraunces italic, weight 900, SOFT axis at maximum. Accent words keep the font of their line. */
+h1, h2, h3, h4, .font-display, .font-serif {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100;
+  letter-spacing: -0.02em;
+}
+/* Small uppercase labels that happen to be headings stay in Poppins. */
+:is(h2, h3, h4)[class*='uppercase'] {
+  font-family: var(--font-body), sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-variation-settings: normal;
+  letter-spacing: 0.18em;
+}
 ::selection { background: var(--color-orchid); color: var(--color-ink); }
 
 html.is-loading, html.is-loading body { overflow: hidden; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .seen [data-loader] { display: none; }
+
+/* The floating navbar steps away while the hero video is full screen (set by HeroScrollTransition). */
+html[data-hero-full='1'] header.fixed { transform: translateY(calc(-100% - 100px)) !important; }
 
 @keyframes navin {
   from { opacity: 0; transform: translateY(-14px); }
