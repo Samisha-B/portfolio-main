@@ -41,10 +41,10 @@ const graph = {
       alternateName: 'Sang Froid Studio',
       url: base,
       description: brand.description,
-      disambiguatingDescription: 'Sang Froid Studio is a creative digital studio for brand identity, website design and development, and business automation. It is not related to the French phrase of the same name.',
+      disambiguatingDescription: 'Sang Froid Studio is a creative digital studio for brand identity, website design and development, business automation, and performance marketing. It is not related to the French phrase of the same name.',
       ...(brand.email ? { email: brand.email, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: brand.email, availableLanguage: 'English' } } : {}),
       ...(sameAs.length ? { sameAs } : {}),
-      knowsAbout: ['Brand identity', 'Website design and development', 'Business automation'],
+      knowsAbout: ['Brand identity', 'Website design and development', 'Business automation', 'Meta Ads', 'Conversion rate optimisation', 'Search engine optimisation'],
     },
     {
       '@type': 'WebSite',

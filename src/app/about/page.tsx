@@ -139,7 +139,7 @@ export default function AboutPage() {
       <Block title='Studio details' pearl>
         <dl className='border-b sf-hair-l text-[clamp(1rem,1.2vw,1.125rem)]'>
           <div className='grid gap-1 border-t sf-hair-l py-4 sm:grid-cols-[10rem_1fr]'><dt className={`text-[11px] font-medium uppercase tracking-[0.18em] ${muted}`}>Studio</dt><dd>Sang Froid, a creative digital studio</dd></div>
-          <div className='grid gap-1 border-t sf-hair-l py-4 sm:grid-cols-[10rem_1fr]'><dt className={`text-[11px] font-medium uppercase tracking-[0.18em] ${muted}`}>What we do</dt><dd>Brand identity, website design and development, and AI and business automation</dd></div>
+          <div className='grid gap-1 border-t sf-hair-l py-4 sm:grid-cols-[10rem_1fr]'><dt className={`text-[11px] font-medium uppercase tracking-[0.18em] ${muted}`}>What we do</dt><dd>Brand identity, website design and development, AI and business automation, and performance and growth (Meta Ads, conversion optimisation and SEO)</dd></div>
           <div className='grid gap-1 border-t sf-hair-l py-4 sm:grid-cols-[10rem_1fr]'>
             <dt className={`text-[11px] font-medium uppercase tracking-[0.18em] ${muted}`}>Contact</dt>
             <dd className='space-x-4'>
