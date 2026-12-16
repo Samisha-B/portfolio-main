@@ -3,18 +3,16 @@
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { brand } from '@/brand.config';
-import { finalCta } from '@/lib/homeContent';
-import { Words } from '../Reveal';
 import { useMotion } from '../home/motionKit';
 import { SfButton } from './Button';
-import PipelineArt from './PipelineArt';
+import ReviewWall from './ReviewWall';
 
 // Seamless loop: two identical spans, the track moves -50%, and every repeat ends with the "\u2022" separator.
 const marquee = 'You grow, we handle \u2022 '.repeat(5);
 
-// Closing CTA on the primary violet gradient, sized to fit one screen (min-height 100svh, content centred, clear of the floating navbar).
-// It carries the site grid (dark version) behind its content. Right side (desktop): the "pipeline coming together" graphic. Mobile: a compact vertical pipeline below the buttons.
-// The ghost marquee lives in the bottom padding band, so it is always below the buttons and never behind the paragraph.
+// Closing CTA on the primary violet gradient with the site grid (dark version) behind it. Left about 45%: eyebrow, headline, text, buttons, chat line.
+// Right about 55%: an endless wall of Instagram-style posts (see ReviewWall for why they are concept posts, not reviews).
+// The ghost marquee lives in the bottom padding band, below the buttons and never behind the paragraph.
 export function CtaSf() {
   const ref = useRef<HTMLElement>(null);
   const hello = brand.email ? `mailto:${brand.email}` : '/contact';
@@ -23,7 +21,7 @@ export function CtaSf() {
   useMotion(ref, (el) => {
     const on = (t: string, s = 'top 80%') => ({ trigger: t, start: s, once: true });
     gsap.from('[data-cs=copy] > *', { opacity: 0, y: 24, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: on('[data-cs=copy]', 'top 90%') });
-    // Marquee at 6% opacity; scroll direction flips it. Speed is kept close to the old marquee (about 18vw per second).
+    // Marquee at 6% opacity; scroll direction flips it.
     let offScroll = () => {};
     const track = el.querySelector<HTMLElement>('[data-cs=marquee]');
     if (track) {
@@ -52,30 +50,29 @@ export function CtaSf() {
         <div data-cs='marquee' className='flex w-max whitespace-nowrap font-display text-[min(5vw,9svh)] font-light uppercase leading-none'><span>{marquee}</span><span>{marquee}</span></div>
       </div>
 
-      {/* Desktop graphic: its own box on the right, never under the text column. */}
-      <div aria-hidden className='pointer-events-none absolute right-[3vw] top-1/2 hidden h-[min(62vh,560px)] w-[min(34vw,460px)] -translate-y-1/2 md:block'>
-        <PipelineArt layout='zig' />
-      </div>
-
-      <div className='sf-container relative w-full'>
-        <div className='grid grid-cols-12'>
-          <div className='col-span-12 md:col-span-7'>
+      <div className='relative mx-auto w-full max-w-[1280px] px-[clamp(20px,8vw,150px)]'>
+        <div className='grid items-center gap-12 md:grid-cols-[45fr_55fr] md:gap-x-14'>
+          {/* Left: copy */}
+          <div>
             <p className='sf-label'>Next step</p>
-            <Words as='h2' text={finalCta.heading} className='emph mt-5 font-display text-[clamp(2.5rem,5.5vw,5rem)] font-light leading-[0.98] tracking-[-0.03em]' />
+            <h2 className='font-display mt-5 !text-[clamp(2.75rem,5vw,4.5rem)] !leading-[1.05]'>
+              <span className='block'>Be the next</span>
+              <span className='block text-hot'>success story.</span>
+            </h2>
             <div data-cs='copy' className='mt-6'>
-              <p className='sf-body max-w-[40ch] text-[color:var(--text-on-dark-muted)]'>{finalCta.text}</p>
-              <div className='mt-6 flex flex-wrap items-center gap-4'>
-                <SfButton href={finalCta.cta.href} className='sf-btn-pulse'>{finalCta.cta.label}</SfButton>
+              <p className='max-w-[520px] text-[clamp(1rem,1.4vw,1.25rem)] leading-[1.6] text-[color:var(--text-on-dark-muted)]'>Tell us about your business and what you want to achieve, and we&rsquo;ll map out the right next step.</p>
+              <div className='mt-8 flex flex-wrap items-center gap-4'>
+                <SfButton href='/contact' className='sf-btn-pulse'>Start a project</SfButton>
                 <SfButton href={hello} variant='ghost' arrow={false}>Say hello</SfButton>
               </div>
-              <p className='mt-4 text-[14px] text-[color:var(--text-on-dark-muted)]'>Prefer chat? <a href={dm} className='link-u text-peach' {...(brand.instagram ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>DM us “Let’s talk”</a></p>
+              <p className='mt-6 text-[16px] text-[color:var(--text-on-dark-muted)]'>Prefer chat? <a href={dm} className='link-u text-white' {...(brand.instagram ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>DM us “Let’s talk”</a></p>
             </div>
           </div>
-        </div>
 
-        {/* Mobile graphic: compact vertical pipeline below the buttons, no mouse parallax. */}
-        <div aria-hidden className='pointer-events-none mt-10 md:hidden'>
-          <div className='mx-auto w-[min(62vw,240px)]'><PipelineArt layout='col' /></div>
+          {/* Right: endless post wall (3 columns on desktop, 2 on small screens, below the copy) */}
+          <div className='pointer-events-none md:pointer-events-auto'>
+            <ReviewWall />
+          </div>
         </div>
       </div>
     </section>
