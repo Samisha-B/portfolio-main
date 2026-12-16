@@ -1,38 +1,62 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
 
+import { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import './sf/sf.css';
+
+// Custom cursor: 10px pink dot + 36px ring that lags (lerp 0.15). Ring grows to 64px over links/buttons,
+// and shows the label 'View' over [data-cursor=view] cards. Disabled on touch and for reduced motion.
 export default function Cursor() {
-  const ref = useRef<HTMLDivElement>(null);
+  const dot = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  const label = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const el = ref.current;
-    if (!el) return;
-    el.style.opacity = '1';
-    const x = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3' });
-    const y = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3' });
-    const move = (e: MouseEvent) => {
-      x(e.clientX);
-      y(e.clientY);
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const d = dot.current, r = ring.current, l = label.current;
+    if (!d || !r || !l) return;
+    document.documentElement.classList.add('sf-cursor');
+    gsap.set([d, r], { xPercent: -50, yPercent: -50 });
+    const pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const rp = { ...pos };
+    const move = (e: PointerEvent) => {
+      pos.x = e.clientX; pos.y = e.clientY;
+      gsap.set(d, { x: pos.x, y: pos.y });
+      d.style.opacity = '1'; r.style.opacity = '1';
     };
-    const over = (e: MouseEvent) => {
-      const hit = (e.target as HTMLElement).closest('a,button,[data-cursor]');
-      gsap.to(el, { scale: hit ? 3 : 1, duration: 0.3 });
+    const tick = () => {
+      rp.x += (pos.x - rp.x) * 0.15; rp.y += (pos.y - rp.y) * 0.15;
+      gsap.set(r, { x: rp.x, y: rp.y });
+      gsap.set(l, { x: rp.x, y: rp.y });
     };
-    window.addEventListener('mousemove', move);
-    window.addEventListener('mouseover', over);
+    const over = (e: PointerEvent) => {
+      const t = e.target as HTMLElement;
+      const card = !!t.closest('[data-cursor=view]');
+      const hit = !!t.closest('a,button,[role=button]');
+      const size = card ? 76 : hit ? 64 : 36;
+      gsap.to(r, { width: size, height: size, duration: 0.35, ease: 'power3.out' });
+      gsap.to(l, { opacity: card ? 1 : 0, duration: 0.25 });
+      r.classList.toggle('sf-ring-fill', card);
+    };
+    const leave = () => { d.style.opacity = '0'; r.style.opacity = '0'; };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerover', over);
+    document.addEventListener('pointerleave', leave);
+    gsap.ticker.add(tick);
     return () => {
-      window.removeEventListener('mousemove', move);
-      window.removeEventListener('mouseover', over);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerover', over);
+      document.removeEventListener('pointerleave', leave);
+      gsap.ticker.remove(tick);
+      document.documentElement.classList.remove('sf-cursor');
     };
   }, []);
 
   return (
-    <div
-      ref={ref}
-      aria-hidden
-      className='pointer-events-none fixed left-0 top-0 z-[90] -ml-2 -mt-2 h-4 w-4 rounded-full bg-peony opacity-0 mix-blend-difference'
-    />
+    <>
+      <div ref={ring} aria-hidden className='sf-ring' />
+      <div ref={dot} aria-hidden className='sf-dot' />
+      <div ref={label} aria-hidden className='sf-ring-label'>View</div>
+    </>
   );
 }

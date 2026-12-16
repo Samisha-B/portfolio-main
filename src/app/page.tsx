@@ -4,10 +4,14 @@ import HeroScrollTransition from '@/components/HeroScrollTransition';
 import ProcessEight from '@/components/ProcessEight';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
-import { FirstThree } from '@/components/FirstThree';
 import { ServicesOverview } from '@/components/home/HomeSections';
-import { AboutStudio, ChapterCta, JournalSection, Manifesto } from '@/components/home/Studio';
 import { Problem } from '@/components/home/ProblemSection';
+import { SfGlobals } from '@/components/sf/SfGlobals';
+import { LaunchOffer } from '@/components/sf/LaunchOffer';
+import { Approach } from '@/components/sf/Approach';
+import { AboutSf } from '@/components/sf/AboutSf';
+import { InsightsSf } from '@/components/sf/InsightsSf';
+import { CtaSf } from '@/components/sf/CtaSf';
 import { getSlots } from '@/lib/slotsData';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
@@ -19,17 +23,18 @@ export default async function Page() {
   const slots = await getSlots();
   return (
     <SiteShell>
+      <SfGlobals />
       <HeroScrollTransition />
       <Problem />
       <ServicesOverview />
       <DepthGallery />
       <Work />
       <ProcessEight />
-      <FirstThree slots={slots} />
-      <Manifesto />
-      <AboutStudio />
-      <JournalSection />
-      <ChapterCta />
+      <LaunchOffer slots={slots} />
+      <Approach />
+      <AboutSf />
+      <InsightsSf />
+      <CtaSf />
     </SiteShell>
   );
 }
