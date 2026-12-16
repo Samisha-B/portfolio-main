@@ -8,8 +8,9 @@ import { reduced } from './Reveal';
 
 // Each card sits at a fixed x/y and a starting depth (z). Scrolling pushes every card
 // toward the camera: they grow, sharpen, then sweep past the viewer.
-// The timeline, pin, scrub, easing, Z range and blur curve are unchanged. The end moment "Welcome in." is now a doorway:
-// an Enter ring button wipes a circle outward from itself and routes to /work, where the carousel opens the page.
+// The timeline, pin, scrub, easing, Z range and blur curve are unchanged. The heading now crossfades with the tiles: it fades out over the first
+// 12% of the scroll and the tiles fade in as it leaves, so tiles never sit around or behind the heading.
+// The end moment "Welcome in." is a doorway: an Enter ring button wipes a circle outward from itself and routes to /work.
 // To use real photos, add `src: '/images/your-photo.jpg'` (files go in /public/images).
 type Card = { x: number; y: number; w: number; z: number; ry: number; ratio: string; label: string; tone: string; src?: string };
 
@@ -51,10 +52,12 @@ export default function DepthGallery() {
     const maxBlur = mob ? 7 : 14;
 
     const render = (p: number) => {
+      // The heading is fully gone by 12.5% of the scroll; the tiles fade in as it leaves (crossfade).
+      const headO = clamp(1 - p * 8);
       els.forEach((c, i) => {
         const k = cards[i];
         const z = k.z + p * TRAVEL;
-        const op = lin(z, -2600, -1800) * (1 - lin(z, 250, 650));
+        const op = lin(z, -2600, -1800) * (1 - lin(z, 250, 650)) * (1 - headO);
         // blur(14px) far -> 0 in the focal zone -> blur(14px) as it passes the camera
         const blur = Math.min(maxBlur, Math.max(0, (-z - 250) / 200)) + (z > 0 ? lin(z, 0, 650) * maxBlur : 0);
         c.style.transform = `translate(-50%, -50%) translate3d(${k.x}vw, ${k.y}vh, ${z}px) rotateY(${k.ry}deg)`;
@@ -63,8 +66,8 @@ export default function DepthGallery() {
         c.style.visibility = op <= 0.01 ? 'hidden' : 'visible';
       });
       if (head) {
-        head.style.opacity = String(clamp(1 - p * 3.5));
-        head.style.transform = `scale(${1 + lin(p, 0.15, 0.3) * 0.08})`;
+        head.style.opacity = String(headO);
+        head.style.transform = `scale(${1 + lin(p, 0.02, 0.125) * 0.06})`;
       }
       // Welcome in.: scales and fades in, then holds as the doorway. The Enter ring arc draws as it arrives.
       const o = clamp((p - 0.78) * 6);
@@ -115,7 +118,7 @@ export default function DepthGallery() {
 
   return (
     <section ref={sec} data-grid-dim data-theme='dark' aria-label='A look inside our work' className='relative h-screen overflow-hidden text-peach' style={{ background: 'linear-gradient(160deg, var(--ink-800), var(--purple-700) 60%, var(--color-royal))' }}>
-      <a href='#work-doorway' className='sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-28 focus:z-50 focus:rounded-full focus:bg-hot focus:px-5 focus:py-3 focus:text-[11px] focus:font-medium focus:uppercase focus:tracking-[0.18em] focus:text-ink'>Skip animation</a>
+      <a href='#work-doorway' className='sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-4 focus-visible:top-28 focus-visible:z-50 focus-visible:rounded-full focus-visible:bg-hot focus-visible:px-5 focus-visible:py-3 focus-visible:text-[11px] focus-visible:font-medium focus-visible:uppercase focus-visible:tracking-[0.18em] focus-visible:text-ink'>Skip animation</a>
       <div aria-hidden className='absolute inset-0' style={{ perspective: '1000px' }}>
         {cards.map((k) => (
           <div key={k.label} data-card className={`absolute left-1/2 top-1/2 overflow-hidden will-change-transform ${k.tone}`} style={{ aspectRatio: k.ratio }}>

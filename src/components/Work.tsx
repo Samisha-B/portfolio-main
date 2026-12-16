@@ -8,6 +8,7 @@ import { Words, reduced } from './Reveal';
 // IMPORTANT: every entry below is a CONCEPT, not a client project.
 // Replace with real work (add `href`, `status: 'Client work'`) only when it exists.
 // This carousel now opens the /work page (the homepage links to it through the Welcome-in doorway).
+// data-no-grid: the site grid is not drawn behind this section, because the side cards are translucent and would show it through.
 const projects = [
   { name: 'Bloom Studio', industry: 'Beauty & wellness', services: 'Brand identity, website', desc: 'A calm, editorial site concept for a skincare and wellness studio.', tone: 'bg-mid text-orchid' },
   { name: 'Fresh Nest', industry: 'Home & cleaning services', services: 'Website, lead capture', desc: 'A booking-focused site concept for a home cleaning service.', tone: 'bg-orchid text-deep' },
@@ -125,7 +126,7 @@ export default function Work() {
   const p = projects[active];
 
   return (
-    <section id='work' ref={sec} data-theme='light' className='relative flex h-screen flex-col overflow-hidden bg-blush px-6 pb-8 pt-32 text-plum md:px-16 md:pb-10 md:pt-36'>
+    <section id='work' ref={sec} data-theme='light' data-no-grid className='relative flex h-screen flex-col overflow-hidden bg-blush px-6 pb-8 pt-32 text-plum md:px-16 md:pb-10 md:pt-36'>
       <div className='flex items-end justify-between gap-6'>
         <div>
           <p className='eyebrow !text-royal'>Selected work</p>
@@ -173,7 +174,7 @@ export default function Work() {
           {!manual && <a href='/contact' className='btn btn-accent !py-3'>Start a project <span aria-hidden className='arr'>→</span></a>}
         </div>
       </div>
-      <p className='mt-3 text-xs text-plum/70'>These are concept projects, not client work. Real case studies will be added as they ship.</p>
+      <p className='mt-3 text-xs text-plum/70'>These are concept projects, not client work. Real case studies will be added only with permission.</p>
     </section>
   );
 }
