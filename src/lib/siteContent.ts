@@ -100,6 +100,29 @@ export const SERVICES: Service[] = [
       { q: 'What does an AI and business automation project include?', a: 'Discovery of the workflow, then the agreed build, testing and documentation. Typical work covers enquiry routing, lead capture, reminders, scoped AI assistants and integrations between your tools. The exact scope is agreed per project before anything is built.' },
     ],
   },
+  {
+    slug: 'performance-growth',
+    n: '04',
+    name: 'Performance & Growth',
+    live: true,
+    status: 'Available',
+    short: 'Meta Ads, conversion optimisation and search visibility, planned, tracked and improved over time.',
+    quick: 'We audit your ads, website and search visibility, plan the campaigns and conversion improvements, set up tracking, and review performance against agreed measures such as CTR, CPA, ROAS and conversion rate.',
+    deliverables: [
+      'Audit of your Meta Ads account, website and search visibility',
+      'Campaign strategy and media planning',
+      'Meta Ads creatives, targeting and campaign setup',
+      'Pixel and conversion tracking, set up and verified',
+      'Conversion rate optimisation: UX architecture and conversion improvements',
+      'SEO, GEO and AEO roadmap and optimisation',
+      'Regular performance review against agreed measures',
+    ],
+    extrasTitle: 'What we track',
+    extras: ['Meta Ads: CTR, CPC, CPA and ROAS', 'Websites: conversion rate, engagement and CRO', 'Search: SEO, GEO, AEO and organic visibility'],
+    fit: 'For a business that already has a website or a social presence and wants its ads, website and search visibility measured and improved.',
+    notes: 'Scope is agreed per project. Ad spend is paid directly to the advertising platform and is separate from our fees. We do not promise specific results, rankings or return on ad spend.',
+    faqs: [],
+  },
 ];
 
 export const PACKAGES = [

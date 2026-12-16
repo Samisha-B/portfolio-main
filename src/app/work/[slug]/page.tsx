@@ -7,7 +7,7 @@ import { Fade, Words } from '@/components/Reveal';
 import { SfButton, SfTextLink } from '@/components/sf/Button';
 import { PROJECTS, PROJECT_NOTE, SERVICES } from '@/lib/siteContent';
 import { conceptTones } from '@/lib/conceptTones';
-import { relatedTags } from '@/lib/serviceExtras';
+import { relatedSlugs, relatedTags } from '@/lib/serviceExtras';
 import { breadcrumbLd, conceptWorkLd, graph, pageMetadata } from '@/lib/seo';
 
 export function generateStaticParams() {
@@ -38,7 +38,7 @@ export default function CaseStudy({ params }: { params: { slug: string } }) {
   if (!p) notFound();
   const related = PROJECTS.filter((x) => x.slug !== p.slug).slice(0, 2);
   // Every concept links to the service(s) it demonstrates.
-  const services = SERVICES.filter((s) => (relatedTags[s.slug] ?? []).some((t) => p.tags.includes(t)));
+  const services = SERVICES.filter((s) => (relatedTags[s.slug] ?? []).some((t) => p.tags.includes(t)) || (relatedSlugs[s.slug] ?? []).includes(p.slug));
   const path = `/work/${p.slug}`;
   const ld = graph(
     conceptWorkLd({ name: p.name, description: p.desc, path, about: services.map((s) => s.name) }),

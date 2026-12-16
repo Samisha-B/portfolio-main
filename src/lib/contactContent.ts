@@ -2,5 +2,5 @@
 // While it is empty, the response-time line is not shown.
 export const contactContent = {
   responseTime: '',
-  services: ['Brand identity', 'Website design & development', 'AI & business automation', 'Not sure yet'],
+  services: ['Brand identity', 'Website design & development', 'AI & business automation', 'Performance & growth (Meta Ads, CRO, SEO)', 'Not sure yet'],
 };

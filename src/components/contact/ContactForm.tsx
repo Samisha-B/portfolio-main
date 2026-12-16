@@ -15,7 +15,8 @@ export default function ContactForm({ defaultService }: { defaultService?: strin
   const [msg, setMsg] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const done = useRef<HTMLDivElement>(null);
-  const start = contactContent.services.find((s) => s.toLowerCase().startsWith((defaultService ?? '').toLowerCase()) && defaultService) ?? contactContent.services[3];
+  const notSure = contactContent.services[contactContent.services.length - 1];
+  const start = (defaultService ? contactContent.services.find((s) => s.toLowerCase().startsWith(defaultService.toLowerCase())) : undefined) ?? notSure;
 
   function validate(d: Record<string, string>): Errors {
     const e: Errors = {};

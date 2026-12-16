@@ -3,12 +3,10 @@ import { Fade, Words } from '../Reveal';
 import { SfButton, SfTextLink } from '../sf/Button';
 import { processClosing, processStages } from '@/lib/processContent';
 import { PROJECTS, type Faq, type Service } from '@/lib/siteContent';
-import { executionGroup, relatedTags } from '@/lib/serviceExtras';
-import WaitlistForm from './WaitlistForm';
+import { defaultSteps, executionGroup, processSteps, relatedSlugs, relatedTags } from '@/lib/serviceExtras';
 
 const muted = 'text-[color:var(--text-on-light-muted)]';
 const h2 = 'font-display text-[clamp(1.75rem,3vw,2.5rem)] font-light leading-[1.05] tracking-[-0.02em]';
-const steps = ['Discovery', 'Strategy', 'Execution', 'QA & Launch', 'Studio Care'];
 
 function Block({ title, children, tone = 'peach' }: { title: string; children: React.ReactNode; tone?: 'peach' | 'pearl' }) {
   return (
@@ -31,14 +29,16 @@ const List = ({ items }: { items: string[] }) => (
   </ul>
 );
 
-// Shared template for the three service pages: answer-first hero, what is included, how it works, who it is for,
-// FAQ (matches the FAQPage schema), related concept work, and a closing CTA (or waitlist while a service is in development).
+// Shared template for the service pages: answer-first hero, what is included, how it works, who it is for,
+// FAQ (matches the FAQPage schema), related concept work, and a closing call to action.
 export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
   const words = s.name.split(' ');
   const title = `${words.slice(0, -1).join(' ')} *${words[words.length - 1]}*`;
   const tags = relatedTags[s.slug] ?? [];
-  const related = PROJECTS.filter((p) => p.tags.some((t) => tags.includes(t)));
+  const slugs = relatedSlugs[s.slug] ?? [];
+  const related = PROJECTS.filter((p) => slugs.includes(p.slug) || p.tags.some((t) => tags.includes(t)));
   const group = processStages.find((x) => x.label === 'Execution')?.groups?.find((g) => g.label === executionGroup[s.slug]);
+  const steps = processSteps[s.slug] ?? defaultSteps;
   const stages = steps.map((l) => processStages.find((x) => x.label === l)).filter(Boolean) as typeof processStages;
   const lead = s.live ? s.quick : `${s.short} ${s.notes}`;
 
@@ -57,15 +57,15 @@ export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
           <Fade className='relative'>
             <p className='mt-8 max-w-[62ch] text-[clamp(1.125rem,1.5vw,1.375rem)] leading-[1.5]'>{lead}</p>
             <div className='mt-10 flex flex-wrap items-center gap-4'>
-              {s.live ? <SfButton href='/contact'>Start a project</SfButton> : <SfButton href='#waitlist'>Join the waitlist</SfButton>}
-              {s.live ? <SfTextLink href='/work'>See related work</SfTextLink> : <SfTextLink href='/services'>All services</SfTextLink>}
+              <SfButton href='/contact'>Start a project</SfButton>
+              <SfTextLink href='/work'>See related work</SfTextLink>
             </div>
           </Fade>
         </div>
       </section>
 
       {/* 2. What is included */}
-      <Block title={s.live ? 'What is included' : 'What we are preparing'} tone='pearl'>
+      <Block title='What is included' tone='pearl'>
         <Fade>
           <List items={s.deliverables} />
           {s.extras.length > 0 && (
@@ -82,7 +82,7 @@ export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
         <div className='sf-container'>
           <p className='eyebrow'>How it works</p>
           <h2 className={`${h2} mt-4 max-w-[18ch]`}>From the first brief to <span className='font-serif italic text-hot'>handover.</span></h2>
-          <p className='mt-4 max-w-[62ch] text-[color:var(--text-on-dark-muted)]'>The same five stages we use on every project. Stages and deliverables are scoped to what your project needs, and the scope is agreed before work starts.</p>
+          <p className='mt-4 max-w-[62ch] text-[color:var(--text-on-dark-muted)]'>The same stages we use across our projects. Stages and deliverables are scoped to what your project needs, and the scope is agreed before work starts.</p>
           <ol className='mt-12 grid gap-px bg-white/15 md:grid-cols-5'>
             {stages.map((st, i) => (
               <li key={st.n} className='bg-ink/60 p-6'>
@@ -147,22 +147,17 @@ export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
         </section>
       )}
 
-      {/* 7. Closing: CTA, or the waitlist while the service is in development */}
-      <section id={s.live ? undefined : 'waitlist'} data-theme={s.live ? 'dark' : 'light'} className={`sf paper relative overflow-hidden ${s.live ? 'sf-dark' : 'sf-light'}`} style={{ paddingBlock: 'clamp(72px,9vw,128px)', background: s.live ? 'linear-gradient(160deg, var(--ink-800), var(--color-royal))' : undefined }}>
+      {/* 7. Closing call to action */}
+      <section data-theme='dark' className='sf sf-dark paper relative overflow-hidden' style={{ paddingBlock: 'clamp(72px,9vw,128px)', background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))' }}>
         <div className='sf-container grid gap-10 md:grid-cols-12 md:items-center'>
           <div className='md:col-span-6'>
-            <h2 className='font-display text-[clamp(2rem,4.4vw,3.75rem)] font-light leading-[1] tracking-[-0.03em]'>
-              {s.live ? <>Let&rsquo;s talk about your <span className='font-serif italic text-hot'>project.</span></> : <>Be first to hear when it <span className='font-serif italic text-royal'>opens.</span></>}
-            </h2>
-            <p className={`mt-5 max-w-[44ch] ${s.live ? 'text-[color:var(--text-on-dark-muted)]' : muted}`}>{s.live ? `Tell us about your business and we will suggest a relevant next step. Prefer chat? ${processClosing.text}` : 'Leave your details and we will email you once automation work is defined, tested and ready to offer. We will not use your address for anything else.'}</p>
-            {s.live && (
-              <div className='mt-8 flex flex-wrap items-center gap-4'>
-                <SfButton href='/contact'>Start a project</SfButton>
-                <SfButton href='/services' variant='ghost' arrow={false}>All services</SfButton>
-              </div>
-            )}
+            <h2 className='font-display text-[clamp(2rem,4.4vw,3.75rem)] font-light leading-[1] tracking-[-0.03em]'>Let&rsquo;s talk about your <span className='font-serif italic text-hot'>project.</span></h2>
+            <p className='mt-5 max-w-[44ch] text-[color:var(--text-on-dark-muted)]'>Tell us about your business and we will suggest a relevant next step. Prefer chat? {processClosing.text}</p>
+            <div className='mt-8 flex flex-wrap items-center gap-4'>
+              <SfButton href='/contact'>Start a project</SfButton>
+              <SfButton href='/services' variant='ghost' arrow={false}>All services</SfButton>
+            </div>
           </div>
-          {!s.live && <div className='md:col-span-5 md:col-start-8'><WaitlistForm /></div>}
         </div>
       </section>
     </>

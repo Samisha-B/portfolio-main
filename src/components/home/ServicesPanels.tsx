@@ -8,17 +8,19 @@ import { SERVICES } from '@/lib/siteContent';
 import { serviceCards } from '@/lib/serviceCards';
 import { servicesIntro } from '@/lib/homeContent';
 
-// "Three ways we help": one pinned scene (about 260vh). Three cards are visible as soon as the section enters, then expand one after another as you scroll.
+// "Four ways we help": one pinned scene (about 320vh). Four cards are visible as soon as the section enters, then expand one after another as you scroll.
 // Desktop with motion: pinned + scrubbed, panels are an accessible accordion (aria-expanded, arrow keys, click scrolls to the state).
 // Mobile and reduced motion: a plain stack (cards stick one over another), everything visible.
-// All three descriptions stay in the DOM when collapsed (opacity 0 + inert, never display:none).
-const STARTS = [0.16, 0.46, 0.76]; // timeline position where each panel starts expanding
-const TARGETS = [0.28, 0.58, 0.92]; // scroll progress used when jumping to a panel
+// All descriptions stay in the DOM when collapsed (opacity 0 + inert, never display:none).
+const STARTS = [0.12, 0.34, 0.56, 0.78]; // timeline position where each panel starts expanding
+const TARGETS = [0.2, 0.44, 0.66, 0.92]; // scroll progress used when jumping to a panel
+const bounds = [0.1, 0.33, 0.55, 0.77]; // active panel thresholds while scrolling
 
 const skin = [
   { cls: 'text-peach bg-gradient-to-br from-royal to-mid', style: undefined },
   { cls: 'text-peach', style: { background: 'radial-gradient(60% 50% at 80% 90%, rgb(var(--c-hot) / 0.35), transparent 70%), linear-gradient(160deg, var(--ink-900), var(--color-royal))' } },
   { cls: 'border border-royal/30 bg-pearl text-ink', style: undefined },
+  { cls: 'text-peach', style: { background: 'radial-gradient(55% 50% at 15% 95%, rgb(var(--c-hot) / 0.30), transparent 70%), linear-gradient(160deg, var(--purple-700), var(--ink-900))' } },
 ];
 
 function VisualBrand() {
@@ -60,7 +62,23 @@ function VisualNodes() {
   );
 }
 
-const visuals = [VisualBrand, VisualWeb, VisualNodes];
+function VisualChart() {
+  const d = { strokeDasharray: 1 } as const;
+  return (
+    <svg aria-hidden viewBox='0 0 300 140' className='h-28 w-full max-w-[18rem]' fill='none' stroke='currentColor'>
+      <g strokeOpacity='0.55'>
+        <path data-draw pathLength={1} style={d} d='M20 120 H280' />
+        <rect data-draw pathLength={1} style={d} x='40' y='88' width='28' height='32' />
+        <rect data-draw pathLength={1} style={d} x='90' y='72' width='28' height='48' />
+        <rect data-draw pathLength={1} style={d} x='140' y='56' width='28' height='64' />
+        <rect data-draw pathLength={1} style={d} x='190' y='38' width='28' height='82' />
+      </g>
+      <path data-draw pathLength={1} style={d} d='M54 80 L104 62 L154 46 L204 26 L254 14' stroke='var(--color-hot)' strokeWidth='1.5' />
+    </svg>
+  );
+}
+
+const visuals = [VisualBrand, VisualWeb, VisualNodes, VisualChart];
 
 export function ServicesPanels() {
   const ref = useRef<HTMLElement>(null);
@@ -92,17 +110,17 @@ export function ServicesPanels() {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: el, start: 'top top', end: '+=260%', pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true,
-          onUpdate: (s) => { const p = s.progress; setActive(p < 0.14 ? -1 : p < 0.45 ? 0 : p < 0.75 ? 1 : 2); },
+          trigger: el, start: 'top top', end: '+=320%', pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true,
+          onUpdate: (s) => { const p = s.progress; setActive(p < bounds[0] ? -1 : p < bounds[1] ? 0 : p < bounds[2] ? 1 : p < bounds[3] ? 2 : 3); },
         },
       });
       stRef.current = tl.scrollTrigger ?? null;
       STARTS.forEach((t, i) => {
         const c = contents[i];
-        tl.fromTo(panels[i], { flexGrow: 1 }, { flexGrow: 4, duration: 0.09 }, t);
+        tl.fromTo(panels[i], { flexGrow: 1 }, { flexGrow: 4, duration: 0.08 }, t);
         tl.to(labels[i], { opacity: 0, duration: 0.04 }, t);
         if (i > 0) {
-          tl.fromTo(panels[i - 1], { flexGrow: 4 }, { flexGrow: 1, duration: 0.09 }, t);
+          tl.fromTo(panels[i - 1], { flexGrow: 4 }, { flexGrow: 1, duration: 0.08 }, t);
           tl.to(contents[i - 1], { opacity: 0, duration: 0.04 }, t);
           tl.to(labels[i - 1], { opacity: 1, duration: 0.04 }, t + 0.05);
         }
@@ -179,12 +197,12 @@ export function ServicesPanels() {
                 id={`svc-panel-${i}`}
                 data-sc
                 {...({ inert: pin && !on ? '' : undefined } as object)}
-                className={pin ? 'absolute inset-y-0 left-0 z-20 grid w-[min(54vw,780px)] grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-10 p-10' : 'relative grid gap-6'}
+                className={pin ? 'absolute inset-y-0 left-0 z-20 grid w-[min(48vw,660px)] grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-8 p-10' : 'relative grid gap-6'}
               >
                 <div>
                   <span className={`font-serif text-2xl italic md:text-4xl ${light ? 'text-pinktext' : 'text-hot'}`}>{s.n}</span>
-                  <h3 className='mt-3 font-display text-[clamp(1.75rem,2.6vw,2.5rem)] font-light leading-[1.05] tracking-tightest'>{s.name}</h3>
-                  <p className={`mt-4 max-w-sm text-base leading-snug md:text-lg ${light ? 'text-ink/80' : 'text-peach/85'}`}>{card.line}</p>
+                  <h3 className='mt-3 font-display text-[clamp(1.5rem,2.2vw,2.25rem)] font-light leading-[1.05] tracking-tightest'>{s.name}</h3>
+                  <p className={`mt-4 max-w-sm text-base leading-snug md:text-[17px] ${light ? 'text-ink/80' : 'text-peach/85'}`}>{card.line}</p>
                   <div className='mt-6'>
                     {s.live
                       ? <BtnLink href={`/services/${s.slug}`} tone={light ? 'ink' : 'dark'}>Explore<span className='sr-only'> {s.name}</span></BtnLink>

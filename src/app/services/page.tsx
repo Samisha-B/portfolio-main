@@ -8,8 +8,8 @@ import { PACKAGES, SERVICES } from '@/lib/siteContent';
 import { breadcrumbLd, graph, itemListLd, pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Brand Identity, Web Design & Automation | Sang Froid',
-  description: 'Three services that help small businesses look credible and run smoothly. See what is included.',
+  title: 'Brand, Web, Automation & Growth Services | Sang Froid',
+  description: 'Four services that help small businesses look credible, get found and run smoothly. See what is included.',
   path: '/services',
 });
 
@@ -30,7 +30,7 @@ export default function ServicesPage() {
           <p className='eyebrow !text-royal'>Services</p>
           <Words as='h1' text='Brands, websites and *practical technology.*' className='emph mt-4 max-w-[16ch] font-display text-[clamp(2.5rem,7vw,6.5rem)] font-light leading-[0.95] tracking-[-0.03em]' />
           <Fade>
-            <p className='mt-8 max-w-[62ch] text-[clamp(1.125rem,1.5vw,1.375rem)] leading-[1.5]'>Sang Froid is a creative digital studio. We offer brand identity, website design and development, and AI and business automation. Each service below explains what it includes, who it is for and how to start.</p>
+            <p className='mt-8 max-w-[62ch] text-[clamp(1.125rem,1.5vw,1.375rem)] leading-[1.5]'>Sang Froid is a creative digital studio. We offer brand identity, website design and development, AI and business automation, and performance and growth work covering Meta Ads, conversion optimisation and search visibility. Each service below explains what it includes, who it is for and how to start.</p>
           </Fade>
         </div>
       </section>
@@ -51,7 +51,7 @@ export default function ServicesPage() {
                 </ul>
                 {s.notes && <p className={`mt-6 text-sm ${muted}`}>{s.notes}</p>}
                 <div className='mt-8'>
-                  {s.live ? <SfButton href={`/services/${s.slug}`}>Explore {s.name.toLowerCase()}</SfButton> : <SfTextLink href={`/services/${s.slug}`}>Join the waitlist</SfTextLink>}
+                  {s.live ? <SfButton href={`/services/${s.slug}`}>Explore {s.name.toLowerCase()}</SfButton> : <SfTextLink href={`/services/${s.slug}`}>Read more</SfTextLink>}
                 </div>
               </Fade>
             </article>

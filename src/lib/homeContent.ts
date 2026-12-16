@@ -37,7 +37,7 @@ export const problem = {
 
 export const servicesIntro = {
   eyebrow: 'What we do',
-  heading: 'Three ways we *help.*',
+  heading: 'Four ways we *help.*',
 };
 
 export const approach = {
