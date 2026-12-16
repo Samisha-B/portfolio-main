@@ -73,13 +73,11 @@ export function Problem() {
 
     let ctx: gsap.Context | undefined;
     if (reduced()) {
-      gsap.set(el.querySelectorAll('[data-edge]'), { strokeDashoffset: 0 });
       gsap.set(el.querySelectorAll('[data-rail]'), { scaleY: 1 });
     } else {
       ctx = gsap.context(() => {
         gsap.from(rows, { opacity: 0, y: 40, duration: 0.9, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: ol, start: 'top 85%', once: true } });
         gsap.fromTo('[data-rail]', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: ol, start: 'top 70%', end: 'bottom 60%', scrub: true } });
-        gsap.fromTo('[data-edge]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'bottom 98%', end: 'bottom 60%', scrub: true } });
       }, el);
     }
 
@@ -104,7 +102,7 @@ export function Problem() {
   }, []);
 
   return (
-    <section ref={sec} data-seen={seen} data-theme='light' className='paper relative overflow-hidden bg-peach px-6 text-ink md:px-16' style={{ paddingTop: 'clamp(96px,12vw,160px)', paddingBottom: 'clamp(96px,12vw,160px)' }}>
+    <section ref={sec} data-seen={seen} data-theme='light' className='paper relative overflow-hidden bg-peach px-6 text-ink md:px-16' style={{ paddingTop: 'clamp(96px,12vw,160px)', paddingBottom: 'clamp(64px,8vw,112px)' }}>
       <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(42% 48% at 100% 0%, rgb(var(--c-orchid) / 0.32), transparent 70%), radial-gradient(36% 40% at 0% 100%, rgb(var(--c-hot) / 0.12), transparent 70%)' }} />
       <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-24' style={{ background: 'linear-gradient(var(--ink-900), transparent)' }} />
       <div ref={sphere} aria-hidden className='pointer-events-none absolute inset-0'>
@@ -143,11 +141,6 @@ export function Problem() {
           })}
         </ol>
       </div>
-
-      <svg aria-hidden viewBox='0 0 1440 64' preserveAspectRatio='none' className='pointer-events-none absolute inset-x-0 bottom-0 h-12 w-full md:h-16'>
-        <path d='M0 64V40Q720 -12 1440 40V64Z' className='fill-ink' />
-        <path data-edge d='M0 40Q720 -12 1440 40' pathLength={1} fill='none' className='stroke-orchid' strokeWidth='2' strokeDasharray='1' strokeDashoffset='1' />
-      </svg>
     </section>
   );
 }

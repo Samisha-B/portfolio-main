@@ -5,7 +5,7 @@ import ProcessEight from '@/components/ProcessEight';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
 import JsonLd from '@/components/JsonLd';
-import { ServicesRestyled } from '@/components/home/ServicesRestyled';
+import { ServicesPanels } from '@/components/home/ServicesPanels';
 import { Problem } from '@/components/home/ProblemSection';
 import { SfGlobals } from '@/components/sf/SfGlobals';
 import { LaunchOffer } from '@/components/sf/LaunchOffer';
@@ -39,7 +39,7 @@ export default async function Page() {
       <SfGlobals />
       <HeroScrollTransition />
       <Problem />
-      <ServicesRestyled />
+      <ServicesPanels />
       <DepthGallery />
       <Work />
       <ProcessEight />
