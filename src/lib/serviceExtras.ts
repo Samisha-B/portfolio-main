@@ -19,6 +19,13 @@ const extra: Record<string, Faq[]> = {
 
 export const allFaqs = (s: Service): Faq[] => [...s.faqs, ...(extra[s.slug] ?? [])];
 
+// Meta descriptions kept to about 150 characters so they are not cut off in search results.
+export const metaDescriptions: Record<string, string> = {
+  'brand-identity': 'Brand identity for small businesses: logo and variations, colours, typography, usage guidance and three pinned Instagram posts, ready to use.',
+  'website-design-development': 'Custom, responsive website design and development for small businesses: structure, build, agreed features, basic SEO, testing and handover.',
+  'ai-automation': 'AI and business automation for small businesses: enquiry routing, reminders, scoped AI assistants and tool integrations, built after discovery.',
+};
+
 // Which concept tags demonstrate each service on the Related work row.
 export const relatedTags: Record<string, string[]> = {
   'brand-identity': ['Branding'],

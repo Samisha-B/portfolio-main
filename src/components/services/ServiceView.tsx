@@ -82,6 +82,7 @@ export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
         <div className='sf-container'>
           <p className='eyebrow'>How it works</p>
           <h2 className={`${h2} mt-4 max-w-[18ch]`}>From the first brief to <span className='font-serif italic text-hot'>handover.</span></h2>
+          <p className='mt-4 max-w-[62ch] text-[color:var(--text-on-dark-muted)]'>The same five stages we use on every project. Stages and deliverables are scoped to what your project needs, and the scope is agreed before work starts.</p>
           <ol className='mt-12 grid gap-px bg-white/15 md:grid-cols-5'>
             {stages.map((st, i) => (
               <li key={st.n} className='bg-ink/60 p-6'>
