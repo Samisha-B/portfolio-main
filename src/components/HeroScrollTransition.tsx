@@ -14,13 +14,14 @@ import { heroContent as c } from '@/lib/homeContent';
 // The video is never tinted, blurred, zoomed or covered: only object-fit: cover, clipped by a clip-path that grows to nothing.
 // The navbar hides while the video is full screen (html[data-hero-full] + a rule in globals.css) and returns afterwards.
 // Reduced motion: a still frame, then the same text without movement.
+// Fonts: the wordmark carries data-primary (Fraunces); each scene headline is an H2 (Fraunces); the tagline and button are DM Sans.
 
 const s = c.story;
 const CREAM = '#FAF0E0';
 const inset = (t: number, r: number, b: number, l: number, rad: number) => `inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)`;
 
-const H = 'font-display text-[clamp(1.9rem,3.6vw,3.6rem)] leading-[1.08] [text-wrap:balance]';
-const H4 = 'font-display text-[clamp(1.6rem,3.1vw,3rem)] leading-[1.1] [text-wrap:balance]';
+const H = 'font-display leading-[1.1] [text-wrap:balance]';
+const H4 = 'font-display leading-[1.1] [text-wrap:balance]';
 // Scene position: lower left, wide margins, clear of the centre where faces and screens usually sit.
 const pos = 'absolute bottom-[clamp(56px,13svh,150px)] left-[clamp(24px,7vw,140px)] max-w-[82vw] md:max-w-[46vw]';
 
@@ -42,7 +43,7 @@ function tok(text: string) {
 }
 
 // Every word sits in its own mask (for the rise), with generous padding so the heavy italic letters are never clipped,
-// and a REAL space between words. Accent words are pink and keep the font of their line.
+// and a REAL space between words. Accent words only turn pink.
 function Phrase({ text }: { text: string }) {
   const words = tok(text);
   return (
@@ -62,8 +63,8 @@ function Phrase({ text }: { text: string }) {
 function Opening() {
   return (
     <div className='text-center'>
-      <p data-hero-fade className='font-display text-[clamp(2.75rem,8vw,9rem)] leading-[1.05]' style={{ color: CREAM }}>{c.wordmark}</p>
-      <p data-hero-fade className='mt-3 text-[clamp(11px,0.95vw,14px)] font-light tracking-[0.38em]' style={{ color: 'rgb(250 240 224 / 0.82)' }}>{c.tagline}</p>
+      <p data-hero-fade data-primary className='font-display text-[clamp(2.75rem,8vw,9rem)] leading-[1.05]' style={{ color: CREAM }}>{c.wordmark}</p>
+      <p data-hero-fade className='mt-3 text-[clamp(12px,0.95vw,14px)] tracking-[0.38em]' style={{ color: 'rgb(250 240 224 / 0.82)' }}>{c.tagline}</p>
     </div>
   );
 }
@@ -195,7 +196,7 @@ export default function HeroScrollTransition() {
             <h2 className={`${H} max-w-[46ch]`}>{s.b.replace(/\*/g, '')}</h2>
             <h2 className={`${H} max-w-[46ch]`}>{s.c.replace(/\*/g, '')}</h2>
             <div>
-              {s.lines.map((l) => <p key={l} className={H4}>{l.replace(/\*/g, '')}</p>)}
+              <h2 className={H4}>{s.lines.map((l) => <span key={l} className='block'>{l.replace(/\*/g, '')}</span>)}</h2>
               <div className='mt-6'><BtnLink tone='accent' href={s.cta.href}>{s.cta.label}</BtnLink></div>
             </div>
           </div>
@@ -225,7 +226,7 @@ export default function HeroScrollTransition() {
       </div>
 
       <div data-hero-cue aria-hidden className='pointer-events-none absolute inset-x-0 bottom-5 z-20 flex flex-col items-center gap-2'>
-        <span data-hero-fade className='text-[11px] font-medium uppercase tracking-[0.3em]' style={{ color: 'rgb(250 240 224 / 0.8)' }}>Scroll</span>
+        <span data-hero-fade className='text-[12px] font-medium uppercase' style={{ color: 'rgb(250 240 224 / 0.8)' }}>Scroll</span>
         <span data-hero-fade aria-hidden className='block h-6 w-px overflow-hidden' style={{ background: 'rgb(250 240 224 / 0.25)' }}>
           <span className='scrollhint block h-full w-full bg-hot' />
         </span>

@@ -8,13 +8,13 @@ import { NAV, SERVICES } from '@/lib/siteContent';
 import { useMotion } from './home/motionKit';
 import { SfVars } from './sf/SfVars';
 
-const link = 'inline-block text-[14px] leading-snug text-[color:var(--text-on-dark-muted)] transition-[color,transform] duration-300 ease-out hover:translate-x-1 hover:text-[color:var(--pink-500)] focus-visible:text-[color:var(--pink-500)]';
-const muted = 'text-[14px] leading-relaxed text-[color:var(--text-on-dark-muted)]';
+const link = 'inline-block text-[16px] leading-snug text-[color:var(--text-on-dark-muted)] transition-[color,transform] duration-300 ease-out hover:translate-x-1 hover:text-[color:var(--pink-500)] focus-visible:text-[color:var(--pink-500)]';
+const muted = 'text-[16px] leading-relaxed text-[color:var(--text-on-dark-muted)]';
 const rule = 'border-white/[0.12]';
 
 function Heading({ children }: { children: React.ReactNode }) {
   return (
-    <p className='mb-6 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-[color:var(--pink-500)]'>
+    <p className='mb-6 flex items-center gap-3 text-[12px] font-medium uppercase text-[color:var(--pink-500)]'>
       <span aria-hidden className='h-px w-6 bg-[color:var(--pink-500)] opacity-60' />
       {children}
     </p>
@@ -22,8 +22,8 @@ function Heading({ children }: { children: React.ReactNode }) {
 }
 
 // Footer in three parts: A) four link columns, B) the oversized wordmark, C) legal bar.
-// The wordmark is measured and scaled so the whole word always fits the container width. Each letter has padding
-// (cancelled by negative margin) so the italic serif letters are never cut off by the background-clip shine, and the
+// The wordmark is the primary font (data-primary), measured and scaled so the whole word always fits the container width. Each letter has padding
+// (cancelled by negative margin) so the italic letters are never cut off by the background-clip shine, and the
 // wrapper clips with clip-path (generous on the sides) instead of overflow:hidden, which is what cut off the FROID letters.
 export default function Footer() {
   const ref = useRef<HTMLElement>(null);
@@ -67,7 +67,7 @@ export default function Footer() {
     <span
       key={`${s}-${i}`}
       data-wl
-      className={`sf-wl inline-block ${italic ? 'font-serif italic' : ''}`}
+      className={`sf-wl inline-block ${italic ? 'italic' : ''}`}
       style={{ padding: '0.05em 0.12em 0.14em', margin: '-0.05em -0.12em -0.14em' }}
     >{ch === ' ' ? '\u00a0' : ch}</span>
   ));
@@ -117,7 +117,7 @@ export default function Footer() {
             className='w-full'
             style={{ fontSize: 'min(15vw, 240px)', lineHeight: 1.1, paddingBottom: '0.1em', clipPath: 'inset(-0.1em -0.5em -0.08em -0.5em)' }}
           >
-            <p ref={rowRef} aria-hidden className='inline-flex flex-nowrap items-baseline gap-x-[0.18em] whitespace-nowrap font-display font-light leading-none tracking-[-0.04em]'>
+            <p ref={rowRef} aria-hidden data-primary className='inline-flex flex-nowrap items-baseline gap-x-[0.18em] whitespace-nowrap font-display leading-none tracking-[-0.04em]'>
               <span>{letters(first)}</span>
               <span>{letters(rest, true)}</span>
             </p>
@@ -126,7 +126,7 @@ export default function Footer() {
         </div>
 
         {/* C. Legal bar */}
-        <div className={`relative z-10 mt-12 grid items-center gap-x-8 gap-y-5 border-t ${rule} py-6 text-[13px] text-[color:var(--text-on-dark-muted)] md:mt-16 md:grid-cols-[1fr_auto_auto]`}>
+        <div className={`relative z-10 mt-12 grid items-center gap-x-8 gap-y-5 border-t ${rule} py-6 text-[16px] text-[color:var(--text-on-dark-muted)] md:mt-16 md:grid-cols-[1fr_auto_auto]`}>
           <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
           <ul className='flex flex-wrap gap-x-6 gap-y-2 md:justify-self-end'>
             <li><Link href='/privacy' className='transition-colors duration-300 hover:text-[color:var(--pink-500)]'>Privacy</Link></li>
