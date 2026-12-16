@@ -195,8 +195,8 @@ export function ServicesPanels() {
                 <div className='mt-5'><V /></div>
                 <div className='mt-6'>
                   {s.live
-                    ? <BtnLink href={`/services/${s.slug}`} tone='dark'>Explore {s.name.toLowerCase()}</BtnLink>
-                    : <TextLink href='/services#ai-automation'>What is coming</TextLink>}
+                    ? <BtnLink href={`/services/${s.slug}`} tone={light ? 'ink' : 'dark'}>Explore {s.name.toLowerCase()}</BtnLink>
+                    : <TextLink href={`/services/${s.slug}`}>What is coming</TextLink>}
                 </div>
               </div>
             </article>

@@ -80,21 +80,25 @@ export const SERVICES: Service[] = [
     slug: 'ai-automation',
     n: '03',
     name: 'AI & Business Automation',
-    live: false,
-    status: 'In development',
-    short: 'Intelligent systems and workflows that reduce repetitive work and simplify business operations. A future offering, in development.',
-    quick: '',
+    live: true,
+    status: 'Available',
+    short: 'Intelligent systems and workflows that reduce repetitive work and simplify business operations.',
+    quick: 'We map a repeatable workflow, then build and test the automation, such as enquiry routing, reminders, follow-ups, scoped AI assistants and integrations between your business tools, and hand it over documented.',
     deliverables: [
+      'Discovery and workflow mapping',
       'Enquiry routing and lead capture',
       'Appointment reminders and booking-related workflows',
-      'Scoped support assistants for clearly defined use cases',
-      'Integrations between business tools',
+      'Scoped AI assistants and agents for clearly defined use cases',
+      'API integrations between your business tools',
+      'Testing, documentation and handover',
     ],
-    extrasTitle: '',
-    extras: [],
-    fit: '',
-    notes: 'This is not yet a ready-to-buy service. We are preparing discovery-led automation work and will describe it fully once it is defined, tested and supportable.',
-    faqs: [],
+    extrasTitle: 'Where it helps most',
+    extras: ['Answering first questions and routing enquiries to the right place', 'Follow-ups and reminders that no longer depend on manual messages', 'Connecting forms, calendars, messaging and other business tools'],
+    fit: 'For a business with a repeatable workflow that takes up time, such as enquiries, follow-ups or bookings, and wants it simplified rather than replaced.',
+    notes: 'Every automation project starts with discovery, and scope is agreed per project. We build what has been defined, tested and documented, and we do not promise specific time savings in advance.',
+    faqs: [
+      { q: 'What does an AI and business automation project include?', a: 'Discovery of the workflow, then the agreed build, testing and documentation. Typical work covers enquiry routing, lead capture, reminders, scoped AI assistants and integrations between your tools. The exact scope is agreed per project before anything is built.' },
+    ],
   },
 ];
 
@@ -102,7 +106,7 @@ export const PACKAGES = [
   { name: 'Brand Launch', fit: 'A business that needs a cohesive identity.', incl: 'Logo, colour and type system, basic guidelines, three pinned Instagram post designs.' },
   { name: 'Website Launch', fit: 'A business that needs a professional website.', incl: 'Discovery, design and development, responsive layouts, agreed forms or features, launch and handover.' },
   { name: 'Complete Digital Presence', fit: 'A business that wants identity and website work together.', incl: 'Brand Launch plus a scoped website project and relevant integrations.' },
-  { name: 'Automation Project', fit: 'A business with a repeatable workflow to improve.', incl: 'Discovery-led scope, build, testing and documentation. A future offering.' },
+  { name: 'Automation Project', fit: 'A business with a repeatable workflow to improve.', incl: 'Discovery-led scope, build, testing and documentation.' },
 ];
 
 export const PROJECT_NOTE = 'These are self-initiated concepts, not client projects. Real case studies will be added only with permission.';

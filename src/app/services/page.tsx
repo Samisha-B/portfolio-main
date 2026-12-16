@@ -30,7 +30,7 @@ export default function ServicesPage() {
           <p className='eyebrow !text-royal'>Services</p>
           <Words as='h1' text='Brands, websites and *practical technology.*' className='emph mt-4 max-w-[16ch] font-display text-[clamp(2.5rem,7vw,6.5rem)] font-light leading-[0.95] tracking-[-0.03em]' />
           <Fade>
-            <p className='mt-8 max-w-[62ch] text-[clamp(1.125rem,1.5vw,1.375rem)] leading-[1.5]'>Sang Froid is a creative digital studio. We offer brand identity and website design and development, with AI and business automation in development. Each service below explains what it includes, who it is for and how to start.</p>
+            <p className='mt-8 max-w-[62ch] text-[clamp(1.125rem,1.5vw,1.375rem)] leading-[1.5]'>Sang Froid is a creative digital studio. We offer brand identity, website design and development, and AI and business automation. Each service below explains what it includes, who it is for and how to start.</p>
           </Fade>
         </div>
       </section>

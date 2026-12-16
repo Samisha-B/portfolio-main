@@ -12,8 +12,8 @@ const extra: Record<string, Faq[]> = {
     { q: 'Can the website take bookings or sell products?', a: 'Yes, depending on scope. Functionality such as contact forms, booking, catalogues or e-commerce, and integrations such as email notifications, analytics or payment providers, is agreed during discovery and written into the project scope before design and development start.' },
   ],
   'ai-automation': [
-    { q: 'Is AI and business automation available now?', a: 'Not yet as a ready-to-buy service. We are preparing discovery-led automation work and will describe it fully once it is defined, tested and supportable. Join the waitlist and we will let you know when it opens, without any obligation to buy.' },
-    { q: 'What could business automation cover?', a: 'The areas we are preparing include enquiry routing and lead capture, appointment reminders and booking-related workflows, scoped support assistants for clearly defined use cases, and integrations between business tools. Each project would start with discovery so the workflow is understood before anything is built.' },
+    { q: 'How do you decide which tasks are worth automating?', a: 'We start with discovery: mapping the workflow, how often it repeats and where time or enquiries are lost. Tasks that are repetitive, rule-based and frequent are usually the best candidates. We only recommend building what is worth building, and we agree the scope with you first.' },
+    { q: 'What could business automation cover?', a: 'Typical areas include enquiry routing and lead capture, appointment reminders and booking-related workflows, scoped assistants for clearly defined use cases, and integrations between business tools. Each project starts with discovery so the workflow is understood before anything is built, tested and documented.' },
   ],
 };
 
