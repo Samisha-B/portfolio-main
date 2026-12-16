@@ -5,10 +5,10 @@ import ProcessEight from '@/components/ProcessEight';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
 import JsonLd from '@/components/JsonLd';
+import OfferRibbon from '@/components/offer/OfferRibbon';
 import { ServicesPanels } from '@/components/home/ServicesPanels';
 import { Problem } from '@/components/home/ProblemSection';
 import { SfGlobals } from '@/components/sf/SfGlobals';
-import { LaunchOffer } from '@/components/sf/LaunchOffer';
 import { Approach } from '@/components/sf/Approach';
 import { AboutSf } from '@/components/sf/AboutSf';
 import { InsightsSf } from '@/components/sf/InsightsSf';
@@ -31,8 +31,10 @@ const homeLd = graph(
 // Slot status is read from the database and refreshed at most once a minute.
 export const revalidate = 60;
 
+// The full offer now lives on /launch-offer; the homepage promotes it with the strip above the nav and the ribbon below.
 export default async function Page() {
   const slots = await getSlots();
+  const left = slots.filter((s) => s.status === 'available').length;
   return (
     <SiteShell>
       <JsonLd data={homeLd} />
@@ -43,7 +45,7 @@ export default async function Page() {
       <DepthGallery />
       <Work />
       <ProcessEight />
-      <LaunchOffer slots={slots} />
+      <OfferRibbon left={left} />
       <Approach />
       <AboutSf />
       <InsightsSf />

@@ -36,7 +36,8 @@ export default function Nav() {
       last = y;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-      const stack = document.elementsFromPoint(window.innerWidth / 2, 40);
+      // Sample just below the offer strip + nav so the light/dark flip reads the section under the bar.
+      const stack = document.elementsFromPoint(window.innerWidth / 2, 60);
       for (const e of stack) {
         const t = e.closest('[data-theme]') as HTMLElement | null;
         if (t) {
@@ -98,8 +99,10 @@ export default function Nav() {
 
   return (
     <>
+      {/* top sits below the offer strip: --strip-h is 40px while the strip is visible and 0px once it slides away */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color,color] duration-[400ms] ease-[cubic-bezier(.76,0,.24,1)] ${hidden && !open ? '-translate-y-full' : 'translate-y-0'} ${surface} ${dark ? 'text-peach' : 'text-[#1a0d26]'}`}
+        style={{ top: 'var(--strip-h, 40px)' }}
+        className={`fixed inset-x-0 z-50 transition-[top,transform,background-color,border-color,color] duration-[400ms] ease-[cubic-bezier(.76,0,.24,1)] ${hidden && !open ? '-translate-y-[calc(100%+40px)]' : 'translate-y-0'} ${surface} ${dark ? 'text-peach' : 'text-[#1a0d26]'}`}
       >
         <nav aria-label='Main' className={`flex items-center justify-between px-6 transition-[height] duration-300 md:px-16 ${shrunk ? 'h-16' : 'h-20'}`}>
           <Link href='/' className={`text-[13px] font-medium uppercase tracking-[0.3em] transition-colors duration-[400ms] ${hover}`}>{brand.name}</Link>
