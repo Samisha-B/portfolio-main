@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Inter_Tight, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import { brand } from '@/brand.config';
+import { brandCss, palette } from '@/lib/brandTokens';
 import SmoothScroll from '@/components/SmoothScroll';
 import Loader from '@/components/Loader';
 import JsonLd from '@/components/JsonLd';
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: brand.name, description: brand.description },
 };
 
-export const viewport: Viewport = { themeColor: '#170B1D' };
+export const viewport: Viewport = { themeColor: palette.ink };
 
 const boot = `try{var d=document.documentElement;if(sessionStorage.getItem('sf-loaded')){d.classList.add('seen','is-ready')}else{d.classList.add('is-loading')}}catch(e){}`;
 
@@ -32,6 +33,7 @@ const graph = {
       '@type': 'Organization',
       '@id': `${base}/#organization`,
       name: brand.name,
+      alternateName: 'Sang Froid Studio',
       url: base,
       description: brand.description,
       ...(brand.email ? { email: brand.email } : {}),
@@ -53,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang='en' suppressHydrationWarning className={`${display.variable} ${body.variable} ${serif.variable}`}>
       <head>
+        <style dangerouslySetInnerHTML={{ __html: brandCss }} />
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <noscript><style>{`[data-loader]{display:none}`}</style></noscript>
       </head>
