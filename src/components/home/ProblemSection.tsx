@@ -102,15 +102,18 @@ export function Problem() {
   }, []);
 
   return (
-    <section ref={sec} data-seen={seen} data-theme='light' className='paper relative overflow-hidden bg-peach px-6 text-ink md:px-16' style={{ paddingTop: 'clamp(96px,12vw,160px)', paddingBottom: 'clamp(64px,8vw,112px)' }}>
+    <section ref={sec} data-seen={seen} data-theme='light' className='paper relative overflow-hidden bg-peach px-6 text-ink md:px-16' style={{ paddingTop: 'clamp(112px,12vw,168px)', paddingBottom: 'clamp(64px,8vw,112px)' }}>
       <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(42% 48% at 100% 0%, rgb(var(--c-orchid) / 0.32), transparent 70%), radial-gradient(36% 40% at 0% 100%, rgb(var(--c-hot) / 0.12), transparent 70%)' }} />
-      <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-24' style={{ background: 'linear-gradient(var(--ink-900), transparent)' }} />
+      {/* Curved 64px divider from the dark hero above (no hard edge). */}
+      <svg aria-hidden viewBox='0 0 1440 70' preserveAspectRatio='none' className='pointer-events-none absolute inset-x-0 top-0 h-12 w-full md:h-16' style={{ fill: 'var(--ink-900)' }}>
+        <path d='M0 0 H1440 V22 Q720 80 0 22 Z' />
+      </svg>
       <div ref={sphere} aria-hidden className='pointer-events-none absolute inset-0'>
         <Orb className='-right-[2vw] top-[16%]' size='7vw' amount={14} tone='violet' />
       </div>
       <Orb className='left-[2vw] bottom-[20%]' size='2.6vw' amount={-20} tone='glass' depth={1.8} float={7} />
       <div className='relative mx-auto grid max-w-[1280px] gap-10 md:grid-cols-12 md:gap-x-12'>
-        <div className='md:sticky md:top-28 md:col-span-4 md:self-start'>
+        <div className='md:sticky md:top-32 md:col-span-4 md:self-start'>
           <p className='eyebrow !text-royal'>{problem.eyebrow}</p>
           <Words as='h2' text={problem.heading} className='emph mt-4 font-display text-[clamp(2.25rem,5vw,4.25rem)] font-light leading-[1.02] tracking-tightest' />
           <p className='mt-5 max-w-sm text-base text-ink/80 md:text-lg'>{problem.lead}</p>
@@ -129,9 +132,9 @@ export function Problem() {
             return (
               <li key={it.t} data-row={i} aria-current={on ? 'true' : undefined} onMouseEnter={() => setActive(i)} className='group relative border-t border-ink/15'>
                 <span aria-hidden className={`pointer-events-none absolute inset-0 border-l-2 border-hot bg-champagne transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-0'}`} />
-                {/* Inactive rows sit at 60% opacity in full ink, which still clears 4.5:1 on peach. */}
+                {/* Inactive rows sit at 60% opacity in full ink (about 5:1 on peach). The active numeral is violet: pink fails 4.5:1 on the active row fill. */}
                 <div className={`relative grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 py-4 transition-opacity duration-500 md:grid-cols-12 md:gap-x-6 md:py-6 ${on ? 'opacity-100' : 'opacity-60'}`}>
-                  <span className={`font-serif text-lg italic transition-colors duration-500 md:col-span-1 ${on ? 'text-hot' : 'text-ink'}`}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className={`font-serif text-lg italic transition-colors duration-500 md:col-span-1 ${on ? 'text-royal' : 'text-ink'}`}>{String(i + 1).padStart(2, '0')}</span>
                   <h3 className={`font-display text-xl font-light leading-tight tracking-tight text-ink transition-transform duration-500 md:col-span-6 md:text-[1.75rem] ${on ? 'translate-x-2' : ''}`}>{it.t}</h3>
                   <p className='col-start-2 mt-1 text-sm leading-snug text-ink md:col-span-5 md:col-start-auto md:mt-0'>{it.d}</p>
                 </div>
