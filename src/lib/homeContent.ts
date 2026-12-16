@@ -1,9 +1,10 @@
 // Homepage copy. Edit the text here; components only render it.
-// *asterisks* mark the italic accent words.
+// *asterisks* mark the pink accent words (same font as their line).
 
 export const heroContent = {
   eyebrow: 'Creative digital studio',
-  wordmark: 'SANG FROID',
+  wordmark: 'SangFroid',
+  tagline: 'you grow \u2022 we handle',
   video: {
     mp4: '/video/sangfroid-hero.mp4',
     webm: '',
@@ -11,13 +12,12 @@ export const heroContent = {
     focal: '50% 50%',
     focalMobile: '55% 50%',
   },
-  // The story told over the video, in reveal order.
+  // The story told over the video: four scenes, shown one at a time.
   story: {
     a: 'We make businesses *impossible* to ignore.',
     b: 'Good businesses deserve *better digital* experiences.',
-    p1: 'We believe every business deserves a digital presence that reflects the quality of what it does.',
-    p2: 'From the first impression to the final interaction, we bring together design, technology and intelligent systems to create experiences that work as beautifully as they look.',
-    lines: ['Creative websites.', 'Distinctive brands.', 'Intelligent automation.'],
+    c: 'Design, technology and intelligent systems, *working together.*',
+    lines: ['Creative websites.', 'Distinctive brands.', '*Intelligent automation.*'],
     cta: { label: "Let's build something", href: '/contact' },
   },
 };

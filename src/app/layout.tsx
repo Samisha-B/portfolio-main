@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Inter_Tight, Instrument_Serif } from 'next/font/google';
+import { Fraunces, Poppins } from 'next/font/google';
 import './globals.css';
 import './grid.css';
 import { brand } from '@/brand.config';
@@ -9,9 +9,10 @@ import SmoothScroll from '@/components/SmoothScroll';
 import Loader from '@/components/Loader';
 import JsonLd from '@/components/JsonLd';
 
-const display = Inter_Tight({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-display' });
-const body = Inter({ subsets: ['latin'], variable: '--font-body' });
-const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['italic', 'normal'], variable: '--font-serif' });
+// Headings and the wordmark: Fraunces italic with the SOFT axis (set to maximum in globals.css, weight 900).
+// Everything else (body, navigation, buttons, labels): Poppins. --font-serif is an alias of --font-display (see globals.css).
+const display = Fraunces({ subsets: ['latin'], style: ['italic'], axes: ['SOFT', 'opsz'], variable: '--font-display' });
+const body = Poppins({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-body' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
@@ -59,7 +60,7 @@ const graph = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang='en' suppressHydrationWarning className={`${display.variable} ${body.variable} ${serif.variable}`}>
+    <html lang='en' suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: brandCss }} />
         <script dangerouslySetInnerHTML={{ __html: boot }} />
