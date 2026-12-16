@@ -24,7 +24,10 @@
 .sf-btn:hover .arr{transform:translateX(6px)}
 .sf-btn--primary{background:var(--pink-500);color:var(--ink-900)}
 .sf-btn--primary::before{background:var(--pink-600)}
+/* Ghost buttons get a solid fill (the colour of the section they sit on) so no grid line shows through them. */
 .sf-btn--ghost{border:1px solid var(--btn-line);color:inherit}
+.sf-dark .sf-btn--ghost{background:var(--ink-900)}
+.sf-light .sf-btn--ghost{background:var(--peach-50)}
 .sf-btn--ghost::before{background:currentColor}
 .sf-dark .sf-btn--ghost:hover{color:var(--ink-900)}
 .sf-light .sf-btn--ghost:hover{color:var(--peach-50)}
@@ -35,22 +38,17 @@
 .sf-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .sf-chip--pink{background:var(--pink-500);border-color:transparent;color:var(--ink-900)}
 .sf-light .sf-chip{border-color:rgba(26,13,38,.28)}
-.sf-glass{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:20px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+/* Cards are solid: no translucent fill, no blur, no highlight layer. */
+.sf-glass{background:var(--ink-800);border:1px solid rgba(255,255,255,.14);border-radius:20px}
 .sf-card{transition:border-color .4s,box-shadow .4s;transform-style:preserve-3d;will-change:transform}
 .sf-card:hover{border-color:rgba(255,61,154,.7)}
-.sf-hl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.12),transparent 70%)}
-.sf-tilt:hover .sf-hl{opacity:1}
 
 .sf-blob{position:absolute;width:600px;height:600px;border-radius:50%;filter:blur(120px);opacity:.38;pointer-events:none;animation:sfdrift 20s ease-in-out infinite alternate}
-.sf-gridlines{background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:64px 64px}
-/* .sf-blueprint used to draw a 24px grid inside cards, which doubled the site grid. It now draws a soft glow instead (no lines). */
-.sf-blueprint{background-image:radial-gradient(60% 55% at 72% 18%,rgb(var(--c-glow)/.38),transparent 72%),radial-gradient(45% 45% at 8% 100%,rgb(var(--c-hot)/.12),transparent 70%)}
 .sf-shimmer{background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,61,154,.35),rgba(255,255,255,.08));background-size:200% 100%;animation:sfshimmer 2.2s linear infinite}
 .sf-glow-pulse{animation:sfglow 2.5s ease-in-out infinite}
 .sf-btn-pulse{animation:sfglow 2.5s ease-in-out infinite}
 .sf-float{animation:sffloat 6s ease-in-out infinite}
 .sf-spin{animation:sfspin 40s linear infinite}
-.sf-grain{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:.04;background-image:url('data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.8%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E')}
 .sf-wl{background:linear-gradient(100deg,#f6ecff 38%,var(--pink-500) 50%,#f6ecff 62%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
 
 .sf-dot{position:fixed;left:0;top:0;z-index:300;width:10px;height:10px;border-radius:50%;background:var(--pink-500);pointer-events:none;opacity:0}

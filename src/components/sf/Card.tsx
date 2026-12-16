@@ -5,8 +5,9 @@ import { gsap } from 'gsap';
 
 type Props = { children: React.ReactNode; className?: string; mode?: 'tilt' | 'scale'; viewCursor?: boolean };
 
-// Interactive card. tilt: lifts 8px and rotates up to 6deg toward the cursor (perspective 1000px) with a moving radial highlight.
+// Interactive card. tilt: lifts 8px and rotates up to 6deg toward the cursor (perspective 1000px).
 // scale: grows to 1.02. Both are skipped on touch devices and for reduced motion. viewCursor shows the custom cursor label 'View'.
+// Nothing is drawn over the card's content (the old cursor highlight layer was removed).
 export function SfCard({ children, className = '', mode = 'tilt', viewCursor = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -17,8 +18,6 @@ export function SfCard({ children, className = '', mode = 'tilt', viewCursor = f
       const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
-      el.style.setProperty('--mx', `${(px + 0.5) * 100}%`);
-      el.style.setProperty('--my', `${(py + 0.5) * 100}%`);
       if (mode === 'tilt') gsap.to(el, { rotateY: px * 12, rotateX: -py * 12, y: -8, transformPerspective: 1000, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
     };
     const enter = () => { if (mode === 'scale') gsap.to(el, { scale: 1.02, duration: 0.5, ease: 'power3.out' }); };
@@ -31,7 +30,6 @@ export function SfCard({ children, className = '', mode = 'tilt', viewCursor = f
   return (
     <div ref={ref} data-cursor={viewCursor ? 'view' : undefined} className={`sf-card sf-tilt relative ${className}`}>
       {children}
-      <span aria-hidden className='sf-hl' />
     </div>
   );
 }

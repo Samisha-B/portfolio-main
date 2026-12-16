@@ -1,15 +1,37 @@
-/* One even grid for the whole site: a single 64px square grid, 1px lines at about 7%, drawn BEHIND content (z -1 inside an isolated section).
-   It is applied only to plain bright sections. Add data-no-grid to any light section that must not show it.
-   Dark sections (hero, tunnel, process, CTA, footer), videos, images, cards and placeholders never get it. */
+/* THE site grid. One layer, one size: even 32px x 32px squares with 1px lines, static (no parallax, spotlight or animation).
+   Light version: rgba(33,16,32,0.06). Dark version: rgba(250,240,224,0.05).
+   It is drawn BEHIND the content of a plain section (z-index -1 inside an isolated section), never as an overlay.
+
+   Where it is used:
+   - every light section automatically (section[data-theme='light']), unless the section has data-no-grid;
+   - any other section that opts in with  class='site-grid'  (light) or  class='site-grid site-grid--dark'  (dark).
+   Where it must never show: the hero and its video, the "Step inside the work" tunnel, the navbar, the offer strip, buttons, cards, image frames and the footer.
+   Those have no .site-grid and are not light sections, or have solid backgrounds, so nothing can show through. */
 html { scroll-padding-top: 112px; }
 
-section[data-theme='light']:not([data-no-grid]) { position: relative; isolation: isolate; }
+.site-grid,
+section[data-theme='light']:not([data-no-grid]) {
+  position: relative;
+  isolation: isolate;
+  --site-grid-line: rgba(33, 16, 32, 0.06);
+}
+.site-grid--dark { --site-grid-line: rgba(250, 240, 224, 0.05); }
+
+.site-grid::before,
 section[data-theme='light']:not([data-no-grid])::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: linear-gradient(rgb(var(--c-royal) / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--c-royal) / 0.07) 1px, transparent 1px);
-  background-size: 64px 64px;
+  background-image: linear-gradient(var(--site-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--site-grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
+
+/* The old paper and film-grain textures drew a second layer over sections (above any card that was not positioned). They are switched off. */
+.paper::before, .grain::after { content: none !important; display: none !important; }
+
+/* Solid backgrounds, so the grid can never show through. */
+[class*='bg-pearl/'] { background-color: rgb(var(--c-pearl)) !important; }
+.btn-dark { --bg: var(--color-ink); }
+.btn-light, .btn-ink { --bg: rgb(var(--c-pearl)); }

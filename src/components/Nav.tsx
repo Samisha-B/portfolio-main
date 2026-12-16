@@ -9,8 +9,8 @@ import { NAV } from '@/lib/siteContent';
 
 const menu = [{ label: 'Home', href: '/' }, ...NAV];
 
-// A floating glass card: inset 16px from the sides, 12px below the offer strip, max 1360px wide, 60px tall, 16px radius.
-// One glass style (blur 18px, 1px translucent border, soft shadow) that only swaps tint between dark and light sections.
+// A floating card: inset 16px from the sides, 12px below the offer strip, max 1360px wide, 60px tall, 16px radius.
+// It has a SOLID background (ink on dark sections, pearl on light ones), so the site grid never shows through it.
 // It hides when scrolling down, returns when scrolling up, and the page has scroll-padding so headings never sit under it.
 export default function Nav() {
   const pathname = usePathname();
@@ -91,7 +91,7 @@ export default function Nav() {
   const hover = dark ? 'hover:text-hot' : 'hover:text-royal';
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
   const glass: React.CSSProperties = {
-    background: dark ? 'rgb(var(--c-ink) / 0.55)' : 'rgb(255 255 255 / 0.55)',
+    background: dark ? 'rgb(var(--c-ink))' : 'rgb(var(--c-pearl))',
     borderColor: dark ? 'rgb(255 255 255 / 0.14)' : 'rgb(var(--c-ink) / 0.10)',
     boxShadow: '0 12px 40px -14px rgb(var(--c-ink) / 0.45)',
   };
@@ -103,7 +103,7 @@ export default function Nav() {
         style={{ top: 'calc(var(--strip-h, 40px) + 12px)' }}
         className={`fixed inset-x-4 z-50 mx-auto max-w-[1360px] transition-[top,transform,color] duration-[400ms] ease-[cubic-bezier(.76,0,.24,1)] ${hidden && !open ? '-translate-y-[calc(100%+80px)]' : 'translate-y-0'} ${dark ? 'text-peach' : 'text-ink'}`}
       >
-        <div className='relative overflow-hidden rounded-2xl border backdrop-blur-[18px] transition-[background-color,border-color] duration-[400ms]' style={{ ...glass, WebkitBackdropFilter: 'blur(18px)' }}>
+        <div className='relative overflow-hidden rounded-2xl border transition-[background-color,border-color] duration-[400ms]' style={glass}>
           <nav aria-label='Main' className='flex h-[60px] items-center justify-between px-5 md:px-8'>
             <Link href='/' className={`text-[13px] font-medium uppercase tracking-[0.3em] transition-colors duration-[400ms] ${hover}`}>{brand.name}</Link>
             <ul className='hidden gap-10 md:flex'>
