@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
+import gsap from 'gsap';
 import { brand } from '@/brand.config';
 import { NAV } from '@/lib/siteContent';
 
@@ -11,9 +12,12 @@ const menu = [{ label: 'Home', href: '/' }, ...NAV];
 export default function Nav() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [shrunk, setShrunk] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLSpanElement>(null);
+  const cta = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     setOpen(false);
@@ -26,9 +30,12 @@ export default function Nav() {
       raf = 0;
       const y = window.scrollY;
       setScrolled(y > 40);
+      setShrunk(y > 80); // nav height 80px -> 64px
       if (y > last + 4 && y > 240) setHidden(true);
       else if (y < last - 4) setHidden(false);
       last = y;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
       const stack = document.elementsFromPoint(window.innerWidth / 2, 40);
       for (const e of stack) {
         const t = e.closest('[data-theme]') as HTMLElement | null;
@@ -49,6 +56,25 @@ export default function Nav() {
     };
   }, [pathname]);
 
+  // Magnetic pull (up to 8px) on the Start a project pill, fine pointers only.
+  useEffect(() => {
+    const el = cta.current;
+    if (!el) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const xt = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
+    const yt = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+    const cl = (v: number) => Math.max(-8, Math.min(8, v));
+    const mv = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      xt(cl((e.clientX - (r.left + r.width / 2)) * 0.25));
+      yt(cl((e.clientY - (r.top + r.height / 2)) * 0.3));
+    };
+    const lv = () => { xt(0); yt(0); };
+    el.addEventListener('pointermove', mv);
+    el.addEventListener('pointerleave', lv);
+    return () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerleave', lv); };
+  }, []);
+
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     const esc = (e: KeyboardEvent) => {
@@ -62,21 +88,25 @@ export default function Nav() {
   }, [open]);
 
   const dark = theme === 'dark' || open;
-  const bg = scrolled && !open ? (theme === 'dark' ? 'bg-ink/90 py-4 backdrop-blur-sm' : 'bg-peach/90 py-4 backdrop-blur-sm') : 'py-7';
+  const surface = scrolled && !open
+    ? theme === 'dark'
+      ? 'border-b border-white/[0.08] bg-[rgba(20,8,31,.72)] backdrop-blur-[16px]'
+      : 'border-b border-[rgba(26,13,38,.1)] bg-[rgba(253,241,238,.82)] backdrop-blur-[16px]'
+    : 'border-b border-transparent';
   const hover = dark ? 'hover:text-hot' : 'hover:text-violet';
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,padding,color] duration-700 ease-[cubic-bezier(.76,0,.24,1)] ${hidden && !open ? '-translate-y-full' : 'translate-y-0'} ${bg} ${dark ? 'text-peach' : 'text-ink'}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color,color] duration-[400ms] ease-[cubic-bezier(.76,0,.24,1)] ${hidden && !open ? '-translate-y-full' : 'translate-y-0'} ${surface} ${dark ? 'text-peach' : 'text-[#1a0d26]'}`}
       >
-        <nav aria-label='Main' className='flex items-center justify-between px-6 md:px-16'>
-          <Link href='/' className={`text-sm font-medium uppercase tracking-[0.32em] transition-colors duration-500 ${hover}`}>{brand.name}</Link>
+        <nav aria-label='Main' className={`flex items-center justify-between px-6 transition-[height] duration-300 md:px-16 ${shrunk ? 'h-16' : 'h-20'}`}>
+          <Link href='/' className={`text-[13px] font-medium uppercase tracking-[0.3em] transition-colors duration-[400ms] ${hover}`}>{brand.name}</Link>
           <ul className='hidden gap-12 md:flex'>
             {NAV.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className={`group relative text-[11px] uppercase tracking-[0.25em] transition-colors duration-500 ${hover}`} aria-current={isActive(l.href) ? 'page' : undefined}>
+                <Link href={l.href} className={`group relative text-[11px] uppercase tracking-[0.18em] transition-colors duration-[400ms] ${hover}`} aria-current={isActive(l.href) ? 'page' : undefined}>
                   {l.label}
                   <span className={`absolute -bottom-1.5 left-0 h-px w-full origin-left bg-current transition-transform duration-700 ease-[cubic-bezier(.76,0,.24,1)] ${isActive(l.href) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
                 </Link>
@@ -84,14 +114,17 @@ export default function Nav() {
             ))}
           </ul>
           <div className='flex items-center gap-4'>
-            <Link href='/contact' className='btn btn-accent !px-5 !py-3 hidden md:inline-flex'>
+            <Link ref={cta} href='/contact' className='btn btn-accent !px-6 !py-3 hidden md:inline-flex'>
               Start a project <span aria-hidden className='arr'>→</span>
             </Link>
-            <button className={`text-[11px] uppercase tracking-[0.25em] transition-colors duration-500 md:hidden ${hover}`} aria-expanded={open} aria-controls='mobile-menu' onClick={() => setOpen(!open)}>
+            <button className={`min-h-[44px] text-[11px] uppercase tracking-[0.18em] transition-colors duration-[400ms] md:hidden ${hover}`} aria-expanded={open} aria-controls='mobile-menu' onClick={() => setOpen(!open)}>
               {open ? 'Close' : 'Menu'}
             </button>
           </div>
         </nav>
+        <span aria-hidden className={`absolute inset-x-0 bottom-0 h-[2px] transition-colors duration-[400ms] ${dark ? 'bg-transparent' : 'bg-royal'}`}>
+          <span ref={bar} className='block h-full origin-left scale-x-0 bg-hot' />
+        </span>
       </header>
 
       <AnimatePresence>

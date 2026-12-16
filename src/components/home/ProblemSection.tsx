@@ -29,7 +29,7 @@ function Dial({ active }: { active: number }) {
             strokeLinecap='butt'
             strokeDasharray={`${seg - 3} ${100 - seg + 3}`}
             strokeDashoffset={-i * seg}
-            className={`transition-[stroke] duration-700 ${i === active ? 'stroke-hot' : 'stroke-ink/15'}`}
+            className={`transition-[stroke] duration-700 ${i === active ? 'stroke-hot' : 'stroke-ink/20'}`}
           />
         ))}
         <g style={{ transform: `rotate(${deg + 90}deg)`, transformOrigin: '70px 70px', transition: 'transform 0.8s cubic-bezier(0.76,0,0.24,1)' }}>
@@ -38,7 +38,7 @@ function Dial({ active }: { active: number }) {
       </svg>
       <div className='absolute inset-0 flex flex-col items-center justify-center'>
         <span className='font-serif text-3xl italic leading-none text-ink'>{String(active + 1).padStart(2, '0')}</span>
-        <span className='mt-1 text-[10px] uppercase tracking-[0.22em] text-ink/50'>of {String(n).padStart(2, '0')}</span>
+        <span className='mt-1 text-[11px] uppercase tracking-[0.18em] text-ink/70'>of {String(n).padStart(2, '0')}</span>
       </div>
     </div>
   );
@@ -89,34 +89,35 @@ export function Problem() {
   }, []);
 
   return (
-    <section ref={sec} data-seen={seen} data-theme='light' className='paper relative overflow-hidden bg-peach px-6 pb-24 pt-14 text-ink md:px-16 md:pb-28 md:pt-20'>
-      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(42% 48% at 100% 0%, rgba(185,138,213,0.32), transparent 70%), radial-gradient(36% 40% at 0% 100%, rgba(213,139,170,0.2), transparent 70%)' }} />
+    <section ref={sec} data-seen={seen} data-theme='light' className='paper relative overflow-hidden bg-peach px-6 text-ink md:px-16' style={{ paddingTop: 'clamp(96px,12vw,160px)', paddingBottom: 'clamp(96px,12vw,160px)' }}>
+      <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(42% 48% at 100% 0%, rgba(201,166,234,0.32), transparent 70%), radial-gradient(36% 40% at 0% 100%, rgba(255,61,154,0.12), transparent 70%)' }} />
+      <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-24' style={{ background: 'linear-gradient(#14081f, rgba(20,8,31,0))' }} />
       <Orb className='-right-[2vw] top-[16%]' size='7vw' amount={14} tone='violet' />
       <Orb className='left-[2vw] bottom-[20%]' size='2.6vw' amount={-20} tone='glass' depth={1.8} float={7} />
       <div className='relative mx-auto grid max-w-[1280px] gap-10 md:grid-cols-12 md:gap-x-12'>
-        <div className='md:sticky md:top-28 md:col-span-5 md:self-start'>
+        <div className='md:sticky md:top-28 md:col-span-4 md:self-start'>
           <p className='eyebrow !text-royal'>{problem.eyebrow}</p>
-          <Words as='h2' text={problem.heading} className='emph mt-4 font-display text-[clamp(2.25rem,5vw,4.25rem)] font-light leading-[1.02] tracking-tightest [&_.italic]:text-hot' />
-          <p className='mt-5 max-w-sm text-base text-ink/70 md:text-lg'>{problem.lead}</p>
+          <Words as='h2' text={problem.heading} className='emph mt-4 font-display text-[clamp(2.25rem,5vw,4.25rem)] font-light leading-[1.02] tracking-tightest' />
+          <p className='mt-5 max-w-sm text-base text-ink/80 md:text-lg'>{problem.lead}</p>
           <div className='mt-7 flex items-center gap-8'>
             <Dial active={active} />
             <BtnLink tone='accent' href={problem.cta.href}>{problem.cta.label}</BtnLink>
           </div>
         </div>
 
-        <ol ref={list} className='relative border-b border-ink/15 pl-5 md:col-span-7 md:pl-8'>
+        <ol ref={list} className='relative border-b border-ink/15 pl-5 md:col-span-8 md:pl-8'>
           <span aria-hidden className='absolute left-0 top-0 h-full w-px bg-ink/10'>
             <span data-rail className='absolute inset-0 origin-top bg-hot' />
           </span>
           {items.map((it, i) => {
             const on = i === active;
             return (
-              <li key={it.t} data-row={i} onMouseEnter={() => setActive(i)} className='group relative border-t border-ink/15'>
-                <span aria-hidden className={`pointer-events-none absolute inset-0 bg-orchid/25 transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-0'}`} />
-                <div className='relative grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 py-4 md:grid-cols-12 md:gap-x-6 md:py-5'>
-                  <span className={`font-serif text-lg italic transition-colors duration-500 md:col-span-1 ${on ? 'text-hot' : 'text-ink/40'}`}>{String(i + 1).padStart(2, '0')}</span>
-                  <h3 className={`font-display text-xl font-light leading-tight tracking-tight transition-[transform,color] duration-500 md:col-span-6 md:text-[1.65rem] ${on ? 'translate-x-2 text-ink' : 'text-ink/75'}`}>{it.t}</h3>
-                  <p className={`col-start-2 mt-1 text-sm leading-snug transition-[color,transform] duration-500 md:col-span-5 md:col-start-auto md:mt-0 ${on ? 'translate-y-0 text-ink/85' : 'translate-y-0.5 text-ink/50'}`}>{it.d}</p>
+              <li key={it.t} data-row={i} aria-current={on ? 'true' : undefined} onMouseEnter={() => setActive(i)} className='group relative border-t border-ink/15'>
+                <span aria-hidden className={`pointer-events-none absolute inset-0 border-l-2 border-hot bg-champagne transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-0'}`} />
+                <div className='relative grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 py-4 md:grid-cols-12 md:gap-x-6 md:py-6'>
+                  <span className={`font-serif text-lg italic transition-colors duration-500 md:col-span-1 ${on ? 'text-hot' : 'text-ink/60'}`}>{String(i + 1).padStart(2, '0')}</span>
+                  <h3 className={`font-display text-xl font-light leading-tight tracking-tight transition-[transform,color] duration-500 md:col-span-6 md:text-[1.75rem] ${on ? 'translate-x-2 text-ink' : 'text-ink/75'}`}>{it.t}</h3>
+                  <p className={`col-start-2 mt-1 text-sm leading-snug transition-[color,transform] duration-500 md:col-span-5 md:col-start-auto md:mt-0 ${on ? 'translate-y-0 text-ink/90' : 'translate-y-0.5 text-ink/70'}`}>{it.d}</p>
                 </div>
                 <span aria-hidden className={`absolute bottom-0 left-0 h-px w-full origin-left bg-hot transition-transform duration-700 ${on ? 'scale-x-100' : 'scale-x-0'}`} />
               </li>

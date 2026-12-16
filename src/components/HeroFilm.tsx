@@ -8,7 +8,8 @@ type Props = { mp4: string; webm?: string; poster: string; focal?: string; focal
 // scrub=false: autoplay, muted, looping, paused when off screen.
 // scrub=true: the parent timeline drives video.currentTime from scroll, so the video stays paused here.
 // Falls back to the poster / brand gradient when the video is missing, fails, or the visitor
-// prefers reduced motion or data saving. No controls, overlays or filters are ever drawn on top.
+// prefers reduced motion or data saving. A brand tint (aubergine gradient + multiply layer) sits over the footage
+// so it stays readable and inside the palette.
 export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMobile = '50% 50%', scrub = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [mode, setMode] = useState<'video' | 'poster'>('video');
@@ -37,7 +38,7 @@ export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMo
   const style = {
     '--focal': focal,
     '--focal-m': focalMobile,
-    backgroundImage: `url(${poster}), radial-gradient(60% 60% at 70% 30%, rgba(141,75,232,0.38), transparent 70%), radial-gradient(50% 50% at 20% 80%, rgba(199,165,232,0.25), transparent 70%), linear-gradient(135deg, #421966, #170B1D)`,
+    backgroundImage: `url(${poster}), radial-gradient(60% 60% at 70% 30%, rgba(107,47,192,0.38), transparent 70%), radial-gradient(50% 50% at 20% 80%, rgba(201,166,234,0.25), transparent 70%), linear-gradient(135deg, #3a1673, #14081f)`,
     backgroundSize: 'cover',
   } as React.CSSProperties;
 
@@ -61,6 +62,8 @@ export default function HeroFilm({ mp4, webm, poster, focal = '50% 50%', focalMo
           <source src={mp4} type='video/mp4' onError={() => setMode('poster')} />
         </video>
       )}
+      <div className='pointer-events-none absolute inset-0' style={{ background: 'linear-gradient(180deg, rgba(20,8,31,.55) 0%, rgba(20,8,31,.15) 40%, rgba(20,8,31,.85) 100%)' }} />
+      <div className='pointer-events-none absolute inset-0 mix-blend-multiply' style={{ background: '#3a1673', opacity: 0.25 }} />
     </div>
   );
 }

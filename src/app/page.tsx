@@ -4,7 +4,7 @@ import HeroScrollTransition from '@/components/HeroScrollTransition';
 import ProcessEight from '@/components/ProcessEight';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
-import { ServicesOverview } from '@/components/home/HomeSections';
+import { ServicesRestyled } from '@/components/home/ServicesRestyled';
 import { Problem } from '@/components/home/ProblemSection';
 import { SfGlobals } from '@/components/sf/SfGlobals';
 import { LaunchOffer } from '@/components/sf/LaunchOffer';
@@ -26,7 +26,7 @@ export default async function Page() {
       <SfGlobals />
       <HeroScrollTransition />
       <Problem />
-      <ServicesOverview />
+      <ServicesRestyled />
       <DepthGallery />
       <Work />
       <ProcessEight />

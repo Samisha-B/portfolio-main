@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, ReactNode } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -61,7 +61,7 @@ export function Words({
     let off = () => {};
     gsap.set(ws, { yPercent: 110 });
     const run = () => {
-      tweens.push(gsap.to(ws, { yPercent: 0, duration: 1.2, ease: 'power4.out', stagger: 0.05, delay }));
+      tweens.push(gsap.to(ws, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06, delay }));
     };
     if (onScroll) st = ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: run });
     else off = whenReady(run);
@@ -72,12 +72,15 @@ export function Words({
       gsap.set(ws, { clearProps: 'transform' });
     };
   }, [delay, onScroll]);
+  // A real space character sits between the masked word spans, so words can never collapse together.
   return (
-    <Tag ref={ref} className={className} aria-label={text.replace(/\*/g, '')}>
+    <Tag ref={ref} className={`whitespace-normal ${className}`} aria-label={text.replace(/\*/g, '')}>
       {tokens.map((t, i) => (
-        <span key={i} aria-hidden className='-my-[0.1em] inline-block overflow-hidden py-[0.1em] pr-[0.25em] align-bottom'>
-          <span data-w className={`inline-block ${t.it ? accent : ''}`}>{t.w}</span>
-        </span>
+        <Fragment key={i}>
+          <span aria-hidden className='-my-[0.1em] inline-block overflow-hidden py-[0.1em] align-bottom'>
+            <span data-w className={`inline-block ${t.it ? accent : ''}`}>{t.w}</span>
+          </span>{' '}
+        </Fragment>
       ))}
     </Tag>
   );
@@ -102,9 +105,11 @@ export function ScrubText({ text, className = '' }: { text: string; className?: 
     return () => ctx.revert();
   }, []);
   return (
-    <p ref={ref} className={className} aria-label={text.replace(/\*/g, '')}>
+    <p ref={ref} className={`whitespace-normal ${className}`} aria-label={text.replace(/\*/g, '')}>
       {tokens.map((t, i) => (
-        <span key={i} data-s aria-hidden className={`mr-[0.25em] inline-block ${t.it ? accent : ''}`}>{t.w}</span>
+        <Fragment key={i}>
+          <span data-s aria-hidden className={`inline-block ${t.it ? accent : ''}`}>{t.w}</span>{' '}
+        </Fragment>
       ))}
     </p>
   );
