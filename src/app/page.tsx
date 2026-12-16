@@ -5,7 +5,8 @@ import ProcessEight from '@/components/ProcessEight';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
 import { FirstThree } from '@/components/FirstThree';
-import { AboutPreview, FinalCta, InsightsPreview, ServicesOverview, Why } from '@/components/home/HomeSections';
+import { ServicesOverview } from '@/components/home/HomeSections';
+import { AboutStudio, ChapterCta, JournalSection, Manifesto } from '@/components/home/Studio';
 import { Problem } from '@/components/home/ProblemSection';
 import { getSlots } from '@/lib/slotsData';
 
@@ -25,10 +26,10 @@ export default async function Page() {
       <Work />
       <ProcessEight />
       <FirstThree slots={slots} />
-      <Why />
-      <AboutPreview />
-      <InsightsPreview />
-      <FinalCta />
+      <Manifesto />
+      <AboutStudio />
+      <JournalSection />
+      <ChapterCta />
     </SiteShell>
   );
 }
