@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import SiteShell from '@/components/SiteShell';
 import HeroScrollTransition from '@/components/HeroScrollTransition';
-import ProcessEight from '@/components/ProcessEight';
+import ProcessSection from '@/components/process/ProcessSection';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
 import JsonLd from '@/components/JsonLd';
@@ -15,6 +15,7 @@ import { InsightsSf } from '@/components/sf/InsightsSf';
 import { CtaSf } from '@/components/sf/CtaSf';
 import { getSlots } from '@/lib/slotsData';
 import { SERVICES } from '@/lib/siteContent';
+import { processStages } from '@/lib/processContent';
 import { abs, graph, itemListLd, pageMetadata, siteBase } from '@/lib/seo';
 
 const title = 'Sang Froid | Websites, Branding & Automation Studio';
@@ -22,16 +23,26 @@ const description = 'Creative digital studio for brand identity, website design 
 
 export const metadata: Metadata = pageMetadata({ title, description, path: '/' });
 
-// WebPage + ItemList of the three services (the Organization and WebSite nodes live in the root layout).
+// WebPage + ItemList of the three services + HowTo for the process (Organization and WebSite nodes live in the root layout).
 const homeLd = graph(
   { '@type': 'WebPage', '@id': `${abs('/')}#webpage`, url: abs('/'), name: title, description, isPartOf: { '@id': `${siteBase}/#website` }, about: { '@id': `${siteBase}/#organization` } },
   itemListLd(SERVICES.map((s) => ({ name: s.name, description: s.short, path: s.live ? `/services/${s.slug}` : '/services#ai-automation' }))),
+  {
+    '@type': 'HowTo',
+    name: 'How Sang Froid works: our process',
+    step: processStages.map((s, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: `${s.label}: ${s.title}`,
+      text: (s.items ?? s.groups?.map((g) => `${g.label}: ${g.text}`) ?? []).join('; '),
+    })),
+  },
 );
 
 // Slot status is read from the database and refreshed at most once a minute.
 export const revalidate = 60;
 
-// The full offer now lives on /launch-offer; the homepage promotes it with the strip above the nav and the ribbon below.
+// The full offer lives on /launch-offer; the homepage promotes it with the strip above the nav and the ribbon below.
 export default async function Page() {
   const slots = await getSlots();
   const left = slots.filter((s) => s.status === 'available').length;
@@ -44,7 +55,7 @@ export default async function Page() {
       <ServicesPanels />
       <DepthGallery />
       <Work />
-      <ProcessEight />
+      <ProcessSection />
       <OfferRibbon left={left} />
       <Approach />
       <AboutSf />

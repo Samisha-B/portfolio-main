@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import './sf/sf.css';
 
 // Custom cursor: 10px pink dot + 36px ring that lags (lerp 0.15). Ring grows to 64px over links/buttons,
-// and shows the label 'View' over [data-cursor=view] cards. Disabled on touch and for reduced motion.
+// and shows a label over [data-cursor] areas: "View" for cards, "Drag" for the process rail. Disabled on touch and for reduced motion.
 export default function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
@@ -31,12 +31,14 @@ export default function Cursor() {
     };
     const over = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
-      const card = !!t.closest('[data-cursor=view]');
+      const tag = t.closest('[data-cursor]') as HTMLElement | null;
       const hit = !!t.closest('a,button,[role=button]');
-      const size = card ? 76 : hit ? 64 : 36;
+      const showLabel = !!tag && !hit;
+      if (tag) l.textContent = tag.dataset.cursor === 'view' ? 'View' : (tag.dataset.cursor || '').replace(/^./, (c) => c.toUpperCase());
+      const size = showLabel ? 76 : hit ? 64 : 36;
       gsap.to(r, { width: size, height: size, duration: 0.35, ease: 'power3.out' });
-      gsap.to(l, { opacity: card ? 1 : 0, duration: 0.25 });
-      r.classList.toggle('sf-ring-fill', card);
+      gsap.to(l, { opacity: showLabel ? 1 : 0, duration: 0.25 });
+      r.classList.toggle('sf-ring-fill', showLabel);
     };
     const leave = () => { d.style.opacity = '0'; r.style.opacity = '0'; };
     window.addEventListener('pointermove', move);
