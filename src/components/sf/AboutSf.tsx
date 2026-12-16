@@ -12,12 +12,12 @@ import { SfCard } from './Card';
 // Palette swatches use the brand tokens (CSS variables), never raw hex.
 const swatches = ['var(--ink-900)', 'var(--purple-700)', 'var(--color-royal)', 'var(--peach-50)', 'var(--color-hot)'];
 const draw = { strokeDasharray: 1 } as const;
-const label = 'text-[11px] font-medium uppercase tracking-[0.18em]';
+const label = 'text-[12px] font-medium uppercase';
 const fit = { transformBox: 'fill-box', transformOrigin: '50% 50%' } as const;
 
 // About, on the bright palette, sized for one screen on desktop (min-height 100svh, content centred, clear of the floating navbar).
 // Left about 45%: label, heading, intro, link. Right about 55%: two equal cards, 16px apart, total height no more than 68vh.
-// All text is the site sans; the only serif italic is the accent word and the "Aa" specimen (artwork).
+// Fonts: the heading is an H2 (primary); everything else is the secondary font. The "Aa" specimen is artwork and uses the primary font.
 export function AboutSf() {
   const ref = useRef<HTMLElement>(null);
   const lines = sentences(aboutPreview.heading);
@@ -48,12 +48,12 @@ export function AboutSf() {
           <div>
             <header data-ab='head'>
               <p data-lbl className='sf-label'>{aboutPreview.eyebrow}</p>
-              <h2 id='ab-h' className='mt-5 font-display font-light leading-[1] tracking-[-0.03em]' style={{ fontSize: 'clamp(2.5rem, 4.6vw, 4.5rem)' }}>
-                {lines.map((l) => <span key={l} className='block'><MaskText text={l} emClass='font-serif sf-em' /></span>)}
+              <h2 id='ab-h' className='mt-5 font-display'>
+                {lines.map((l) => <span key={l} className='block'><MaskText text={l} emClass='sf-em' /></span>)}
               </h2>
             </header>
             <div data-ab='copy' className='mt-6 md:mt-8'>
-              <p className='max-w-[44ch] text-[clamp(1rem,1.3vw,1.125rem)] font-light leading-[1.55]'>{aboutPreview.paragraphs[0]}</p>
+              <p className='max-w-[44ch] text-[clamp(1rem,1.3vw,1.125rem)] leading-[1.6]'>{aboutPreview.paragraphs[0]}</p>
               <div className='mt-6'><SfTextLink href={aboutPreview.cta.href}>{aboutPreview.cta.label}</SfTextLink></div>
             </div>
           </div>
@@ -64,13 +64,13 @@ export function AboutSf() {
               <SfCard mode='scale' className='h-full overflow-hidden rounded-3xl border border-royal/20'>
                 <div className='grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-6 p-8 text-peach' style={{ background: 'linear-gradient(135deg, var(--color-royal) 0%, var(--color-hot) 100%)' }}>
                   <div>
-                    <p className={label}>{cr.role}</p>
-                    <p className='mt-3 text-[18px] font-light leading-snug'>{cr.note}</p>
+                    <h3 className={label}>{cr.role}</h3>
+                    <p className='mt-3 text-[18px] leading-snug'>{cr.note}</p>
                   </div>
                   <svg aria-hidden focusable='false' viewBox='0 0 220 170' fill='none' className='block w-auto' style={{ height: 'clamp(84px, 19vh, 176px)' }}>
                     <g transform='rotate(-4 110 65)'>
                       <rect x='55' y='0' width='110' height='130' style={{ fill: 'var(--peach-50)' }} />
-                      <text x='72' y='84' style={{ fill: 'var(--ink-900)', fontFamily: 'var(--font-serif), serif', fontStyle: 'italic', fontSize: 68 }}>Aa</text>
+                      <text x='72' y='84' style={{ fill: 'var(--ink-900)', fontFamily: 'var(--font-display), serif', fontStyle: 'italic', fontWeight: 900, fontSize: 68 }}>Aa</text>
                       <rect x='72' y='102' width='60' height='3' style={{ fill: 'var(--ink-900)', opacity: 0.35 }} />
                       <rect x='72' y='111' width='40' height='3' style={{ fill: 'var(--ink-900)', opacity: 0.2 }} />
                     </g>
@@ -84,8 +84,8 @@ export function AboutSf() {
               <SfCard mode='scale' className='h-full overflow-hidden rounded-3xl border border-royal/20 bg-deep'>
                 <div data-ab='tech' className='sf-blueprint grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-6 p-8 text-peach'>
                   <div>
-                    <p className={label}>{te.role}</p>
-                    <p className='mt-3 text-[18px] font-light leading-snug'>{te.note}</p>
+                    <h3 className={label}>{te.role}</h3>
+                    <p className='mt-3 text-[18px] leading-snug'>{te.note}</p>
                   </div>
                   <svg aria-hidden focusable='false' viewBox='0 0 200 150' fill='none' className='block w-auto' style={{ height: 'clamp(84px, 19vh, 176px)' }}>
                     <path data-draw pathLength={1} style={{ ...draw, stroke: 'white', strokeOpacity: 0.55 }} strokeWidth='1.5' d='M30 40 L100 115 L170 40' />
