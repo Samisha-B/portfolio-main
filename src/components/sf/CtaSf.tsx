@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { brand } from '@/brand.config';
 import { finalCta } from '@/lib/homeContent';
+import { processClosing } from '@/lib/processContent';
 import { useMotion } from '../home/motionKit';
 import { SectionHeader } from './SectionHeader';
 import { SfButton } from './Button';
@@ -11,6 +12,8 @@ import { SfButton } from './Button';
 const plateAngles = [-4, -8, -12, -16, -20];
 const marquee = "Let's build something good • ".repeat(8);
 
+// Closing CTA on the primary violet gradient. Headline in columns 1-7; paragraph and buttons share its left edge.
+// Art: layered plates fan open like pages (a new chapter) behind a pink pyramid that follows the cursor.
 export function CtaSf() {
   const ref = useRef<HTMLElement>(null);
   const hello = brand.email ? `mailto:${brand.email}` : '/contact';
@@ -28,14 +31,20 @@ export function CtaSf() {
     // ANIMATION: shimmer sweep across the pyramid every 6s.
     gsap.fromTo('[data-shine]', { x: -260 }, { x: 260, duration: 1.6, ease: 'power2.inOut', repeat: -1, repeatDelay: 4.4 });
     // ANIMATION: marquee at 6% opacity; scroll direction flips it.
+    let offScroll = () => {};
     const track = el.querySelector<HTMLElement>('[data-cs=marquee]');
     if (track) {
       const loop = gsap.to(track, { xPercent: -50, duration: 50, ease: 'none', repeat: -1 });
       let dir = 1;
-      const onScroll = () => { const y = window.scrollY; const d = y > last ? 1 : -1; last = y; if (d !== dir) { dir = d; gsap.to(loop, { timeScale: dir, duration: 0.5 }); } };
       let last = window.scrollY;
+      const onScroll = () => {
+        const y = window.scrollY;
+        const d = y > last ? 1 : -1;
+        last = y;
+        if (d !== dir) { dir = d; gsap.to(loop, { timeScale: dir, duration: 0.5 }); }
+      };
       window.addEventListener('scroll', onScroll, { passive: true });
-      var offScroll = () => window.removeEventListener('scroll', onScroll);
+      offScroll = () => window.removeEventListener('scroll', onScroll);
     }
     let offCursor = () => {};
     if (c.fine) {
@@ -49,33 +58,35 @@ export function CtaSf() {
       el.addEventListener('pointermove', mv);
       offCursor = () => el.removeEventListener('pointermove', mv);
     }
-    return () => { offCursor(); if (typeof offScroll === 'function') offScroll(); };
+    return () => { offCursor(); offScroll(); };
   });
 
+  const stop = (v: string): React.CSSProperties => ({ stopColor: v });
+
   return (
-    <section ref={ref} id='contact' data-theme='dark' aria-labelledby='cs-h' className='sf sf-section sf-dark' style={{ background: 'linear-gradient(160deg, #1f0d33, #4a1d8f)' }}>
-      <div aria-hidden className='sf-blob -right-40 top-0 bg-[#ff3d9a]' style={{ opacity: 0.2 }} />
-      <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-28' style={{ background: 'linear-gradient(#fdf1ee, rgba(253,241,238,0))' }} />
+    <section ref={ref} id='contact' data-theme='dark' aria-labelledby='cs-h' className='sf sf-section sf-dark' style={{ background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))' }}>
+      <div aria-hidden className='sf-blob -right-40 top-0 bg-hot' style={{ opacity: 0.2 }} />
+      <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-28' style={{ background: 'linear-gradient(var(--peach-50), transparent)' }} />
       <div aria-hidden className='pointer-events-none absolute inset-x-0 top-[42%] overflow-hidden opacity-[0.06]'>
         <div data-cs='marquee' className='flex w-max whitespace-nowrap font-display text-[10vw] font-light uppercase leading-none'><span>{marquee}</span><span>{marquee}</span></div>
       </div>
 
       <div data-cs='art' aria-hidden className='pointer-events-none relative mx-auto mb-12 aspect-square w-[min(80vw,420px)] md:absolute md:right-[3vw] md:top-1/2 md:mb-0 md:w-[min(42vw,620px)] md:-translate-y-1/2' style={{ perspective: 1200 }}>
         {plateAngles.map((_, i) => (
-          <div key={i} data-plate className='absolute inset-[16%] rounded-2xl border border-white/20 bg-[#14081f]/45 backdrop-blur-sm' style={{ transformOrigin: '10% 90%' }} />
+          <div key={i} data-plate className='absolute inset-[16%] rounded-2xl border border-white/20 bg-ink/45 backdrop-blur-sm' style={{ transformOrigin: '10% 90%' }} />
         ))}
         <div data-cs='pyr' className='absolute inset-[26%]'>
           <svg viewBox='0 0 200 200' className='h-full w-full overflow-visible' fill='none'>
             <defs>
-              <linearGradient id='pyL' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stopColor='#ff3d9a' /><stop offset='1' stopColor='#6b2fc0' /></linearGradient>
-              <linearGradient id='pyR' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stopColor='#c42a7a' /><stop offset='1' stopColor='#3a1673' /></linearGradient>
-              <linearGradient id='pyS' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stopColor='#fff' stopOpacity='0' /><stop offset='.5' stopColor='#fff' stopOpacity='.5' /><stop offset='1' stopColor='#fff' stopOpacity='0' /></linearGradient>
+              <linearGradient id='pyL' x1='0' y1='0' x2='1' y2='1'><stop offset='0' style={stop('var(--color-hot)')} /><stop offset='1' style={stop('var(--color-glow)')} /></linearGradient>
+              <linearGradient id='pyR' x1='0' y1='0' x2='1' y2='1'><stop offset='0' style={stop('var(--pink-600)')} /><stop offset='1' style={stop('var(--purple-700)')} /></linearGradient>
+              <linearGradient id='pyS' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stopColor='white' stopOpacity='0' /><stop offset='.5' stopColor='white' stopOpacity='.5' /><stop offset='1' stopColor='white' stopOpacity='0' /></linearGradient>
               <clipPath id='pyC'><polygon points='100,10 20,170 100,190' /><polygon points='100,10 100,190 180,170' /></clipPath>
             </defs>
             <polygon points='100,10 20,170 100,190' fill='url(#pyL)' />
             <polygon points='100,10 100,190 180,170' fill='url(#pyR)' />
             <g clipPath='url(#pyC)'><rect data-shine x='60' y='0' width='60' height='200' fill='url(#pyS)' transform='skewX(-20)' /></g>
-            <g stroke='#fff' strokeOpacity='.6' strokeWidth='1'><polyline points='100,10 20,170 100,190 180,170 100,10' /><line x1='100' y1='10' x2='100' y2='190' /></g>
+            <g stroke='white' strokeOpacity='.6' strokeWidth='1'><polyline points='100,10 20,170 100,190 180,170 100,10' /><line x1='100' y1='10' x2='100' y2='190' /></g>
           </svg>
         </div>
       </div>
@@ -90,6 +101,7 @@ export function CtaSf() {
                 <SfButton href={finalCta.cta.href} className='sf-btn-pulse'>{finalCta.cta.label}</SfButton>
                 <SfButton href={hello} variant='ghost' arrow={false}>Say hello</SfButton>
               </div>
+              <p className='mt-8 text-[14px] text-[color:var(--text-on-dark-muted)]'>Prefer chat? {processClosing.text}</p>
             </div>
           </div>
         </div>
