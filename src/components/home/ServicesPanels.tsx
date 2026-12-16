@@ -153,7 +153,7 @@ export function ServicesPanels() {
               id={s.slug}
               data-sp
               className={`relative min-w-0 overflow-hidden rounded-[24px] ${skin[i]?.cls ?? skin[0].cls} ${pin ? 'h-full basis-0' : 'sticky min-h-[60vh] p-6'}`}
-              style={{ ...(skin[i]?.style ?? {}), ...(pin ? {} : { top: `calc(96px + ${i * 16}px)` }) }}
+              style={{ ...(skin[i]?.style ?? {}), ...(pin ? {} : { top: `calc(120px + ${i * 16}px)` }) }}
             >
               {pin && (
                 <button
@@ -187,7 +187,7 @@ export function ServicesPanels() {
                   <p className={`mt-4 max-w-sm text-base leading-snug md:text-lg ${light ? 'text-ink/80' : 'text-peach/85'}`}>{card.line}</p>
                   <div className='mt-6'>
                     {s.live
-                      ? <BtnLink href={`/services/${s.slug}`} tone={light ? 'ink' : 'dark'}>Explore</BtnLink>
+                      ? <BtnLink href={`/services/${s.slug}`} tone={light ? 'ink' : 'dark'}>Explore<span className='sr-only'> {s.name}</span></BtnLink>
                       : <TextLink href={`/services/${s.slug}`}>What is coming</TextLink>}
                   </div>
                 </div>
