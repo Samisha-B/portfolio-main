@@ -1,19 +1,11 @@
-import { ImageResponse } from 'next/og';
-import { brand } from '@/brand.config';
+import { ogImage } from '@/lib/ogImage';
 
 // Edge runtime avoids a Windows-only "Invalid URL" prerender failure in the Node build of @vercel/og.
 export const runtime = 'edge';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+export const alt = 'Sang Froid Studio, a creative digital studio';
 
 export default function Image() {
-  return new ImageResponse(
-    (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 80, background: '#35104F', color: '#FFF0E8' }}>
-        <div style={{ fontSize: 128, letterSpacing: 4 }}>{brand.name}</div>
-        <div style={{ fontSize: 40, marginTop: 24, color: '#F02D91' }}>{brand.tagline}</div>
-      </div>
-    ),
-    size
-  );
+  return ogImage({ eyebrow: 'Creative digital studio', title: 'Sang Froid', sub: 'Websites, branding and automation.' });
 }

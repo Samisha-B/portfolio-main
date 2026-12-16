@@ -5,6 +5,9 @@ import { brand } from '@/brand.config';
 export const siteBase = brand.siteUrl.replace(/\/$/, '');
 export const abs = (path = '/') => `${siteBase}${path.startsWith('/') ? path : `/${path}`}`;
 
+// Only the production deployment is indexable. Vercel previews and local builds are noindex, so preview URLs never compete with the real domain.
+export const isProduction = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === 'production' : process.env.NODE_ENV === 'production';
+
 // Per-page metadata: unique title (use title.absolute for the full string), description, canonical and social cards.
 export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }): Metadata {
   return {
@@ -40,6 +43,17 @@ export const serviceLd = (s: { name: string; description: string; path: string; 
   url: abs(s.path),
   provider: { '@id': `${siteBase}/#organization` },
   ...(s.areaServed ? { areaServed: s.areaServed } : {}),
+});
+
+// A concept project is marked as such in the name and description so it is never presented as client work.
+export const conceptWorkLd = (w: { name: string; description: string; path: string; about: string[] }) => ({
+  '@type': 'CreativeWork',
+  name: `${w.name} (concept project)`,
+  description: `${w.description} This is a self-initiated concept, not client work.`,
+  url: abs(w.path),
+  genre: 'Concept project',
+  creator: { '@id': `${siteBase}/#organization` },
+  about: w.about,
 });
 
 export const articleLd = (a: { title: string; path: string; author: string; datePublished: string; dateModified?: string; image?: string }) => ({

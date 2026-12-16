@@ -1,18 +1,24 @@
 import type { Metadata } from 'next';
 import SiteShell from '@/components/SiteShell';
 import PageHero from '@/components/PageHero';
+import JsonLd from '@/components/JsonLd';
 import { Fade } from '@/components/Reveal';
 import { TextLink } from '@/components/ui';
 import { INSIGHT_TOPICS } from '@/lib/siteContent';
+import { breadcrumbLd, graph, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Insights',
-  description: 'Practical articles on branding, websites, online visibility and business technology, coming soon.',
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Branding, Website & Booking Guides | Sang Froid',
+  description: 'Practical articles for service businesses on brand identity, websites and online booking. First guides coming soon.',
+  path: '/insights',
+});
+
+const ld = graph(breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Insights', path: '/insights' }]));
 
 export default function InsightsPage() {
   return (
     <SiteShell>
+      <JsonLd data={ld} />
       <PageHero eyebrow='Insights' title='Practical reading, coming soon.' intro='We will publish useful articles that answer the questions businesses actually ask. The topics below are placeholders until the first pieces are ready.' />
       <section data-theme='dark' className='bg-plum px-6 pb-24 text-blush md:px-16 md:pb-40'>
         <ul className='border-b border-blush/15'>
