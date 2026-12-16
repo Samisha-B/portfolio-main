@@ -10,7 +10,13 @@ import { ClipDefs, Rail, RailSegment } from './RailAndClips';
 const pad = (n: number) => String(n).padStart(2, '0');
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-// Section-wide CSS: glass material, wall detail and the illustration micro-animations (pa-*).
+// Vertical layout is derived from the viewport height, not fixed pixels: the rail sits at clamp(72px, 10vh, 112px) and the cards hang 28px below it.
+const RAIL_TOP = 'clamp(72px, 10vh, 112px)';
+const TRACK_TOP = `calc(${RAIL_TOP} + 28px)`;
+const CARD_H = 620; // tallest card (06 or 07) at full size, in px
+const PAGER_H = 96; // space reserved at the bottom for the tag and arrows
+
+// Section-wide CSS: glass material and the illustration micro-animations (pa-*).
 const css = `
 .pg{position:relative;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.84),rgba(255,255,255,.55));
   box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgb(var(--c-glow)/.18),inset 0 0 6px rgba(255,255,255,.7),0 2px 4px rgb(26 13 38/.10),24px 32px 60px rgb(58 22 115/.14);
@@ -28,9 +34,10 @@ const css = `
 .pg-cta:hover::after,.pg-cta:focus-visible::after{transform:translateX(140%)}
 .pg-cta:hover{box-shadow:inset 0 0 18px rgb(var(--c-hot)/.3),0 8px 24px -10px rgb(var(--c-hot)/.5)}
 
-[data-enh] .pg-li{clip-path:inset(0 100% 0 0)}
-[data-enh] [data-active='true'] .pg-li{animation:pa-wipe .7s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i,0) * .06s + .2s)}
-@keyframes pa-wipe{to{clip-path:inset(0 0 0 0)}}
+/* List lines fade in as whole lines (never a half-written word). */
+[data-enh] .pg-li{opacity:0;transform:translateY(6px)}
+[data-enh] [data-active='true'] .pg-li{animation:pa-fade .6s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i,0) * .06s + .2s)}
+@keyframes pa-fade{to{opacity:1;transform:none}}
 .pa-draw{stroke-dasharray:1;stroke-dashoffset:0}
 [data-enh] .pa-draw{stroke-dashoffset:1;transform:scaleX(0)}
 svg.pa-draw,path.pa-draw,polyline.pa-draw{transform:none}
@@ -70,6 +77,7 @@ export default function ProcessSection() {
   const stRef = useRef<ScrollTrigger | null>(null);
   const [pin, setPin] = useState(false);
   const [active, setActive] = useState(0);
+  const [fit, setFit] = useState(1);
 
   const data: PanelData[] = useMemo(() => [
     { n: processIntro.n, label: processIntro.heading, title: processIntro.heading, items: processIntro.lines },
@@ -85,6 +93,19 @@ export default function ProcessSection() {
     return () => mq.removeEventListener('change', f);
   }, []);
 
+  // Scale the whole rail-and-cards group so the tallest card always fits above the pager (never below 0.6).
+  useEffect(() => {
+    if (!pin) return;
+    const calc = () => {
+      const vh = window.innerHeight;
+      const top = clamp(vh * 0.1, 72, 112) + 28;
+      setFit(clamp((vh - top - PAGER_H) / CARD_H, 0.6, 1));
+    };
+    calc();
+    window.addEventListener('resize', calc);
+    return () => window.removeEventListener('resize', calc);
+  }, [pin]);
+
   // PINNED SCENE: the section pins for about 380vh and the track of eight panels slides along the fixed rail.
   useEffect(() => {
     if (!pin) { setActive(0); return; }
@@ -97,7 +118,6 @@ export default function ProcessSection() {
     const q = <E extends HTMLElement>(s: string) => el.querySelector<E>(s);
     const qa = (s: string) => Array.from(el.querySelectorAll<HTMLElement>(s));
     const track = q('[data-track]');
-    const wall = q('[data-wall]');
     const beam = q('[data-beam]');
     const refl = q('[data-refl]');
     const prog = q('[data-prog]');
@@ -127,7 +147,6 @@ export default function ProcessSection() {
           n.style.setProperty('--ill', `${(d * T.parallax.ill).toFixed(2)}`);
         });
         const moved = state.p * travel;
-        if (wall) wall.style.transform = `translate3d(${-moved * T.parallax.wall}px,0,0)`;
         if (beam) beam.style.transform = `translate3d(${-moved * T.parallax.beam}px,0,0)`;
         if (refl) refl.style.transform = `translate3d(${(moved * T.parallax.rail) % (window.innerWidth + 600)}px,0,0)`;
         if (prog) prog.style.transform = `scaleX(${state.p.toFixed(4)})`;
@@ -192,7 +211,7 @@ export default function ProcessSection() {
       cleanups.forEach((f) => f());
       ctx.revert();
       stRef.current = null;
-      [track, wall, beam, refl, prog, ...panels].forEach((n) => n?.removeAttribute('style'));
+      [track, beam, refl, prog, ...panels].forEach((n) => n?.removeAttribute('style'));
     };
   }, [pin, N]);
 
@@ -237,31 +256,33 @@ export default function ProcessSection() {
   const range = `${pad(lo + 1)} \u2013 ${pad(lo + 3)} / ${pad(N)}`;
 
   return (
-    <section ref={ref} id='process' data-theme='light' data-enh={pin ? '' : undefined} aria-label='Our process' className={`paper relative overflow-hidden ${pin ? 'h-screen' : 'py-24'}`} style={{ background: `linear-gradient(180deg, ${T.wall.from}, ${T.wall.to})` }}>
+    <section ref={ref} id='process' data-theme='light' data-no-grid data-enh={pin ? '' : undefined} aria-label='Our process' className={`paper relative overflow-hidden ${pin ? 'h-screen' : 'py-24'}`} style={{ background: `linear-gradient(180deg, ${T.wall.from}, ${T.wall.to})` }}>
       <style>{css}</style>
       <ClipDefs />
       <h2 className='sr-only'>Our process, step by step</h2>
 
-      {/* Wall: seams, screw dots and a soft diagonal light beam (parallax 0.3x / 0.4x) */}
+      {/* Wall: a soft diagonal light beam (parallax 0.4x). No seams or screw dots, so nothing doubles the site grid. */}
       <div aria-hidden className='pointer-events-none absolute inset-0 overflow-hidden'>
-        <div data-wall className='absolute inset-y-0 left-0' style={{ width: 'calc(100% + 1800px)', backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 calc(480px - 1px), rgb(var(--c-royal) / .06) calc(480px - 1px) 480px), radial-gradient(circle, rgb(var(--c-royal) / .28) 0 2px, transparent 3px), radial-gradient(circle, rgb(var(--c-royal) / .28) 0 2px, transparent 3px)', backgroundSize: '480px 100%, 480px 100%, 480px 100%', backgroundPosition: '0 0, 14px 14px, 14px calc(100% - 14px)' }} />
-        <div data-beam className='absolute inset-y-0 left-0' style={{ width: 'calc(100% + 1400px)', background: 'linear-gradient(115deg, rgba(255,255,255,.9), transparent 45%)', animation: 'none' }} />
+        <div data-beam className='absolute inset-y-0 left-0' style={{ width: 'calc(100% + 1400px)', background: 'linear-gradient(115deg, rgba(255,255,255,.9), transparent 45%)' }} />
       </div>
 
       {pin ? (
         <>
-          <Rail top={132} />
-          <span aria-hidden data-prog className='absolute inset-x-0 z-[6] h-[2px] origin-left scale-x-0 bg-hot' style={{ top: 144 }} />
+          <div className='pointer-events-none absolute inset-x-0' style={{ top: RAIL_TOP }}><Rail top={0} /></div>
+          <span aria-hidden data-prog className='absolute inset-x-0 z-[6] h-[2px] origin-left scale-x-0 bg-hot' style={{ top: `calc(${RAIL_TOP} + 12px)` }} />
           <div data-stage data-cursor='drag' className='absolute inset-0 select-none' style={{ touchAction: 'pan-y' }}>
-            <ol data-track className='absolute left-0 flex will-change-transform' style={{ top: 160, gap: T.panel.gap, paddingLeft: `calc(50vw - ${T.panel.w / 2}px)` }}>
-              {data.map((d, i) => (
-                <GlassPanel key={d.n} data={d} index={i} total={N} active={active === i} near={Math.abs(active - i) <= 1} pin onFocus={() => goTo(i)} />
-              ))}
-            </ol>
+            {/* Scaled about the viewport centre so the active card stays centred while the group shrinks to fit short screens. */}
+            <div className='absolute inset-0' style={{ transform: `scale(${fit.toFixed(3)})`, transformOrigin: `50vw ${TRACK_TOP}` }}>
+              <ol data-track className='absolute left-0 flex will-change-transform' style={{ top: TRACK_TOP, gap: T.panel.gap, paddingLeft: `calc(50vw - ${T.panel.w / 2}px)` }}>
+                {data.map((d, i) => (
+                  <GlassPanel key={d.n} data={d} index={i} total={N} active={active === i} near={Math.abs(active - i) <= 1} pin onFocus={() => goTo(i)} />
+                ))}
+              </ol>
+            </div>
           </div>
 
           {/* Anodised tag with odometer roll, step buttons and progress */}
-          <div className='absolute bottom-8 left-6 z-10 flex items-center gap-3 md:left-16'>
+          <div className='absolute bottom-6 left-6 z-10 flex items-center gap-3 md:left-16'>
             <button type='button' onClick={() => goTo(active - 1)} aria-label='Previous step' className='flex h-10 w-10 items-center justify-center rounded-full border border-royal/40 text-lg text-royal transition-colors hover:bg-royal hover:text-peach'>‹</button>
             <div className='rounded-[6px] px-5 py-2 text-[12px] font-medium tracking-[0.18em] text-ink [font-variant-numeric:tabular-nums]' style={{ background: `linear-gradient(135deg, ${T.metal.hi}, ${T.metal.mid} 55%, ${T.metal.lo})`, boxShadow: 'inset 1px 1px 0 rgba(255,255,255,.9), inset -1px -1px 0 rgba(0,0,0,.25), 0 6px 14px -6px rgb(var(--c-ink) / .4)' }} aria-live='polite'>
               <Roll value={range} />

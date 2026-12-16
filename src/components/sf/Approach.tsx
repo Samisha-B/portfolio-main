@@ -10,8 +10,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 // IMAGES. One slot per statement. To use a real photo, add `src: '/images/approach-1.jpg'` and a descriptive `alt`.
-// Real photos get a 12% violet duotone overlay so the set reads as one series. Until then the placeholder art is shown.
-type Slot = { alt: string; brief: string; src?: string; art: ReactNode };
+// Real photos get a 12% violet duotone overlay so the set reads as one series. Until then the artwork is shown (no caption text).
+type Slot = { alt: string; src?: string; art: ReactNode };
 
 const svgStyle = { fill: 'rgb(var(--c-orchid) / .18)', stroke: 'var(--color-royal)', strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 const hot = { stroke: 'var(--color-hot)' } as const;
@@ -24,7 +24,6 @@ const Art = ({ children }: { children: ReactNode }) => (
 const slots: Slot[] = [
   {
     alt: 'A designer\u2019s desk with sketches, colour swatches and a pen over a layout',
-    brief: 'Designer\u2019s desk: sketches, swatches and a pen over a layout',
     art: (
       <Art>
         <rect x='70' y='110' width='200' height='270' rx='6' transform='rotate(-6 170 245)' />
@@ -37,7 +36,6 @@ const slots: Slot[] = [
   },
   {
     alt: 'Hands at a laptop with a clean workflow on screen',
-    brief: 'Hands at a laptop with a clean workflow or dashboard on screen',
     art: (
       <Art>
         <rect x='60' y='140' width='280' height='180' rx='8' />
@@ -49,7 +47,6 @@ const slots: Slot[] = [
   },
   {
     alt: 'A customer booking on a phone in a caf\u00e9 or boutique',
-    brief: 'A customer booking on a phone in a caf\u00e9 or boutique',
     art: (
       <Art>
         <rect x='140' y='80' width='120' height='300' rx='22' />
@@ -62,7 +59,6 @@ const slots: Slot[] = [
   },
   {
     alt: 'Split macro: typography detail on one side, interface detail on the other',
-    brief: 'Split macro: typography detail on one side, interface detail on the other',
     art: (
       <Art>
         <path d='M200 60 V440' fill='none' style={hot} />
@@ -74,7 +70,6 @@ const slots: Slot[] = [
   },
   {
     alt: 'A stack of growing blocks with a seedling on top',
-    brief: 'Solutions that grow: a spiral stair, seedlings in a studio window, or a stack of growing blocks',
     art: (
       <Art>
         {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={50 + i * 62} y={400 - (i + 1) * 52} width='54' height={(i + 1) * 52} rx='4' style={i === 4 ? { stroke: 'var(--color-hot)' } : undefined} />)}
@@ -85,20 +80,15 @@ const slots: Slot[] = [
   },
 ];
 
-// Image content: a real photo with a duotone overlay, or the labelled placeholder.
+// Image content: a real photo with a duotone overlay, or the artwork. The background is fully OPAQUE so no other layer ever shows through.
 function Image({ s }: { s: Slot }) {
   return (
-    <div className='absolute inset-0' style={{ background: 'linear-gradient(160deg, var(--color-champagne), rgb(var(--c-orchid) / .55))' }}>
+    <div className='absolute inset-0 bg-pearl' style={{ background: 'linear-gradient(160deg, var(--color-champagne), var(--color-orchid))' }}>
       {s.src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={s.src} alt={s.alt} loading='lazy' className='h-full w-full object-cover' />
       ) : (
-        <>
-          <div aria-hidden className='absolute inset-0'>{s.art}</div>
-          <p className='absolute bottom-4 left-4 right-4 text-[11px] font-medium uppercase leading-snug tracking-[0.14em] text-royal'>
-            <span className='mb-1 block text-pinktext'>Image placeholder</span>{s.brief}
-          </p>
-        </>
+        <div aria-hidden className='absolute inset-0'>{s.art}</div>
       )}
       <div aria-hidden className='pointer-events-none absolute inset-0 mix-blend-multiply' style={{ background: 'var(--color-royal)', opacity: 0.12 }} />
     </div>
@@ -108,6 +98,7 @@ function Image({ s }: { s: Slot }) {
 // Section: header, then a pinned three-column scene: odometer + index (left), image frame (centre), five statements (right).
 // ANIMATION: the section pins and scrubs. The active statement is full ink and nudges +16px with a pink underline; the image wipes in
 // from the bottom (clip-path, 0.8s) while scaling 1.15 -> 1 and drifting yPercent -8 -> 8 inside its frame; the number rolls; a progress line fills.
+// Only one image layer is visible at a time: inactive layers are hidden once the wipe finishes.
 // Mobile and reduced motion: no pin; each statement shows its image above it and fades in.
 export function Approach() {
   const ref = useRef<HTMLElement>(null);
@@ -146,7 +137,7 @@ export function Approach() {
     const state = { p: 0 };
     let cur = 0;
     let z = 1;
-    layers.forEach((l, i) => { l.style.clipPath = i === 0 ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)'; l.style.zIndex = i === 0 ? '1' : '0'; });
+    layers.forEach((l, i) => { l.style.clipPath = i === 0 ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)'; l.style.zIndex = i === 0 ? '1' : '0'; l.style.visibility = i === 0 ? 'visible' : 'hidden'; });
 
     const ctx = gsap.context(() => {
       const render = () => {
@@ -167,8 +158,13 @@ export function Approach() {
           const layer = layers[c];
           z += 1;
           layer.style.zIndex = String(z);
+          layer.style.visibility = 'visible';
           const img = layer.querySelector<HTMLElement>('[data-layer-img]');
-          gsap.fromTo(layer, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power3.inOut', overwrite: 'auto' });
+          gsap.fromTo(layer, { clipPath: 'inset(100% 0% 0% 0%)' }, {
+            clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power3.inOut', overwrite: 'auto',
+            // After the wipe, only the current layer stays visible (works scrolling down and up).
+            onComplete: () => layers.forEach((l, i) => { if (i !== cur) l.style.visibility = 'hidden'; }),
+          });
           if (img) gsap.fromTo(img, { scale: 1.15 }, { scale: 1, duration: 1.1, ease: 'power3.out', overwrite: 'auto' });
         }
       };
@@ -182,7 +178,7 @@ export function Approach() {
     return () => {
       ctx.revert();
       stRef.current = null;
-      layers.forEach((l) => { l.style.clipPath = ''; l.style.zIndex = ''; });
+      layers.forEach((l) => { l.style.clipPath = ''; l.style.zIndex = ''; l.style.visibility = ''; });
       [...inners, ...rows.flatMap((r) => Array.from(r.querySelectorAll<HTMLElement>('[data-txt],[data-ul]'))), fill].forEach((n) => n?.removeAttribute('style'));
     };
   }, [pin, N]);
@@ -194,19 +190,20 @@ export function Approach() {
   };
 
   return (
-    <section ref={ref} id='approach' data-theme='light' aria-labelledby='ap-h' className={`sf sf-light paper relative overflow-hidden ${pin ? 'flex h-screen flex-col pb-8 pt-[132px]' : 'sf-section'}`}>
+    <section ref={ref} id='approach' data-theme='light' aria-labelledby='ap-h' className={`sf sf-light paper relative overflow-hidden ${pin ? 'flex h-screen flex-col pb-6 pt-[clamp(88px,13vh,132px)]' : 'sf-section'}`}>
       <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(45% 50% at 0% 100%, rgb(var(--c-orchid) / .5), rgb(var(--c-hot) / .10) 45%, transparent 75%)' }} />
       <div className='sf-container w-full'>
-        <SectionHeader id='ap-h' label={why.eyebrow} lines={lines} tone='light' size={pin ? 'md' : 'xl'} />
+        {/* Pinned: a smaller one-line heading so header, number, image and all five statements fit one screen. */}
+        <SectionHeader id='ap-h' label={why.eyebrow} lines={pin ? [why.heading] : lines} tone='light' size={pin ? 'md' : 'xl'} />
       </div>
 
       {pin ? (
-        <div className='sf-container mt-6 grid min-h-0 w-full flex-1 grid-cols-12 gap-x-6 border-t sf-hair-l pt-6'>
+        <div className='sf-container mt-4 grid min-h-0 w-full flex-1 grid-cols-12 gap-x-6 border-t sf-hair-l pt-4'>
           {/* Left: giant odometer + index + progress */}
           <div className='col-span-3 flex flex-col justify-between'>
-            <div aria-hidden className='flex font-serif text-[clamp(7rem,13vw,13rem)] italic leading-none text-[#ff3d9a]' style={{ color: 'var(--color-hot)' }}>
+            <div aria-hidden className='flex font-serif text-[clamp(6rem,12vw,12rem)] italic leading-none' style={{ color: 'var(--color-hot)' }}>
               <span>0</span>
-              <span className='block h-[1em] overflow-hidden'>
+              <span className='block h-[1em] overflow-hidden pr-[0.12em]'>
                 <span className='block transition-transform duration-[600ms] ease-[cubic-bezier(.65,0,.35,1)]' style={{ transform: `translateY(-${(100 / N) * active}%)` }}>
                   {why.items.map((_, i) => <span key={i} className='block h-[1em]'>{i + 1}</span>)}
                 </span>
@@ -225,9 +222,9 @@ export function Approach() {
 
           {/* Centre: tall image frame, 4:5 */}
           <div className='col-span-4 flex items-start justify-center'>
-            <div className='relative aspect-[4/5] h-full max-h-[58vh] overflow-hidden rounded-[24px] border border-royal/20 shadow-[0_30px_60px_-30px_rgb(var(--c-glow)/0.45)]'>
+            <div className='relative aspect-[4/5] h-full max-h-[52vh] overflow-hidden rounded-[24px] border border-royal/20 bg-pearl shadow-[0_30px_60px_-30px_rgb(var(--c-glow)/0.45)]'>
               {slots.map((s, i) => (
-                <div key={i} data-layer className='absolute inset-0'>
+                <div key={i} data-layer className='absolute inset-0 bg-pearl'>
                   <div data-layer-in className='absolute -inset-y-[10%] inset-x-0'>
                     <div data-layer-img className='absolute inset-0'><Image s={s} /></div>
                   </div>
@@ -241,8 +238,8 @@ export function Approach() {
             {why.items.map((r, i) => (
               <li key={r} data-ap-row aria-current={active === i ? 'step' : undefined} className='flex flex-1 items-center border-t sf-hair-l'>
                 <span className='relative inline-block'>
-                  <span data-txt className='block font-display text-[clamp(1.5rem,2.4vw,2.25rem)] font-light leading-[1.15] tracking-[-0.02em]'>{r}</span>
-                  <span data-ul aria-hidden className='absolute -bottom-2 left-0 h-px w-full origin-left scale-x-0 bg-hot' />
+                  <span data-txt className='block font-display text-[clamp(1.25rem,2.1vw,2rem)] font-light leading-[1.15] tracking-[-0.02em]'>{r}</span>
+                  <span data-ul aria-hidden className='absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-hot' />
                 </span>
               </li>
             ))}

@@ -4,21 +4,19 @@ import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { brand } from '@/brand.config';
 import { finalCta } from '@/lib/homeContent';
-import { processClosing } from '@/lib/processContent';
+import { Words } from '../Reveal';
 import { useMotion } from '../home/motionKit';
-import { SectionHeader } from './SectionHeader';
 import { SfButton } from './Button';
 
 const plateAngles = [-4, -8, -12, -16, -20];
 const marquee = "Let's build something good • ".repeat(8);
 
-// Closing CTA on the primary violet gradient. Headline in columns 1-7; paragraph and buttons share its left edge.
-// Art: layered plates fan open like pages (a new chapter) behind a pink pyramid that follows the cursor.
+// Closing CTA on the primary violet gradient, sized to fit one screen: min-height 100svh, content centred, padding about 72px,
+// art no taller than 55vh, headline clamp(2.5rem, 5.5vw, 5rem) on two or three lines. The ghost marquee sits at the bottom, clear of the text.
 export function CtaSf() {
   const ref = useRef<HTMLElement>(null);
   const hello = brand.email ? `mailto:${brand.email}` : '/contact';
-  const w = finalCta.heading.split(' ');
-  const lines = [w.slice(0, 3).join(' '), w.slice(3).join(' ')];
+  const dm = brand.instagram || '/contact';
 
   useMotion(ref, (el, c) => {
     const on = (t: string, s = 'top 80%') => ({ trigger: t, start: s, once: true });
@@ -64,14 +62,14 @@ export function CtaSf() {
   const stop = (v: string): React.CSSProperties => ({ stopColor: v });
 
   return (
-    <section ref={ref} id='contact' data-theme='dark' aria-labelledby='cs-h' className='sf sf-section sf-dark' style={{ background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))' }}>
+    <section ref={ref} id='contact' data-theme='dark' aria-label='Start a project' className='sf sf-dark relative flex min-h-[100svh] items-center overflow-hidden' style={{ background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))', paddingBlock: 72 }}>
       <div aria-hidden className='sf-blob -right-40 top-0 bg-hot' style={{ opacity: 0.2 }} />
       <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 h-28' style={{ background: 'linear-gradient(var(--peach-50), transparent)' }} />
-      <div aria-hidden className='pointer-events-none absolute inset-x-0 top-[42%] overflow-hidden opacity-[0.06]'>
-        <div data-cs='marquee' className='flex w-max whitespace-nowrap font-display text-[10vw] font-light uppercase leading-none'><span>{marquee}</span><span>{marquee}</span></div>
+      <div aria-hidden className='pointer-events-none absolute inset-x-0 bottom-6 overflow-hidden opacity-[0.06]'>
+        <div data-cs='marquee' className='flex w-max whitespace-nowrap font-display text-[8vw] font-light uppercase leading-none'><span>{marquee}</span><span>{marquee}</span></div>
       </div>
 
-      <div data-cs='art' aria-hidden className='pointer-events-none relative mx-auto mb-12 aspect-square w-[min(80vw,420px)] md:absolute md:right-[3vw] md:top-1/2 md:mb-0 md:w-[min(42vw,620px)] md:-translate-y-1/2' style={{ perspective: 1200 }}>
+      <div data-cs='art' aria-hidden className='pointer-events-none relative mx-auto mb-8 aspect-square h-[min(55vh,80vw,420px)] md:absolute md:right-[3vw] md:top-1/2 md:mb-0 md:h-[min(55vh,42vw,620px)] md:-translate-y-1/2' style={{ perspective: 1200 }}>
         {plateAngles.map((_, i) => (
           <div key={i} data-plate className='absolute inset-[16%] rounded-2xl border border-white/20 bg-ink/45 backdrop-blur-sm' style={{ transformOrigin: '10% 90%' }} />
         ))}
@@ -91,17 +89,18 @@ export function CtaSf() {
         </div>
       </div>
 
-      <div className='sf-container'>
+      <div className='sf-container relative w-full'>
         <div className='grid grid-cols-12'>
           <div className='col-span-12 md:col-span-7'>
-            <SectionHeader id='cs-h' label='Next step' lines={lines} />
-            <div data-cs='copy' className='mt-10'>
+            <p className='sf-label'>Next step</p>
+            <Words as='h2' text={finalCta.heading} className='emph mt-5 font-display text-[clamp(2.5rem,5.5vw,5rem)] font-light leading-[0.98] tracking-[-0.03em]' />
+            <div data-cs='copy' className='mt-8'>
               <p className='sf-body max-w-[40ch] text-[color:var(--text-on-dark-muted)]'>{finalCta.text}</p>
-              <div className='mt-10 flex flex-wrap items-center gap-4'>
+              <div className='mt-8 flex flex-wrap items-center gap-4'>
                 <SfButton href={finalCta.cta.href} className='sf-btn-pulse'>{finalCta.cta.label}</SfButton>
                 <SfButton href={hello} variant='ghost' arrow={false}>Say hello</SfButton>
               </div>
-              <p className='mt-8 text-[14px] text-[color:var(--text-on-dark-muted)]'>Prefer chat? {processClosing.text}</p>
+              <p className='mt-6 text-[14px] text-[color:var(--text-on-dark-muted)]'>Prefer chat? <a href={dm} className='link-u text-peach' {...(brand.instagram ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>DM us “Let’s talk”</a></p>
             </div>
           </div>
         </div>

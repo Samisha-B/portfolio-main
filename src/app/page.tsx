@@ -5,7 +5,6 @@ import ProcessSection from '@/components/process/ProcessSection';
 import DepthGallery from '@/components/DepthGallery';
 import { WorkDoorway } from '@/components/work/WorkDoorway';
 import JsonLd from '@/components/JsonLd';
-import OfferRibbon from '@/components/offer/OfferRibbon';
 import { ServicesPanels } from '@/components/home/ServicesPanels';
 import { Problem } from '@/components/home/ProblemSection';
 import { SfGlobals } from '@/components/sf/SfGlobals';
@@ -13,7 +12,6 @@ import { Approach } from '@/components/sf/Approach';
 import { AboutSf } from '@/components/sf/AboutSf';
 import { InsightsSf } from '@/components/sf/InsightsSf';
 import { CtaSf } from '@/components/sf/CtaSf';
-import { getSlots } from '@/lib/slotsData';
 import { SERVICES } from '@/lib/siteContent';
 import { processStages } from '@/lib/processContent';
 import { abs, graph, itemListLd, pageMetadata, siteBase } from '@/lib/seo';
@@ -26,7 +24,7 @@ export const metadata: Metadata = pageMetadata({ title, description, path: '/' }
 // WebPage + ItemList of the three services + HowTo for the process (Organization and WebSite nodes live in the root layout).
 const homeLd = graph(
   { '@type': 'WebPage', '@id': `${abs('/')}#webpage`, url: abs('/'), name: title, description, isPartOf: { '@id': `${siteBase}/#website` }, about: { '@id': `${siteBase}/#organization` } },
-  itemListLd(SERVICES.map((s) => ({ name: s.name, description: s.short, path: s.live ? `/services/${s.slug}` : '/services#ai-automation' }))),
+  itemListLd(SERVICES.map((s) => ({ name: s.name, description: s.short, path: `/services/${s.slug}` }))),
   {
     '@type': 'HowTo',
     name: 'How Sang Froid works: our process',
@@ -39,13 +37,11 @@ const homeLd = graph(
   },
 );
 
-// Slot status is read from the database and refreshed at most once a minute.
+// Slot status is read by the offer strip in SiteShell and refreshed at most once a minute.
 export const revalidate = 60;
 
-// The full offer lives on /launch-offer. The carousel now lives on /work, reached through the Welcome-in doorway.
-export default async function Page() {
-  const slots = await getSlots();
-  const left = slots.filter((s) => s.status === 'available').length;
+// The full offer lives on /launch-offer and is promoted by the thin strip at the top. The tilted ribbon between Process and Approach was removed.
+export default function Page() {
   return (
     <SiteShell>
       <JsonLd data={homeLd} />
@@ -56,7 +52,6 @@ export default async function Page() {
       <DepthGallery />
       <WorkDoorway />
       <ProcessSection />
-      <OfferRibbon left={left} />
       <Approach />
       <AboutSf />
       <InsightsSf />

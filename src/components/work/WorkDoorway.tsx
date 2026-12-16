@@ -7,10 +7,11 @@ import { useMotion } from '../home/motionKit';
 import { PROJECTS } from '@/lib/siteContent';
 
 const tones = ['bg-mid text-orchid', 'bg-orchid text-deep', 'bg-champagne text-mid'];
+// The stage has top padding and gentler parallax so no card ever slides under the header or the curved divider above.
 const layout = [
-  { cls: 'left-[2%] top-[14%] w-[44%] -rotate-6', speed: 40 },
-  { cls: 'left-[30%] top-[2%] w-[44%] rotate-3', speed: 70 },
-  { cls: 'left-[54%] top-[24%] w-[44%] -rotate-2', speed: 25 },
+  { cls: 'left-[2%] top-[26%] w-[44%] -rotate-6', speed: 22 },
+  { cls: 'left-[30%] top-[12%] w-[44%] rotate-3', speed: 34 },
+  { cls: 'left-[54%] top-[32%] w-[44%] -rotate-2', speed: 14 },
 ];
 
 // Bright band after the tunnel (about 70vh): the way into the Work page.
@@ -46,7 +47,7 @@ export function WorkDoorway() {
   });
 
   return (
-    <section ref={ref} id='work-doorway' data-theme='light' aria-labelledby='wd-h' className='paper relative overflow-hidden bg-peach px-6 text-ink md:px-16' style={{ paddingBlock: 'clamp(96px,10vw,140px)' }}>
+    <section ref={ref} id='work-doorway' data-theme='light' aria-labelledby='wd-h' className='paper relative overflow-hidden bg-peach px-6 text-ink md:px-16' style={{ paddingTop: 'clamp(120px,12vw,168px)', paddingBottom: 'clamp(96px,10vw,140px)' }}>
       <svg aria-hidden viewBox='0 0 1440 70' preserveAspectRatio='none' className='pointer-events-none absolute inset-x-0 top-0 h-12 w-full md:h-16' style={{ fill: 'var(--ink-800)' }}>
         <path d='M0 0 H1440 V22 Q720 80 0 22 Z' />
       </svg>
@@ -62,7 +63,7 @@ export function WorkDoorway() {
             <Link href='/work' className='btn btn-accent'>View all work <span aria-hidden className='arr'>→</span></Link>
           </div>
         </div>
-        <div data-wd='stage' className='relative h-[320px] md:col-span-7 md:h-[420px]' aria-hidden>
+        <div data-wd='stage' className='relative h-[340px] pt-8 md:col-span-7 md:h-[440px]' aria-hidden>
           {list.map((p, i) => (
             <div key={p.slug} data-speed={layout[i].speed} className={`absolute ${layout[i].cls}`}>
               <div data-wd='card'>

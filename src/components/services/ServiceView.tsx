@@ -77,15 +77,15 @@ export default function ServiceView({ s, faqs }: { s: Service; faqs: Faq[] }) {
         </Fade>
       </Block>
 
-      {/* 3. How it works: the same five stages as the homepage process */}
+      {/* 3. How it works: five of the homepage stages, numbered 01-05 on this page */}
       <section data-theme='dark' className='sf sf-dark relative overflow-hidden' style={{ paddingBlock: 'clamp(72px,9vw,128px)', background: 'linear-gradient(160deg, var(--ink-800), var(--color-royal))' }}>
         <div className='sf-container'>
           <p className='eyebrow'>How it works</p>
           <h2 className={`${h2} mt-4 max-w-[18ch]`}>From the first brief to <span className='font-serif italic text-hot'>handover.</span></h2>
           <ol className='mt-12 grid gap-px bg-white/15 md:grid-cols-5'>
-            {stages.map((st) => (
+            {stages.map((st, i) => (
               <li key={st.n} className='bg-ink/60 p-6'>
-                <span className='font-serif text-3xl italic text-hot'>{st.n}</span>
+                <span className='font-serif text-3xl italic text-hot'>{String(i + 1).padStart(2, '0')}</span>
                 <h3 className='mt-3 text-[11px] font-medium uppercase tracking-[0.18em]'>{st.label}</h3>
                 <p className='mt-2 font-display text-lg font-light leading-snug'>{st.title}</p>
                 {st.label === 'Execution' && group && <p className='mt-3 text-[14px] text-[color:var(--text-on-dark-muted)]'>{group.text}</p>}
