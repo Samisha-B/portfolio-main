@@ -142,11 +142,11 @@ export default function PipelineArt({ layout }: { layout: Layout }) {
                 <g transform={`translate(${x + 18} ${cy - 12})`} stroke='white' strokeOpacity='0.9' strokeWidth='1.6' strokeLinecap='round' strokeLinejoin='round'>
                   <path d={NODES[i].icon} />
                 </g>
-                <text x={x + 52} y={tag ? cy - 2 : cy + 5} fill='white' style={{ fontFamily: 'var(--font-display), sans-serif', fontSize: 15, fontWeight: 300 }}>{NODES[i].label}</text>
+                <text x={x + 52} y={tag ? cy - 2 : cy + 5} fill='white' style={{ fontFamily: 'var(--font-body), sans-serif', fontSize: 15, fontWeight: 500 }}>{NODES[i].label}</text>
                 {tag && (
                   <g>
-                    <rect x={x + 52} y={cy + 6} width='74' height='16' rx='8' strokeOpacity='0.7' style={{ stroke: 'var(--color-hot)' }} />
-                    <text x={x + 89} y={cy + 17.5} textAnchor='middle' fill='white' style={{ fontFamily: 'var(--font-body), sans-serif', fontSize: 8.5, fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Coming soon</text>
+                    <rect x={x + 52} y={cy + 6} width='84' height='18' rx='9' strokeOpacity='0.7' style={{ stroke: 'var(--color-hot)' }} />
+                    <text x={x + 94} y={cy + 19} textAnchor='middle' fill='white' style={{ fontFamily: 'var(--font-body), sans-serif', fontSize: 11, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Coming soon</text>
                   </g>
                 )}
               </g>

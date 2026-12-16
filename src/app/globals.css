@@ -8,30 +8,70 @@
   --lav: var(--color-dusty);
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  /* One heading family: the old serif accent now resolves to the same Fraunces as the display font. */
-  --font-serif: var(--font-display);
 }
 
 html { background: var(--color-ink); }
-body { @apply bg-plum font-body antialiased; color: var(--color-peach); overflow-x: clip; }
+body { @apply bg-plum font-body antialiased; color: var(--color-peach); overflow-x: clip; font-weight: 400; line-height: 1.6; }
+::selection { background: var(--color-orchid); color: var(--color-ink); }
 
-/* Headings: Fraunces italic, weight 900, SOFT axis at maximum. Accent words keep the font of their line. */
-h1, h2, h3, h4, .font-display, .font-serif {
+/* ============================================================
+   TWO-FONT SYSTEM (the only font rules on the site)
+   --font-display = Fraunces italic 900, SOFT 100   (PRIMARY)
+   --font-body    = DM Sans 400 / 500 / 700         (SECONDARY)
+   PRIMARY is for: the SangFroid wordmark, H1 and H2, large display numbers. Never sentences, buttons or text under 28px.
+   SECONDARY is for everything else.
+   Older components still say font-display / font-serif on all sorts of text, so those classes are resolved here, once.
+   ============================================================ */
+
+/* 1. font-display on anything that is not an H1/H2/wordmark is the secondary font (card titles, statements, stats...). */
+.font-display { font-family: var(--font-body), sans-serif; font-style: normal; font-weight: 700; font-variation-settings: normal; letter-spacing: normal; }
+.font-light { font-weight: 400; }
+
+/* 2. Primary: wordmark ([data-primary]), H1, H2, and large numbers (text-3xl and up, or the 5xl+ display sizes). */
+h1, h2, [data-primary], :is(h1, h2).font-display, .font-serif, .font-display:is([class*='text-5xl'], [class*='text-6xl'], [class*='text-7xl'], [class*='text-8xl'], [class*='text-9xl']) {
   font-family: var(--font-display), Georgia, serif;
   font-style: italic;
   font-weight: 900;
   font-variation-settings: 'SOFT' 100;
   letter-spacing: -0.02em;
 }
-/* Small uppercase labels that happen to be headings stay in Poppins. */
-:is(h2, h3, h4)[class*='uppercase'] {
+/* Small numbers (under 28px) are never the primary font. */
+.font-serif:is([class~='text-xs'], [class~='text-sm'], [class~='text-base'], [class~='text-lg'], [class~='text-xl'], [class~='text-2xl']) {
+  font-family: var(--font-body), sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-variation-settings: normal;
+  letter-spacing: normal;
+}
+
+/* 3. Card titles and subheadings (H3 and below): secondary, 700, 1.25rem to 1.5rem for H3. */
+h3, h4, h5, h6 { font-family: var(--font-body), sans-serif; font-style: normal; font-weight: 700; font-variation-settings: normal; letter-spacing: normal; line-height: 1.25; }
+h3:not([class*='uppercase']) { font-size: clamp(1.25rem, 1.6vw, 1.5rem) !important; }
+
+/* 4. Page and section headings. */
+h1 { font-size: clamp(2.75rem, 5vw, 4.5rem) !important; line-height: 1.05 !important; }
+h2 { font-size: clamp(2rem, 3.6vw, 3.25rem) !important; line-height: 1.1 !important; }
+
+/* 5. Buttons, labels and eyebrows: secondary, 500, uppercase, 0.1em tracking. */
+.eyebrow, .sf-label, .btn, .sf-btn, .sf-link, .sf-chip, button, [class*='uppercase'] {
   font-family: var(--font-body), sans-serif;
   font-style: normal;
   font-weight: 500;
   font-variation-settings: normal;
-  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
 }
-::selection { background: var(--color-orchid); color: var(--color-ink); }
+[class*='normal-case'] { text-transform: none; letter-spacing: normal; }
+[data-primary] { text-transform: none; }
+
+/* 6. Size floor: nothing smaller than 12px; small body text is lifted to 16px. */
+.eyebrow, .sf-label, [class*='text-[8'], [class*='text-[9px]'], [class*='text-[10px]'], [class*='text-[11px]'], [class*='clamp(11px'] { font-size: 0.75rem !important; }
+[class*='text-[13px]']:not([class*='uppercase']), [class*='text-[14px]']:not([class*='uppercase']), [class*='text-[15px]']:not([class*='uppercase']) { font-size: 1rem !important; }
+
+/* Accent words: they only turn pink. Same font as their line, no underline, no highlighter band, no separate italic serif. */
+.italic, .sf-em { font-family: inherit; }
+.emph .italic, .sf-em, .text-hot.italic { color: var(--color-hot); background: none; padding: 0; animation: none; }
+[data-theme='light'] .emph .italic, [data-theme='light'] h1 .italic, [data-theme='light'] h2 .italic, [data-theme='light'] .sf-em { color: var(--color-pinktext); background: none; padding: 0; }
 
 html.is-loading, html.is-loading body { overflow: hidden; }
 html.lenis, html.lenis body { height: auto; }
@@ -48,7 +88,7 @@ html[data-hero-full='1'] header.fixed { transform: translateY(calc(-100% - 100px
 html.is-loading header > nav { opacity: 0; }
 html.is-ready header > nav { animation: navin 1s var(--ease) both; }
 
-.eyebrow { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--lav); }
+.eyebrow { color: var(--lav); }
 
 /* Textures: film grain on dark sections, paper grain on light sections (both need position: relative). */
 .grain::after {
@@ -159,32 +199,6 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
 .img-zoom img { transition: transform 1.2s var(--ease-out); }
 .img-zoom:hover img { transform: scale(1.05); }
 
-/* Heading emphasis. On dark: the pink italic word gets an underline that draws in, then breathes toward a soft lavender-cream tint.
-   On light: the italic word is primary violet on a pale pink highlighter band that draws in behind it. */
-.emph .italic {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: 0 92%;
-  background-size: 0 2px;
-}
-[data-seen='true'] .emph .italic {
-  animation: emdraw 1.1s var(--ease) 0.9s forwards, emhue 6s ease-in-out 2.4s infinite;
-}
-@keyframes emdraw { to { background-size: 100% 2px; } }
-@keyframes emhue { 50% { color: var(--color-dusty); } }
-
-[data-theme='light'] h1 .italic, [data-theme='light'] h2 .italic {
-  color: var(--color-royal);
-  background-image: linear-gradient(transparent 58%, rgb(var(--c-hot) / 0.18) 58%, rgb(var(--c-hot) / 0.18) 92%, transparent 92%);
-  background-repeat: no-repeat;
-  background-position: 0 0;
-  background-size: 100% 100%;
-  padding: 0 0.06em;
-}
-[data-theme='light'] .emph .italic { background-size: 0 100%; }
-[data-theme='light'][data-seen='true'] .emph .italic { animation: emdrawL 1s var(--ease) 0.9s forwards; }
-@keyframes emdrawL { to { background-size: 100% 100%; } }
-
 /* Button system: one style for every .btn (pill). Hover: a liquid fill rises with a curved meniscus that
    flattens as it fills, a sheen travels across, the arrow nudges right, the button lifts 1px.
    Press: it compresses slightly. Tones set --bg --fg --bd (rest) and --fill --fill2 --on (hover). */
@@ -200,10 +214,7 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
   border-radius: 999px;
   background-color: var(--bg);
   color: var(--fg);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   text-shadow: none;
   transition: color 0.5s var(--ease), border-color 0.5s var(--ease), transform 0.35s var(--ease-out), box-shadow 0.45s var(--ease-out), opacity 0.3s;
 }
@@ -289,6 +300,4 @@ html.is-ready header > nav { animation: navin 1s var(--ease) both; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .emph .italic { background-size: 100% 2px; }
-  [data-theme='light'] .emph .italic { background-size: 100% 100%; }
 }

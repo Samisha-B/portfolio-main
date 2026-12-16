@@ -16,7 +16,14 @@ const config: Config = {
         // Older class names used by the gallery, carousel, inner pages, footer and forms.
         plum: v('plum'), aubergine: v('aubergine'), blush: v('blush'), blossom: v('blossom'), peony: v('peony'), charcoal: v('charcoal'), mist: v('mist'),
       },
-      fontFamily: { display: ['var(--font-display)', 'sans-serif'], body: ['var(--font-body)', 'sans-serif'], serif: ['var(--font-serif)', 'serif'] },
+      // Two families only. serif and mono are legacy aliases so old class names still compile; globals.css decides where the primary font may appear.
+      fontFamily: {
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+        body: ['var(--font-body)', 'sans-serif'],
+        serif: ['var(--font-display)', 'Georgia', 'serif'],
+        sans: ['var(--font-body)', 'sans-serif'],
+        mono: ['var(--font-body)', 'sans-serif'],
+      },
       letterSpacing: { tightest: '-0.045em' },
     },
   },

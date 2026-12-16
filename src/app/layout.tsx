@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Poppins } from 'next/font/google';
+import { Fraunces, DM_Sans } from 'next/font/google';
 import './globals.css';
 import './grid.css';
 import { brand } from '@/brand.config';
@@ -9,10 +9,12 @@ import SmoothScroll from '@/components/SmoothScroll';
 import Loader from '@/components/Loader';
 import JsonLd from '@/components/JsonLd';
 
-// Headings and the wordmark: Fraunces italic with the SOFT axis (set to maximum in globals.css, weight 900).
-// Everything else (body, navigation, buttons, labels): Poppins. --font-serif is an alias of --font-display (see globals.css).
+// The only two fonts on the site, each defined once as a CSS variable (and as a Tailwind family in tailwind.config.ts):
+//   --font-display: Fraunces italic, weight 900, SOFT 100 (the SangFroid wordmark, H1 and H2, large display numbers)
+//   --font-body:    DM Sans 400 / 500 / 700 (everything else)
+// The rules that decide where each one is used live in globals.css.
 const display = Fraunces({ subsets: ['latin'], style: ['italic'], axes: ['SOFT', 'opsz'], variable: '--font-display' });
-const body = Poppins({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-body' });
+const body = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-body' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
