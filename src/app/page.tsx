@@ -4,8 +4,7 @@ import HeroScrollTransition from '@/components/HeroScrollTransition';
 import ProcessEight from '@/components/ProcessEight';
 import DepthGallery from '@/components/DepthGallery';
 import Work from '@/components/Work';
-import { FirstThreeOffer } from '@/components/FirstThreeOffer';
-import { FirstThreeSlots } from '@/components/FirstThreeSlots';
+import { FirstThree } from '@/components/FirstThree';
 import { AboutPreview, FinalCta, InsightsPreview, ServicesOverview, Why } from '@/components/home/HomeSections';
 import { Problem } from '@/components/home/ProblemSection';
 import { getSlots } from '@/lib/slotsData';
@@ -25,8 +24,7 @@ export default async function Page() {
       <DepthGallery />
       <Work />
       <ProcessEight />
-      <FirstThreeOffer slots={slots} />
-      <FirstThreeSlots slots={slots} />
+      <FirstThree slots={slots} />
       <Why />
       <AboutPreview />
       <InsightsPreview />
