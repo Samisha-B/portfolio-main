@@ -3,7 +3,7 @@ import SiteShell from '@/components/SiteShell';
 import HeroScrollTransition from '@/components/HeroScrollTransition';
 import ProcessSection from '@/components/process/ProcessSection';
 import DepthGallery from '@/components/DepthGallery';
-import Work from '@/components/Work';
+import { WorkDoorway } from '@/components/work/WorkDoorway';
 import JsonLd from '@/components/JsonLd';
 import OfferRibbon from '@/components/offer/OfferRibbon';
 import { ServicesPanels } from '@/components/home/ServicesPanels';
@@ -42,7 +42,7 @@ const homeLd = graph(
 // Slot status is read from the database and refreshed at most once a minute.
 export const revalidate = 60;
 
-// The full offer lives on /launch-offer; the homepage promotes it with the strip above the nav and the ribbon below.
+// The full offer lives on /launch-offer. The carousel now lives on /work, reached through the Welcome-in doorway.
 export default async function Page() {
   const slots = await getSlots();
   const left = slots.filter((s) => s.status === 'available').length;
@@ -54,7 +54,7 @@ export default async function Page() {
       <Problem />
       <ServicesPanels />
       <DepthGallery />
-      <Work />
+      <WorkDoorway />
       <ProcessSection />
       <OfferRibbon left={left} />
       <Approach />

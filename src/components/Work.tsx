@@ -7,6 +7,7 @@ import { Words, reduced } from './Reveal';
 
 // IMPORTANT: every entry below is a CONCEPT, not a client project.
 // Replace with real work (add `href`, `status: 'Client work'`) only when it exists.
+// This carousel now opens the /work page (the homepage links to it through the Welcome-in doorway).
 const projects = [
   { name: 'Bloom Studio', industry: 'Beauty & wellness', services: 'Brand identity, website', desc: 'A calm, editorial site concept for a skincare and wellness studio.', tone: 'bg-mid text-orchid' },
   { name: 'Fresh Nest', industry: 'Home & cleaning services', services: 'Website, lead capture', desc: 'A booking-focused site concept for a home cleaning service.', tone: 'bg-orchid text-deep' },
@@ -124,10 +125,10 @@ export default function Work() {
   const p = projects[active];
 
   return (
-    <section id='work' ref={sec} data-theme='light' className='relative flex h-screen flex-col overflow-hidden bg-blush px-6 pb-8 pt-24 text-plum md:px-16 md:pb-10 md:pt-28'>
+    <section id='work' ref={sec} data-theme='light' className='relative flex h-screen flex-col overflow-hidden bg-blush px-6 pb-8 pt-32 text-plum md:px-16 md:pb-10 md:pt-36'>
       <div className='flex items-end justify-between gap-6'>
         <div>
-          <p className='eyebrow !text-royal'>(03) Selected work</p>
+          <p className='eyebrow !text-royal'>Selected work</p>
           <Words as='h2' text='Less talk. *More show.*' className='mt-3 font-display text-[10vw] font-light leading-[0.95] tracking-tightest md:text-[4.4vw]' />
         </div>
         <p aria-hidden className='font-serif text-5xl italic leading-none text-hot/40 md:text-[72px]'>{pad(active + 1)} / {pad(N)}</p>
@@ -169,7 +170,7 @@ export default function Work() {
               <button onClick={() => step(1)} className='link-u min-h-[44px] text-[11px] font-medium uppercase tracking-[0.18em]'>Next</button>
             </>
           )}
-          {!manual && <a href='#contact' className='btn btn-accent !py-3'>Start a project <span aria-hidden className='arr'>→</span></a>}
+          {!manual && <a href='/contact' className='btn btn-accent !py-3'>Start a project <span aria-hidden className='arr'>→</span></a>}
         </div>
       </div>
       <p className='mt-3 text-xs text-plum/70'>These are concept projects, not client work. Real case studies will be added as they ship.</p>

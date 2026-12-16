@@ -1,13 +1,15 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { reduced } from './Reveal';
 
 // Each card sits at a fixed x/y and a starting depth (z). Scrolling pushes every card
 // toward the camera: they grow, sharpen, then sweep past the viewer.
-// The timeline, pin, scrub, easing, Z range and blur curve are unchanged; this pass only recolours (tokens, no hex),
-// raises label contrast and adds a crawlable text list and a skip link.
+// The timeline, pin, scrub, easing, Z range and blur curve are unchanged. The end moment "Welcome in." is now a doorway:
+// an Enter ring button wipes a circle outward from itself and routes to /work, where the carousel opens the page.
 // To use real photos, add `src: '/images/your-photo.jpg'` (files go in /public/images).
 type Card = { x: number; y: number; w: number; z: number; ry: number; ratio: string; label: string; tone: string; src?: string };
 
@@ -26,6 +28,9 @@ const TRAVEL = 3800;
 
 export default function DepthGallery() {
   const sec = useRef<HTMLElement>(null);
+  const wipe = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLAnchorElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -35,7 +40,7 @@ export default function DepthGallery() {
     const head = el.querySelector<HTMLElement>('[data-head]');
     const end = el.querySelector<HTMLElement>('[data-end]');
     const endText = el.querySelector<HTMLElement>('[data-end-text]');
-    const wipe = el.querySelector<HTMLElement>('[data-wipe]');
+    const arc = el.querySelector<SVGCircleElement>('[data-arc]');
     const mob = window.innerWidth < 768;
     els.forEach((c, i) => {
       c.style.width = `${cards[i].w * (mob ? 1.9 : 1)}vw`;
@@ -61,10 +66,11 @@ export default function DepthGallery() {
         head.style.opacity = String(clamp(1 - p * 3.5));
         head.style.transform = `scale(${1 + lin(p, 0.15, 0.3) * 0.08})`;
       }
-      // Welcome in.: fades and scales in, holds, then a circle wipes outward into the carousel section.
-      if (end) end.style.opacity = String(clamp((p - 0.78) * 6) * (1 - lin(p, 0.94, 0.99)));
+      // Welcome in.: scales and fades in, then holds as the doorway. The Enter ring arc draws as it arrives.
+      const o = clamp((p - 0.78) * 6);
+      if (end) { end.style.opacity = String(o); end.style.visibility = o < 0.02 ? 'hidden' : 'visible'; }
       if (endText) endText.style.transform = `scale(${0.9 + 0.1 * lin(p, 0.78, 0.92)})`;
-      if (wipe) wipe.style.clipPath = `circle(${(lin(p, 0.9, 1) * 150).toFixed(1)}% at 50% 50%)`;
+      if (arc) arc.style.strokeDashoffset = String(1 - lin(p, 0.84, 0.97));
     };
 
     render(0);
@@ -74,12 +80,42 @@ export default function DepthGallery() {
       return;
     }
     const st = ScrollTrigger.create({ trigger: el, start: 'top top', end: '+=260%', pin: true, scrub: true, onUpdate: (s) => render(s.progress) });
-    return () => st.kill();
+
+    // Magnetic pull on the Enter ring (fine pointers).
+    const b = btn.current;
+    let off = () => {};
+    if (b && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const xt = gsap.quickTo(b, 'x', { duration: 0.4, ease: 'power3.out' });
+      const yt = gsap.quickTo(b, 'y', { duration: 0.4, ease: 'power3.out' });
+      const mv = (e: PointerEvent) => {
+        const r = b.getBoundingClientRect();
+        xt(Math.max(-8, Math.min(8, (e.clientX - (r.left + r.width / 2)) * 0.25)));
+        yt(Math.max(-8, Math.min(8, (e.clientY - (r.top + r.height / 2)) * 0.25)));
+      };
+      const lv = () => { xt(0); yt(0); };
+      b.addEventListener('pointermove', mv);
+      b.addEventListener('pointerleave', lv);
+      off = () => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerleave', lv); };
+    }
+    return () => { st.kill(); off(); };
   }, []);
+
+  // Page transition: a circular clip-path wipe grows from the clicked ring (0.9s), then routes to /work.
+  const enter = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const w = wipe.current;
+    const b = btn.current;
+    if (!w || !b || reduced()) { router.push('/work'); return; }
+    const r = b.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    w.style.display = 'block';
+    gsap.fromTo(w, { clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(150vmax at ${x}px ${y}px)`, duration: 0.9, ease: 'power3.inOut', onComplete: () => router.push('/work') });
+  };
 
   return (
     <section ref={sec} data-grid-dim data-theme='dark' aria-label='A look inside our work' className='relative h-screen overflow-hidden text-peach' style={{ background: 'linear-gradient(160deg, var(--ink-800), var(--purple-700) 60%, var(--color-royal))' }}>
-      <a href='#work' className='sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-20 focus:z-50 focus:rounded-full focus:bg-hot focus:px-5 focus:py-3 focus:text-[11px] focus:font-medium focus:uppercase focus:tracking-[0.18em] focus:text-ink'>Skip animation</a>
+      <a href='#work-doorway' className='sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-28 focus:z-50 focus:rounded-full focus:bg-hot focus:px-5 focus:py-3 focus:text-[11px] focus:font-medium focus:uppercase focus:tracking-[0.18em] focus:text-ink'>Skip animation</a>
       <div aria-hidden className='absolute inset-0' style={{ perspective: '1000px' }}>
         {cards.map((k) => (
           <div key={k.label} data-card className={`absolute left-1/2 top-1/2 overflow-hidden will-change-transform ${k.tone}`} style={{ aspectRatio: k.ratio }}>
@@ -98,7 +134,7 @@ export default function DepthGallery() {
 
       {/* Crawlable list of the concepts shown flying past (screen readers and search engines). */}
       <ul className='sr-only'>
-        {cards.slice(0, 6).map((k) => <li key={k.label}><a href='#work'>{k.label} (concept project)</a></li>)}
+        {cards.slice(0, 6).map((k) => <li key={k.label}><Link href='/work'>{k.label} (concept project)</Link></li>)}
       </ul>
 
       <div data-head className='pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center'>
@@ -109,12 +145,18 @@ export default function DepthGallery() {
         <p className='mt-8 text-[11px] font-medium uppercase tracking-[0.18em] text-peach/70'>Keep scrolling</p>
       </div>
 
-      <div data-end className='pointer-events-none absolute inset-0 z-10 flex items-center justify-center opacity-0'>
+      <div data-end className='pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center opacity-0' style={{ visibility: 'hidden' }}>
         <div aria-hidden className='absolute left-1/2 top-1/2 h-[40vw] w-[40vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-hot opacity-30 blur-[80px]' />
         <p data-end-text className='relative font-serif text-[12vw] italic leading-none text-peach md:text-[8vw]'>Welcome in.</p>
+        <Link ref={btn} href='/work' onClick={enter} aria-label='Enter the work: view all selected work' className='pointer-events-auto relative mt-10 flex h-24 w-24 items-center justify-center rounded-full border border-peach/25 text-[11px] font-medium uppercase tracking-[0.14em] text-peach transition-colors duration-500 hover:bg-hot hover:text-ink focus-visible:bg-hot focus-visible:text-ink'>
+          <svg aria-hidden viewBox='0 0 96 96' className='absolute inset-0 -rotate-90'>
+            <circle data-arc cx='48' cy='48' r='46' fill='none' stroke='var(--color-hot)' strokeWidth='2' pathLength={1} strokeDasharray='1' strokeDashoffset='1' />
+          </svg>
+          <span className='relative'>Enter <span aria-hidden>→</span></span>
+        </Link>
       </div>
 
-      <div data-wipe aria-hidden className='pointer-events-none absolute inset-0 z-20 bg-peach' style={{ clipPath: 'circle(0% at 50% 50%)' }} />
+      <div ref={wipe} aria-hidden className='pointer-events-none fixed inset-0 z-[300] bg-peach' style={{ display: 'none', clipPath: 'circle(0px at 50% 50%)' }} />
     </section>
   );
 }
