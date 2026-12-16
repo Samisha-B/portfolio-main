@@ -2,121 +2,101 @@
 
 import { useRef } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { aboutPreview } from '@/lib/homeContent';
-import { useMotion } from '../home/motionKit';
-import { SectionHeader } from './SectionHeader';
+import { MaskText, useMotion } from '../home/motionKit';
+import { sentences } from './SectionHeader';
 import { SfTextLink } from './Button';
 import { SfCard } from './Card';
 
 // Palette swatches use the brand tokens (CSS variables), never raw hex.
 const swatches = ['var(--ink-900)', 'var(--purple-700)', 'var(--color-royal)', 'var(--peach-50)', 'var(--color-hot)'];
 const draw = { strokeDasharray: 1 } as const;
+const label = 'text-[11px] font-medium uppercase tracking-[0.18em]';
+const fit = { transformBox: 'fill-box', transformOrigin: '50% 50%' } as const;
 
-// About, on the bright palette. Headline on two left-aligned lines, paragraph block in columns 7-12, two equal 24px-radius cards.
+// About, on the bright palette, sized for one screen on desktop (min-height 100svh, content centred, clear of the floating navbar).
+// Left about 45%: label, heading, intro, link. Right about 55%: two equal cards, 16px apart, total height no more than 68vh.
+// All text is the site sans; the only serif italic is the accent word and the "Aa" specimen (artwork).
 export function AboutSf() {
   const ref = useRef<HTMLElement>(null);
-  const w = aboutPreview.heading.split(' ');
-  const lines = [w.slice(0, 2).join(' '), w.slice(2).join(' ')];
+  const lines = sentences(aboutPreview.heading);
   const [cr, te] = aboutPreview.people;
 
-  useMotion(ref, (el, c) => {
-    const on = (t: string | Element, s = 'top 85%') => ({ trigger: t, start: s, once: true });
+  useMotion(ref, (el) => {
+    const on = (t: string, s = 'top 85%') => ({ trigger: t, start: s, once: true });
+    gsap.from('[data-lbl]', { opacity: 0, y: 10, duration: 0.7, scrollTrigger: on('[data-ab=head]') });
+    gsap.from('[data-mw]', { yPercent: 110, duration: 0.9, stagger: 0.06, ease: 'expo.out', scrollTrigger: on('[data-ab=head]') });
     gsap.from('[data-ab=copy] > *', { opacity: 0, y: 22, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: on('[data-ab=copy]') });
     gsap.from('[data-ab=card]', { opacity: 0, y: 50, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: on('[data-ab=cards]') });
-    // ANIMATION: blueprint lines draw in sequentially, then SYSTEMS pulses once.
-    const tl = gsap.timeline({ scrollTrigger: on('[data-ab=tech]', 'top 75%') });
-    tl.from('[data-draw]', { strokeDashoffset: 1, duration: 1, stagger: 0.18, ease: 'power2.out' })
-      .fromTo('[data-sys]', { scale: 1 }, { scale: 1.06, duration: 0.35, yoyo: true, repeat: 1, transformOrigin: '50% 50%', ease: 'power2.inOut' });
-    if (c.desk) {
-      // ANIMATION: inner visuals parallax against the card frame (yPercent -8 -> 8).
-      el.querySelectorAll<HTMLElement>('[data-par]').forEach((n) => {
-        gsap.fromTo(n, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: n.parentElement as HTMLElement, start: 'top bottom', end: 'bottom top', scrub: true } });
-      });
-    }
-    if (c.fine) {
-      // ANIMATION: the Aa specimen tilts toward the cursor.
-      const card = el.querySelector<HTMLElement>('[data-ab=creative]');
-      const spec = el.querySelector<HTMLElement>('[data-spec]');
-      if (card && spec) {
-        const mv = (e: PointerEvent) => {
-          const r = card.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width - 0.5;
-          const py = (e.clientY - r.top) / r.height - 0.5;
-          gsap.to(spec, { rotateY: px * 24, rotateX: -py * 24, transformPerspective: 800, duration: 0.7, ease: 'power3.out', overwrite: 'auto' });
-        };
-        const lv = () => gsap.to(spec, { rotateX: 0, rotateY: 0, duration: 0.9, ease: 'power3.out' });
-        card.addEventListener('pointermove', mv);
-        card.addEventListener('pointerleave', lv);
-        return () => { card.removeEventListener('pointermove', mv); card.removeEventListener('pointerleave', lv); };
-      }
-    }
+    // Blueprint lines draw in once; then a pink pulse travels the lines on a loop (paused while off screen).
+    gsap.from('[data-draw]', { strokeDashoffset: 1, duration: 1, stagger: 0.18, ease: 'power2.out', scrollTrigger: on('[data-ab=tech]', 'top 80%') });
+    const nodes = Array.from(el.querySelectorAll<SVGElement>('[data-node]'));
+    gsap.set('[data-pulse]', { opacity: 1 });
+    const loop = gsap.timeline({ repeat: -1, paused: true });
+    loop.fromTo('[data-pulse]', { strokeDashoffset: 0.1 }, { strokeDashoffset: -1, duration: 3, ease: 'none' }, 0);
+    [0, 1.45, 2.85].forEach((t, i) => { if (nodes[i]) loop.fromTo(nodes[i], { scale: 1 }, { scale: 1.2, duration: 0.3, yoyo: true, repeat: 1, ease: 'sine.inOut', transformOrigin: '50% 50%' }, t); });
+    ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? loop.play() : loop.pause()) });
   });
 
   return (
-    <section ref={ref} id='about' data-theme='light' aria-labelledby='ab-h' className='sf sf-section sf-light paper'>
+    <section ref={ref} id='about' data-theme='light' aria-labelledby='ab-h' className='sf sf-light paper relative flex items-center overflow-hidden pb-20 pt-28 md:min-h-[100svh] md:pb-12 md:pt-[clamp(104px,15svh,150px)]'>
       <div aria-hidden className='pointer-events-none absolute inset-0' style={{ backgroundImage: 'radial-gradient(40% 45% at 0% 100%, rgb(var(--c-orchid) / .4), rgb(var(--c-hot) / .08) 50%, transparent 75%)' }} />
-      <div className='sf-container'>
-        <SectionHeader id='ab-h' label={aboutPreview.eyebrow} lines={lines} tone='light' />
-
-        <div data-ab='copy' className='mt-14 grid grid-cols-12 gap-x-6 gap-y-6 md:mt-20'>
-          <div className='col-span-12 space-y-5 md:col-span-6 md:col-start-7'>
-            <p className='text-[clamp(1.125rem,1.4vw,1.25rem)] leading-[1.55]'>{aboutPreview.paragraphs[0]}</p>
-            <p className='text-[15px] leading-relaxed text-[color:var(--text-on-light-muted)]'>{aboutPreview.paragraphs[1]}</p>
-            <div className='pt-2'><SfTextLink href={aboutPreview.cta.href}>{aboutPreview.cta.label}</SfTextLink></div>
+      <div className='sf-container relative w-full'>
+        <div className='grid items-center gap-10 md:grid-cols-[45fr_55fr] md:gap-x-16'>
+          {/* Left */}
+          <div>
+            <header data-ab='head'>
+              <p data-lbl className='sf-label'>{aboutPreview.eyebrow}</p>
+              <h2 id='ab-h' className='mt-5 font-display font-light leading-[1] tracking-[-0.03em]' style={{ fontSize: 'clamp(2.5rem, 4.6vw, 4.5rem)' }}>
+                {lines.map((l) => <span key={l} className='block'><MaskText text={l} emClass='font-serif sf-em' /></span>)}
+              </h2>
+            </header>
+            <div data-ab='copy' className='mt-6 md:mt-8'>
+              <p className='max-w-[44ch] text-[clamp(1rem,1.3vw,1.125rem)] font-light leading-[1.55]'>{aboutPreview.paragraphs[0]}</p>
+              <div className='mt-6'><SfTextLink href={aboutPreview.cta.href}>{aboutPreview.cta.label}</SfTextLink></div>
+            </div>
           </div>
-        </div>
 
-        <div data-ab='cards' className='mt-16 grid gap-6 md:mt-24 md:grid-cols-2'>
-          <div data-ab='card'>
-            <SfCard mode='scale' viewCursor className='relative aspect-[4/3] overflow-hidden rounded-3xl border border-royal/20'>
-              <div data-ab='creative' className='absolute inset-0' style={{ background: 'linear-gradient(135deg, var(--color-royal) 0%, var(--color-hot) 100%)' }}>
-                <div data-par className='absolute -inset-y-[10%] inset-x-0'>
-                  <div aria-hidden className='sf-spin absolute left-[8%] top-[10%] h-[70%] w-[55%] rounded-[45%] bg-ink/30 blur-2xl' />
-                  <div className='absolute left-1/2 top-[18%] -translate-x-1/2'>
-                    <div className='sf-float'>
-                      <div data-spec className='flex h-[clamp(9rem,15vw,13rem)] w-[clamp(7rem,12vw,10rem)] flex-col justify-between bg-peach p-4 text-ink shadow-2xl'>
-                        <span className='font-serif text-[clamp(3rem,6vw,5rem)] italic leading-none'>Aa</span>
-                        <span className='text-[11px] font-medium uppercase tracking-[0.14em]'>Type · Colour · Form</span>
-                      </div>
-                    </div>
+          {/* Right: two equal cards, 16px apart, no taller than 68vh in total */}
+          <div data-ab='cards' className='flex flex-col gap-4 md:h-[min(68vh,560px)]'>
+            <div data-ab='card' className='min-h-[190px] flex-1 md:min-h-0'>
+              <SfCard mode='scale' className='h-full overflow-hidden rounded-3xl border border-royal/20'>
+                <div className='grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-6 p-8 text-peach' style={{ background: 'linear-gradient(135deg, var(--color-royal) 0%, var(--color-hot) 100%)' }}>
+                  <div>
+                    <p className={label}>{cr.role}</p>
+                    <p className='mt-3 text-[18px] font-light leading-snug'>{cr.note}</p>
                   </div>
-                  <div className='absolute bottom-[26%] right-[10%] flex'>{swatches.map((s) => <span key={s} className='h-7 w-7 border border-white/40 md:h-9 md:w-9' style={{ background: s }} />)}</div>
-                </div>
-                <div className='absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-ink/85 to-transparent p-6 pt-20 text-peach md:p-8 md:pt-24'>
-                  <p className='text-[11px] font-medium uppercase tracking-[0.18em]'>{cr.role}</p>
-                  <p className='mt-1 font-serif text-xl italic'>Web solutions, visual identity.</p>
-                  <p className='mt-1 text-[13px] text-peach/75'>{cr.note}</p>
-                </div>
-              </div>
-            </SfCard>
-          </div>
-
-          <div data-ab='card'>
-            <SfCard mode='scale' viewCursor className='relative aspect-[4/3] overflow-hidden rounded-3xl border border-royal/20 bg-deep'>
-              <div data-ab='tech' className='sf-blueprint absolute inset-0'>
-                <div data-par className='absolute -inset-y-[10%] inset-x-0'>
-                  <svg viewBox='0 0 400 300' className='h-full w-full' fill='none' style={{ stroke: 'var(--text-on-dark)' }} aria-hidden>
-                    <g strokeOpacity='0.6'>
-                      <rect x='30' y='50' width='140' height='56' />
-                      <rect x='230' y='50' width='140' height='56' />
-                      <path data-draw pathLength={1} style={draw} d='M100 106 V148 H200 V190' />
-                      <path data-draw pathLength={1} style={draw} d='M300 106 V148 H200' />
+                  <svg aria-hidden focusable='false' viewBox='0 0 220 170' fill='none' className='block w-auto' style={{ height: 'clamp(84px, 19vh, 176px)' }}>
+                    <g transform='rotate(-4 110 65)'>
+                      <rect x='55' y='0' width='110' height='130' style={{ fill: 'var(--peach-50)' }} />
+                      <text x='72' y='84' style={{ fill: 'var(--ink-900)', fontFamily: 'var(--font-serif), serif', fontStyle: 'italic', fontSize: 68 }}>Aa</text>
+                      <rect x='72' y='102' width='60' height='3' style={{ fill: 'var(--ink-900)', opacity: 0.35 }} />
+                      <rect x='72' y='111' width='40' height='3' style={{ fill: 'var(--ink-900)', opacity: 0.2 }} />
                     </g>
-                    <rect data-sys x='130' y='190' width='140' height='56' strokeWidth='1.5' style={{ stroke: 'var(--color-hot)' }} />
-                    <g stroke='none' fontFamily='ui-monospace, monospace' fontSize='11' letterSpacing='1.2' style={{ fill: 'var(--text-on-dark)' }}>
-                      <text x='44' y='83'>IMPLEMENTATION</text>
-                      <text x='252' y='83'>INTEGRATION</text>
-                      <text x='170' y='223' style={{ fill: 'var(--color-hot)' }}>SYSTEMS</text>
-                    </g>
+                    {swatches.map((s, i) => <rect key={s} x={10 + i * 42} y='140' width='38' height='26' stroke='white' strokeOpacity='0.4' style={{ fill: s }} />)}
                   </svg>
                 </div>
-                <div className='absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-ink to-transparent p-6 pt-20 text-peach md:p-8 md:pt-24'>
-                  <p className='text-[11px] font-medium uppercase tracking-[0.18em]'>{te.role}</p>
-                  <p className='mt-1 font-mono text-[14px]'>Implementation, systems.</p>
-                  <p className='mt-1 text-[13px] text-peach/75'>{te.note}</p>
+              </SfCard>
+            </div>
+
+            <div data-ab='card' className='min-h-[190px] flex-1 md:min-h-0'>
+              <SfCard mode='scale' className='h-full overflow-hidden rounded-3xl border border-royal/20 bg-deep'>
+                <div data-ab='tech' className='sf-blueprint grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-6 p-8 text-peach'>
+                  <div>
+                    <p className={label}>{te.role}</p>
+                    <p className='mt-3 text-[18px] font-light leading-snug'>{te.note}</p>
+                  </div>
+                  <svg aria-hidden focusable='false' viewBox='0 0 200 150' fill='none' className='block w-auto' style={{ height: 'clamp(84px, 19vh, 176px)' }}>
+                    <path data-draw pathLength={1} style={{ ...draw, stroke: 'white', strokeOpacity: 0.55 }} strokeWidth='1.5' d='M30 40 L100 115 L170 40' />
+                    <path data-pulse pathLength={1} opacity='0' strokeWidth='3.5' strokeLinecap='round' d='M30 40 L100 115 L170 40' style={{ stroke: 'var(--color-hot)', strokeDasharray: '0.1 3' }} />
+                    {[[30, 40], [100, 115], [170, 40]].map(([cx, cy], i) => (
+                      <circle key={i} data-node cx={cx} cy={cy} r='12' strokeWidth='1.5' style={{ ...fit, fill: 'var(--ink-800)', stroke: i === 1 ? 'var(--color-hot)' : 'white' }} />
+                    ))}
+                  </svg>
                 </div>
-              </div>
-            </SfCard>
+              </SfCard>
+            </div>
           </div>
         </div>
       </div>

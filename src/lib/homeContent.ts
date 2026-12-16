@@ -68,12 +68,11 @@ export const aboutPreview = {
   eyebrow: 'About us',
   heading: 'Creative minds. *Technical* thinking.',
   paragraphs: [
-    'Sang Froid is a creative digital studio that brings design, development and automation together under one roof.',
-    'We start by understanding the business, make purposeful decisions, communicate clearly and take responsibility for delivery.',
+    'We bring design and development together in one studio. We learn how your business works, then build what it actually needs.',
   ],
   people: [
-    { role: 'Creative direction', note: 'Introduction coming soon' },
-    { role: 'Technology', note: 'Introduction coming soon' },
+    { role: 'Creative direction', note: 'Identity, websites and visual design.' },
+    { role: 'Technology', note: 'Development, integrations and systems.' },
   ],
   cta: { label: 'Meet the studio', href: '/about' },
 };
